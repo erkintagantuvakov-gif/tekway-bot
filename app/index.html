@@ -317,6 +317,11 @@ main{padding-top:16px;padding-bottom:28px}
 .cbx .i{width:14px;height:14px;stroke-width:3;opacity:0}
 .brow.on .cbx .i{opacity:1}
 .bfind{margin-bottom:6px}
+.fhint{color:var(--muted);font-size:12.5px;margin:2px 0 6px}
+.fsub{font:800 12px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 2px}
+.brow small{color:var(--accent-txt);font-size:12px;font-weight:600;margin-left:2px}
+.mods{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 14px 34px}
+.mods .opt{height:34px;padding:0 11px;font-size:13px}
 .ffoot{position:sticky;bottom:0;z-index:3;background:var(--bg);border-top:1px solid var(--line)}
 .ffoot .in{display:flex;gap:10px;max-width:760px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px))}
 .ghost{height:54px;padding:0 18px;border-radius:15px;background:var(--surface);border:1px solid var(--line);font:700 15px var(--display)}
@@ -477,7 +482,35 @@ const POPULAR = ["Camry","Highlander","Sienna","Sonata","Elantra","Santa Fe","Tu
 
 let DB = {cars:[], rate:3.67, date:"", repo:""};
 const ITEMS = {auc:[], mkt:[], cop:[]};
-const emptyF = () => ({a:new Set(), b:new Set(), y0:"", y1:"", p0:"", p1:"", tm:false});
+const emptyF = () => ({a:new Set(), b:new Set(), md:new Set(), y0:"", y1:"", p0:"", p1:"", tm:false});
+/* 01.12: model topary - "Camry Se" -> "Camry", "C-300" -> "C-Class", "330i" -> "3 Series" */
+const MB_UP = new Set(["Lexus","Infiniti","Genesis","Mercedes-Benz","BMW","Audi","MG","GMC","Cadillac","Lincoln","Jetour","Mazda","Volvo","Jaguar"]);
+function mBase(b, m) {
+  const t = String(m || "").trim().split(/\s+/).filter(Boolean);
+  if (!t.length) return "";
+  let w = t[0].replace(/^([A-Za-z])-(\d{1,2})$/, "$1$2");
+  if (b === "Mercedes-Benz") {
+    const L = (w.match(/^[A-Za-z]+/) || [""])[0];
+    if (L && !/^class$/i.test(L)) return L.length === 1 ? L.toUpperCase() + "-Class" : L.toUpperCase();
+    return w;
+  }
+  if (b === "BMW") {
+    if (/^\d/.test(w)) return w[0] + " Series";
+    if (/^ix$/i.test(w)) return "iX";
+    if (/^i\d/i.test(w)) return "i" + w.slice(1);
+    if (/^[xmz]\d/i.test(w)) return w.slice(0, 2).toUpperCase();
+  }
+  if (/^rav4$/i.test(w)) return "RAV4";
+  if (/^santa$/i.test(w)) return "Santa Fe";
+  w = w.charAt(0).toUpperCase() + w.slice(1);
+  if (/^(grand|land|range|model)$/i.test(w) && t[1]) {
+    w += " " + t[1].charAt(0).toUpperCase() + t[1].slice(1);
+    if (/^range rover$/i.test(w) && t[2] && /^(sport|velar|evoque)$/i.test(t[2])) w += " " + t[2].charAt(0).toUpperCase() + t[2].slice(1).toLowerCase();
+  }
+  if (MB_UP.has(b) && /^[a-z]{1,3}-?\d*$/i.test(w)) w = w.toUpperCase();
+  return w;
+}
+const mb = it => it._mb != null ? it._mb : (it._mb = mBase(it.b, it.m));
 const S = {src:"auc", tab:"cars", q:"", sort:"y-", layout:"grid", F:emptyF(), shown:PAGE};
 let FAV = new Set();
 try { FAV = new Set(JSON.parse(localStorage.getItem("tek-fav") || "[]")); } catch (e) {}
@@ -587,8 +620,10 @@ function normQ(s) {
 const synQ = q => SYN[q] || q.split(" ").map(w => SYN[w] || w).join(" ");
 function filt(list, F, q) {
   q = synQ(normQ(q || ""));
+  const mdB = new Set([...(F.md || [])].map(k => k.split("|")[0]));
   return list.filter(it =>
     (!F.a.size || F.a.has(it.auc)) && (!F.b.size || F.b.has(it.b)) &&
+    (!mdB.size || !mdB.has(it.b) || F.md.has(it.b + "|" + mb(it))) &&
     (!F.y0 || it.y >= +F.y0) && (!F.y1 || it.y <= +F.y1) &&
     (!F.p0 || it.usd >= +F.p0) && (!F.p1 || it.usd <= +F.p1) &&
     (!q || (it._n || (it._n = normQ(it.b + " " + it.m + " " + it.y + " " + (it.code || "")))).includes(q)));
@@ -597,7 +632,7 @@ function sortList(r) {
   const s = S.sort, k = s[0] === "p" ? (x => x.usd) : (x => x.y * 1e7 + x.usd);
   return r.sort((a, b) => s[1] === "+" ? k(a) - k(b) : k(b) - k(a));
 }
-const fCount = F => F.a.size + F.b.size + (F.y0 || F.y1 ? 1 : 0) + (F.p0 || F.p1 ? 1 : 0) + (F.tm ? 1 : 0);
+const fCount = F => F.a.size + F.b.size + (F.md ? F.md.size : 0) + (F.y0 || F.y1 ? 1 : 0) + (F.p0 || F.p1 ? 1 : 0) + (F.tm ? 1 : 0);
 const countBy = (list, key) => { const m = {}; list.forEach(x => { const v = x[key]; if (v) m[v] = (m[v] || 0) + 1; }); return m; };
 
 /* ---------- auction countdown ---------- */
@@ -755,6 +790,7 @@ function appliedHTML() {
   if (S.q.trim()) out.push(['q', '', '«' + S.q.trim() + '»']);
   F.a.forEach(a => out.push(['a', a, shortAuc(a)]));
   F.b.forEach(b => out.push(['b', b, b]));
+  (F.md || []).forEach(k => out.push(['md', k, k.replace('|', ' ')]));
   if (F.y0 || F.y1) out.push(['y', '', (F.y0 || "…") + "–" + (F.y1 || "…") + " ýyl"]);
   if (F.p0 || F.p1) out.push(['p', '', "$" + (F.p0 ? nf(F.p0) : "0") + "–" + (F.p1 ? nf(F.p1) : "…")]);
   if (!out.length) return "";
@@ -802,7 +838,8 @@ function renderCars() {
   v.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { S.q = S.q.toLowerCase() === b.dataset.q.toLowerCase() ? "" : b.dataset.q; $("#q").value = S.q; resetPage(); });
   v.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => {
     const k = b.dataset.rm, val = b.dataset.v;
-    if (k === "q") { S.q = ""; $("#q").value = ""; } else if (k === "a") S.F.a.delete(val); else if (k === "b") S.F.b.delete(val);
+    if (k === "q") { S.q = ""; $("#q").value = ""; } else if (k === "a") S.F.a.delete(val); else if (k === "b") { S.F.b.delete(val); [...S.F.md].forEach(x => { if (x.split("|")[0] === val) S.F.md.delete(x); }); }
+    else if (k === "md") S.F.md.delete(val);
     else if (k === "y") { S.F.y0 = S.F.y1 = ""; } else if (k === "tm") { S.F.tm = false; } else { S.F.p0 = S.F.p1 = ""; }
     resetPage();
   });
@@ -945,7 +982,7 @@ function openDetail(id) {
 }
 
 let DF = null;
-function cloneF(F) { return {a:new Set(F.a), b:new Set(F.b), y0:F.y0, y1:F.y1, p0:F.p0, p1:F.p1, tm:F.tm}; }
+function cloneF(F) { return {a:new Set(F.a), b:new Set(F.b), md:new Set(F.md || []), y0:F.y0, y1:F.y1, p0:F.p0, p1:F.p1, tm:F.tm}; }
 function openFilter(focus) {
   DF = cloneF(S.F); renderFilter(); showOv($("#filter"));
   if (focus === "b") setTimeout(() => { const el = $("#fsB"); if (el) el.scrollIntoView({block:"start"}); }, 60);
@@ -957,7 +994,14 @@ function renderFilter(keepFind) {
   const years = [...new Set(list.map(x => x.y))].filter(Boolean).sort((a, b) => b - a);
   const ya = countBy(list, "auc"), yb = countBy(list, "b");
   const find = keepFind != null ? keepFind : "";
-  const brands = Object.entries(yb).sort((a, b) => b[1] - a[1]).filter(([b]) => !find || b.toLowerCase().includes(find.toLowerCase()));
+  const fq = find ? synQ(normQ(find)) : "";
+  const brands = Object.entries(yb).sort((a, b) => b[1] - a[1]).filter(([b]) => !fq || normQ(b).includes(fq));
+  const ym = {}; list.forEach(x => { const m = mb(x); if (m) { const k = x.b + "|" + m; ym[k] = (ym[k] || 0) + 1; } });
+  const modsOf = b => Object.entries(ym).filter(([k]) => k.split("|")[0] === b).sort((a, c) => c[1] - a[1]);
+  const mfound = fq ? Object.entries(ym).filter(([k]) => { const [b, m] = k.split("|"); return normQ(m).includes(fq) || normQ(b + " " + m).includes(fq); }).sort((a, c) => c[1] - a[1]).slice(0, 30) : [];
+  const brow = (b, c) => '<button class="brow' + (DF.b.has(b) ? " on" : "") + '" data-fb="' + esc(b) + '"><span class="cbx">' + ic("check") + '</span>' + esc(b) +
+    (DF.b.has(b) ? (() => { const s = [...DF.md].filter(k => k.split("|")[0] === b).length; return '<small>' + (s ? s + " model saýlandy" : "ähli modeller") + '</small>'; })() : "") + '<em>' + c + '</em></button>' +
+    (DF.b.has(b) ? '<div class="mods">' + modsOf(b).map(([k, n]) => '<button class="opt' + (DF.md.has(k) ? " on" : "") + '" data-fm="' + esc(k) + '">' + esc(k.split("|")[1]) + ' <i>' + n + '</i></button>').join("") + '</div>' : "");
   const presetsP = [["", "10000", "10 müňe çenli"], ["10000", "20000", "10–20 müň"], ["20000", "40000", "20–40 müň"], ["40000", "", "40 müňden ýokary"]];
   const presetsY = [["2021", "", "2021 we täze"], ["2018", "2020", "2018–2020"], ["", "2017", "2017-den köne"]];
   const yopt = (sel, ph) => '<option value="">' + ph + '</option>' + years.map(y => '<option' + (String(sel) === String(y) ? " selected" : "") + '>' + y + '</option>').join("");
@@ -973,15 +1017,21 @@ function renderFilter(keepFind) {
       presetsY.map(([a, b, l]) => '<button class="opt' + (DF.y0 === a && DF.y1 === b ? " on" : "") + '" data-y0="' + a + '" data-y1="' + b + '">' + l + '</button>').join("") + '</div>' +
       '<div class="rng"><select class="inp" id="fy0">' + yopt(DF.y0, "Şundan") + '</select><span>–</span><select class="inp" id="fy1">' + yopt(DF.y1, "Şuňa çenli") + '</select></div></div>' +
     '<div class="fsec" id="fsB"><h3>Marka <span>' + Object.keys(yb).length + '</span></h3>' +
-      (Object.keys(yb).length > 10 ? '<label class="sbox bfind">' + ic("search") + '<input id="fFind" placeholder="Marka gözle" value="' + esc(find) + '"></label>' : "") +
-      brands.map(([b, c]) => '<button class="brow' + (DF.b.has(b) ? " on" : "") + '" data-fb="' + esc(b) + '"><span class="cbx">' + ic("check") + '</span>' + esc(b) + '<em>' + c + '</em></button>').join("") +
+      (Object.keys(yb).length > 10 ? '<label class="sbox bfind">' + ic("search") + '<input id="fFind" placeholder="Marka ýa model gözle" value="' + esc(find) + '"></label>' : "") +
+      '<p class="fhint">Markany saýlaň — aşagynda modelleri çykar. Model saýlamasaňyz, ähli modeller görkezilýär.</p>' +
+      (mfound.length ? '<div class="fsub">Modeller</div>' + mfound.map(([k, n]) => '<button class="brow' + (DF.md.has(k) ? " on" : "") + '" data-fm="' + esc(k) + '"><span class="cbx">' + ic("check") + '</span>' + esc(k.replace("|", " ")) + '<em>' + n + '</em></button>').join("") + (brands.length ? '<div class="fsub">Markalar</div>' : "") : "") +
+      brands.map(([b, c]) => brow(b, c)).join("") +
+      (fq && !brands.length && !mfound.length ? '<p class="fhint" style="padding:14px 0">«' + esc(find) + '» tapylmady</p>' : "") +
     '</div></div>' +
     '<div class="ffoot"><div class="in"><button class="ghost" id="fClose">Ýap</button><button class="cta" id="fApply"' + (n ? "" : ' style="opacity:.5"') + '>' +
       (n ? n + " maşyny görkez" : "Maşyn ýok") + '</button></div></div>';
 
   const re = () => { const y = f.scrollTop; renderFilter($("#fFind") ? $("#fFind").value : ""); f.scrollTop = y; };
   f.querySelectorAll("[data-fa]").forEach(b => b.onclick = () => { const a = b.dataset.fa; DF.a.has(a) ? DF.a.delete(a) : DF.a.add(a); re(); });
-  f.querySelectorAll("[data-fb]").forEach(b => b.onclick = () => { const a = b.dataset.fb; DF.b.has(a) ? DF.b.delete(a) : DF.b.add(a); re(); });
+  f.querySelectorAll("[data-fb]").forEach(b => b.onclick = () => { const a = b.dataset.fb;
+    if (DF.b.has(a)) { DF.b.delete(a); [...DF.md].forEach(k => { if (k.split("|")[0] === a) DF.md.delete(k); }); } else DF.b.add(a); re(); });
+  f.querySelectorAll("[data-fm]").forEach(b => b.onclick = () => { const k = b.dataset.fm, br = k.split("|")[0];
+    if (DF.md.has(k)) DF.md.delete(k); else { DF.md.add(k); DF.b.add(br); } re(); });
   f.querySelectorAll("[data-p0]").forEach(b => b.onclick = () => {
     const on = DF.p0 === b.dataset.p0 && DF.p1 === b.dataset.p1;
     DF.p0 = on ? "" : b.dataset.p0; DF.p1 = on ? "" : b.dataset.p1; re(); });
