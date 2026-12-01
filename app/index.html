@@ -61,6 +61,10 @@ a{color:inherit}
 .inst{margin-left:auto;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;
   border:1px solid var(--accent);color:var(--accent-txt);font:700 12.5px var(--display);background:transparent;white-space:nowrap}
 .inst .i{width:16px;height:16px}
+.hshare{margin-left:auto;width:34px;height:34px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--fg)}
+.hshare .i{width:17px;height:17px}
+.inst:not([hidden]) + .hshare{margin-left:8px}
+.hshare + .tmeta{margin-left:10px}
 .inst:not([hidden]) + .tmeta{margin-left:0}
 .ihelp{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:grid;place-items:end center;padding:16px}
 .ihelp .box{width:min(100%,440px);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 18px 16px;margin-bottom:env(safe-area-inset-bottom,0px)}
@@ -424,6 +428,7 @@ main{padding-top:16px;padding-bottom:28px}
       <svg class="logo" id="hLogo" viewBox="0 0 784 488" role="img" aria-label="TEK Auto Market"><use href="#tekLogo"/></svg>
       <div class="ttl-tab" id="hTitle" hidden></div>
       <button class="inst" id="instBtn" hidden><svg class="i"><use href="#i-add"/></svg>Ekrana goş</button>
+      <button class="hshare" id="appShare" aria-label="Programmany paýlaş"><svg class="i"><use href="#i-share"/></svg></button>
       <div class="tmeta" id="hMeta"><b id="mDate">—</b><span id="mSum">ýüklenýär…</span></div>
     </div>
   </div>
@@ -891,12 +896,14 @@ function renderInfo() {
     '<div class="ibox"><h3>Habarlaşmak</h3>' +
     '<a class="lrow" target="_blank" rel="noopener" href="https://wa.me/' + WA + '"><div class="ic">' + ic("chat") + '</div>WhatsApp<span>+' + WA + '</span></a>' +
     '<a class="lrow" href="tel:+' + WA + '"><div class="ic">' + ic("phone") + '</div>Jaň etmek<span>+' + WA + '</span></a></div>' +
-    (isStandalone() ? "" : '<div class="ibox"><h3>Programma</h3><button class="lrow" id="instRow"><div class="ic">' + ic("add") + '</div>Telefonyň ekranyna goş<span>›</span></button></div>') +
+    '<div class="ibox"><h3>Programma</h3><button class="lrow" id="shareRow"><div class="ic">' + ic("share") + '</div>Programmany paýlaş<span>›</span></button>' +
+      (isStandalone() ? "" : '<button class="lrow" id="instRow"><div class="ic">' + ic("add") + '</div>Telefonyň ekranyna goş<span>›</span></button>') + '</div>' +
     '<div class="ibox"><h3>Sazlamalar</h3>' +
     '<button class="lrow" id="themeT"><div class="ic">' + ic("moon") + '</div>Tema<span>' + (light ? "Ýagty" : "Garaňky") + '</span></button>' +
     '<div class="lrow"><div class="ic">' + ic("clock") + '</div>Maglumat<span>' + fmtDate(DB.date) + ' · ' + ITEMS.auc.length + ' maşyn</span></div>' +
     '<a class="lrow" href="#admin" style="color:var(--muted)"><div class="ic">' + ic("sliders") + '</div>Admin<span>›</span></a></div>';
   if ($("#instRow")) $("#instRow").onclick = doInstall;
+  $("#shareRow").onclick = shareApp;
   $("#themeT").onclick = () => {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
@@ -1013,7 +1020,7 @@ function renderFilter(keepFind) {
     (DF.b.has(b) ? (() => { const s = [...DF.md].filter(k => k.split("|")[0] === b).length; return '<small>' + (s ? s + " model saýlandy" : "ähli modeller") + '</small>'; })() : "") + '<em>' + c + '</em></button>' +
     (DF.b.has(b) ? '<div class="mods">' + modsOf(b).map(([k, n]) => '<button class="opt' + (DF.md.has(k) ? " on" : "") + '" data-fm="' + esc(k) + '">' + esc(k.split("|")[1]) + ' <i>' + n + '</i></button>').join("") + '</div>' : "");
   const presetsP = [["", "10000", "10 müňe çenli"], ["10000", "20000", "10–20 müň"], ["20000", "40000", "20–40 müň"], ["40000", "", "40 müňden ýokary"]];
-  const presetsY = [["2021", "", "2021 we täze"], ["2018", "2020", "2018–2020"], ["", "2017", "2017-den köne"]];
+  const presetsY = [["2022", "", "2022 we täze"]]; /* 01.12: TM-de 2021 we könesi geçmeýär */
   const yopt = (sel, ph) => '<option value="">' + ph + '</option>' + years.map(y => '<option' + (String(sel) === String(y) ? " selected" : "") + '>' + y + '</option>').join("");
   f.innerHTML =
     '<div class="ovbar"><div class="in"><button class="icobtn" id="fBack" aria-label="Ýap">' + ic("x") + '</button><b>Süzgüç</b>' +
@@ -1272,6 +1279,14 @@ async function doInstall() {
   }
   installHelp();
 }
+/* 01.12: programmanyň özüni paýlaşmak */
+async function shareApp() {
+  const text = "TEK Auto Market — Dubaý auksionlaryndan we bazaryndan maşynlar, her gün täzelenýär 👇";
+  try { if (navigator.share) { await navigator.share({title:"TEK Auto Market", text, url:SITE + "/"}); return; } } catch (e) { return; }
+  try { await navigator.clipboard.writeText(text + "\n" + SITE + "/"); toast("Ssylka göçürildi — islän ýeriňize goýuň"); }
+  catch (e) { prompt("Ssylkany göçüriň:", SITE + "/"); }
+}
+$("#appShare").onclick = shareApp;
 function initInstall() {
   const b = $("#instBtn"); if (!b) return;
   b.hidden = isStandalone();

@@ -297,5 +297,31 @@
       "tanalmady (marka/yyl tapylmady)": 1
     },
     "time": "16:03"
+  },
+  {
+    "pdf": "PUSH_1201_yyl.pdf",
+    "auction": "PUSH_1201_yyl",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "16:14"
+  },
+  {
+    "pdf": "PUSH_1201_share.pdf",
+    "auction": "PUSH_1201_share",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "16:17"
   }
 ]
