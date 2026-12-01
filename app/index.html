@@ -80,7 +80,16 @@ a{color:inherit}
 .seg button em{font:700 11px var(--body);font-style:normal;opacity:.7;font-variant-numeric:tabular-nums}
 .seg .soon{font:800 9px var(--body);letter-spacing:.06em;text-transform:uppercase;padding:2px 5px;border-radius:5px;
   background:var(--surface-2);color:var(--muted)}
-.tools{display:flex;gap:8px;padding-bottom:12px}
+.tools{display:flex;gap:8px;padding-bottom:12px;position:relative}
+.sug{position:absolute;left:0;right:0;top:50px;z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 14px 40px rgba(0,0,0,.45);padding:6px;max-height:60vh;overflow:auto}
+.sug button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;border-radius:10px;font-size:14.5px;font-weight:600;text-align:left}
+.sug button:active,.sug button:hover{background:var(--surface-2)}
+.sug .i{width:17px;height:17px;color:var(--muted);flex:0 0 auto}
+.sug b{font-weight:800}
+.sug span{color:var(--muted);font-weight:500}
+.sug em{margin-left:auto;font-style:normal;color:var(--muted);font-size:12.5px;font-weight:600;white-space:nowrap}
+.sug .sh{font:800 11px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:8px 10px 4px}
 .sbox{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;padding:0 12px;border-radius:13px;
   background:var(--surface);border:1px solid var(--line);color:var(--muted)}
 .sbox:focus-within{border-color:var(--accent)}
@@ -428,6 +437,7 @@ main{padding-top:16px;padding-bottom:28px}
           <input id="q" type="search" placeholder="Marka, model ýa kod…" autocomplete="off" enterkeyhint="search">
           <button class="sclear" id="qx" aria-label="Arassala" hidden><svg class="i"><use href="#i-x"/></svg></button>
         </label>
+        <div class="sug" id="sug" hidden></div>
         <button class="fbtn" id="fOpen"><svg class="i"><use href="#i-sliders"/></svg>Süzgüç<b id="fCnt" hidden></b></button>
       </div>
   </div>
@@ -1165,8 +1175,52 @@ function shrink(file) {
 
 /* ---------- search ---------- */
 let qT = 0;
-$("#q").oninput = e => { clearTimeout(qT); qT = setTimeout(() => { S.q = e.target.value; resetPage(); }, 140); };
-$("#qx").onclick = () => { $("#q").value = ""; S.q = ""; resetPage(); $("#q").focus(); };
+$("#q").oninput = e => { clearTimeout(qT); renderSug(); qT = setTimeout(() => { S.q = e.target.value; resetPage(); }, 140); };
+/* 01.12: gözleg podskazkasy - marka we model, sany bilen; ýalňyş ýazylsa meňzeşini teklip edýär */
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  let p = Array.from({length:b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const c = [i];
+    for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    p = c;
+  }
+  return p[b.length];
+}
+function sugData() {
+  const list = ITEMS[S.src] || [], bc = {}, mc = {};
+  list.forEach(x => { bc[x.b] = (bc[x.b] || 0) + 1; const m = mb(x); if (m) { const k = x.b + "|" + m; mc[k] = (mc[k] || 0) + 1; } });
+  return {bc, mc};
+}
+function renderSug() {
+  const box = $("#sug"), raw = $("#q").value.trim();
+  const q = synQ(normQ(raw));
+  if (q.length < 2 || /^\d{3,4}-?\d*$/.test(q.replace(/\s/g, ""))) { box.hidden = true; return; }
+  const {bc, mc} = sugData();
+  const hit = s => { const n = normQ(s); return n.startsWith(q) || n.includes(" " + q) || (q.length >= 3 && n.includes(q)); };
+  let br = Object.entries(bc).filter(([b]) => hit(b)).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  let md = Object.entries(mc).filter(([k]) => { const [b, m] = k.split("|"); return hit(m) || hit(b + " " + m); }).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  let near = false;
+  if (!br.length && !md.length && q.length >= 3) { /* ýalňyş ýazylan: forter -> Forte */
+    const w = q.split(" ").pop();
+    md = Object.entries(mc).map(([k, n]) => { const m = normQ(k.split("|")[1]); return [k, n, Math.min(lev(w, m), lev(w, m.slice(0, w.length)) + 1)]; })
+      .filter(x => x[2] <= (w.length >= 5 ? 2 : 1)).sort((a, b) => a[2] - b[2] || b[1] - a[1]).slice(0, 5);
+    br = Object.entries(bc).map(([b, n]) => [b, n, lev(w, normQ(b))]).filter(x => x[2] <= (w.length >= 5 ? 2 : 1)).slice(0, 2);
+    near = !!(md.length || br.length);
+  }
+  if (!br.length && !md.length) { box.hidden = true; return; }
+  box.innerHTML = (near ? '<div class="sh">Şuny diýjek bolduňyzmy?</div>' : "") +
+    br.map(([b, n]) => '<button data-sb="' + esc(b) + '">' + ic("car") + '<b>' + esc(b) + '</b><span>ähli modeller</span><em>' + n + ' maşyn</em></button>').join("") +
+    md.map(([k, n]) => { const [b, m] = k.split("|"); return '<button data-sm="' + esc(k) + '">' + ic("search") + '<span>' + esc(b) + '</span><b>' + esc(m) + '</b><em>' + n + ' maşyn</em></button>'; }).join("");
+  box.hidden = false;
+  const pick = fn => e => { e.preventDefault(); fn(e.currentTarget); $("#q").value = ""; S.q = ""; box.hidden = true; $("#q").blur(); scrollTo(0, 0); resetPage(); };
+  box.querySelectorAll("[data-sb]").forEach(b => b.onpointerdown = pick(el => S.F.b.add(el.dataset.sb)));
+  box.querySelectorAll("[data-sm]").forEach(b => b.onpointerdown = pick(el => { const k = el.dataset.sm; S.F.b.add(k.split("|")[0]); S.F.md.add(k); }));
+}
+$("#q").onfocus = () => renderSug();
+$("#q").onblur = () => setTimeout(() => { $("#sug").hidden = true; }, 150);
+$("#q").onkeydown = e => { if (e.key === "Enter") { $("#sug").hidden = true; $("#q").blur(); } };
+$("#qx").onclick = () => { $("#q").value = ""; S.q = ""; $("#sug").hidden = true; resetPage(); $("#q").focus(); };
 $("#fOpen").onclick = () => openFilter();
 addEventListener("scroll", () => { const b = $("#toTop"); if (b) b.hidden = scrollY < 1200 || !!ovOpen; }, {passive:true});
 $("#toTop").onclick = () => scrollTo({top:0, behavior:"smooth"});
