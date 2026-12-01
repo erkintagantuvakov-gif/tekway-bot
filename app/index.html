@@ -1197,7 +1197,7 @@ function renderSug() {
   const q = synQ(normQ(raw));
   if (q.length < 2 || /^\d{3,4}-?\d*$/.test(q.replace(/\s/g, ""))) { box.hidden = true; return; }
   const {bc, mc} = sugData();
-  const hit = s => { const n = normQ(s); return n.startsWith(q) || n.includes(" " + q) || (q.length >= 3 && n.includes(q)); };
+  const hit = s => { const n = normQ(s); return n.startsWith(q) || n.includes(" " + q) || (q.length >= 5 && n.includes(q)); };
   let br = Object.entries(bc).filter(([b]) => hit(b)).sort((a, b) => b[1] - a[1]).slice(0, 3);
   let md = Object.entries(mc).filter(([k]) => { const [b, m] = k.split("|"); return hit(m) || hit(b + " " + m); }).sort((a, b) => b[1] - a[1]).slice(0, 6);
   let near = false;
