@@ -1,0 +1,21 @@
+[
+  {
+    "pdf": "Marhaba Auctions  Wednesday  2nd December 2026 Ind.Area 12 Auction LIst.pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 82,
+    "kept": 77,
+    "rejected": 5,
+    "tanalmadyk": [
+      "p19: 26,500 2021TOYOTACorolla LE",
+      "p52: 13,500 2010TOYOTAPRIUS III (HYBRID)",
+      "p53: 6,500",
+      "p76: 13,000",
+      "p81: 500"
+    ],
+    "ocr_halas": 2,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 5
+    },
+    "time": "00:53"
+  }
+]

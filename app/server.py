@@ -10,7 +10,7 @@ import html, http.server, json, os, re
 
 PORT = int(os.environ.get("PORT", 8080))
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SITE = os.environ.get("SITE_URL", "https://tekautomarket.up.railway.app")
+SITE = os.environ.get("SITE_URL", "https://tekautomarket.com")
 _cache = {"mt": None, "cars": {}}
 
 
@@ -57,12 +57,36 @@ def og_page(code):
     return page.replace("</head>", meta + "</head>", 1).encode("utf-8")
 
 
+# 02.12.2026 (Pawel): howpsuzlyk - brauzerlere goşmaça goragy aç
+CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; "
+       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+       "font-src 'self' https://fonts.gstatic.com data:; "
+       "img-src 'self' data: blob: https://raw.githubusercontent.com; "
+       "connect-src 'self'; manifest-src 'self'; worker-src 'self'; "
+       "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'")
+GIZLIN_YOL = re.compile(r"(^|/)(\.|__pycache__)|\.(py|pyc|bak|log|md|bat|txt)$", re.I)
+
+
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=ROOT, **kw)
 
+    def list_directory(self, path):
+        # papkanyň içindäki faýl sanawyny görkezme
+        self.send_error(404, "Not found")
+        return None
+
+    def do_HEAD(self):
+        if GIZLIN_YOL.search(self.path.split("?")[0]):
+            self.send_error(404, "Not found")
+            return
+        return super().do_HEAD()
+
     def do_GET(self):
         path = self.path.split("?")[0]
+        if GIZLIN_YOL.search(path):
+            self.send_error(404, "Not found")
+            return
         m = re.match(r"^/c/([A-Za-z0-9_-]{3,24})/?$", path)
         if m:
             body = og_page(m.group(1))
@@ -76,6 +100,12 @@ class H(http.server.SimpleHTTPRequestHandler):
 
     def end_headers(self):
         p = self.path.split("?")[0]
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.send_header("Strict-Transport-Security", "max-age=31536000")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        self.send_header("Content-Security-Policy", CSP)
         if p.startswith(("/thumbs/", "/logos/", "/icon-")):
             self.send_header("Cache-Control", "public, max-age=86400")
         else:

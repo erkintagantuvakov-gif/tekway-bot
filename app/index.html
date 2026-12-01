@@ -17,8 +17,8 @@
 <meta property="og:site_name" content="TEK Auto Market">
 <meta property="og:title" content="TEK Auto Market · Dubaý auksion maşynlary">
 <meta property="og:description" content="Dubaý we Şarja auksionlaryndaky maşynlar — her gün täzelenýär.">
-<meta property="og:image" content="https://tekautomarket.up.railway.app/icon-512.png">
-<meta property="og:url" content="https://tekautomarket.up.railway.app/">
+<meta property="og:image" content="https://tekautomarket.com/icon-512.png">
+<meta property="og:url" content="https://tekautomarket.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap&subset=latin,latin-ext">
@@ -198,6 +198,15 @@ main{padding-top:16px;padding-bottom:28px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;
   cursor:pointer;min-width:0;transition:transform .15s ease,border-color .15s}
 .card:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.card.past .ph img{filter:grayscale(.9);opacity:.5}
+.card.past .prc{opacity:.6}
+.pastb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 14px;border-radius:999px;
+  background:rgba(0,0,0,.72);color:#fff;font:800 13px var(--display);letter-spacing:.04em;text-transform:uppercase;pointer-events:none}
+.stale{display:flex;gap:12px;align-items:flex-start;margin:4px 0 14px;padding:14px 16px;border-radius:16px;
+  background:color-mix(in srgb,var(--amber) 14%,transparent);border:1px solid color-mix(in srgb,var(--amber) 35%,transparent)}
+.stale .i{color:var(--amber);width:22px;height:22px;flex:0 0 auto;margin-top:1px}
+.stale b{display:block;font-size:15px}
+.stale span{display:block;color:var(--muted);font-size:13px;margin-top:3px}
 .card:active{transform:scale(.985)}
 .ph{position:relative;aspect-ratio:4/3;background:var(--img);overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -500,6 +509,9 @@ const $ = s => document.querySelector(s);
 const ic = (n, c) => '<svg class="i' + (c ? " " + c : "") + '"><use href="#i-' + n + '"/></svg>';
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const nf = n => Math.round(n || 0).toLocaleString("en-US");
+/* 02.12: ýarygijeden soň baza henizem düýnki bolsa - "köne" diýip belle */
+const dubaiDay = (off) => new Date(Date.now() + 4 * 3600e3 + (off || 0) * 864e5).toISOString().slice(0, 10).replace(/-/g, "");
+const isStale = () => !!(DB && DB.date && DB.date < dubaiDay(0));
 const fmtDate = d => d && d.length === 8 ? d.slice(6, 8) + "." + d.slice(4, 6) + "." + d.slice(0, 4) : "";
 const UPPER = {Bmw:"BMW", Gmc:"GMC", Mini:"MINI", Ram:"RAM", Byd:"BYD", Mg:"MG", Gac:"GAC"};
 const POPULAR = ["Camry","Highlander","Sienna","Sonata","Elantra","Santa Fe","Tucson","K5","Sportage","RAV4","Corolla","Sorento"];
@@ -725,8 +737,9 @@ function card(it) {
   const meta = it.src === "auc" ? it.y + (it.branch ? " · " + esc(locOf(it.branch)) : "") : it.y + " · " + nf(it.km) + " km";
   const tag = it.src === "mkt" ? (it.status === "Satyldy" ? '<span class="tagtl sold">SATYLDY</span>' : it.demo ? '<span class="tagtl">NUSGA</span>' : "") : "";
   const cs = "";
-  return '<article class="card" data-id="' + esc(it.id) + '" tabindex="0" role="button" aria-label="' + esc(it.y + " " + it.b + " " + it.m) + '">' +
-    '<div class="ph"><img loading="lazy" decoding="async" data-pk="' + esc(it.pk || "") + '" data-code="' + esc(it.code) + '" src="' + thumbOf(it) + '" alt="">' + tag + cs +
+  const past = it.src === "auc" && isStale();
+  return '<article class="card' + (past ? " past" : "") + '" data-id="' + esc(it.id) + '" tabindex="0" role="button" aria-label="' + esc(it.y + " " + it.b + " " + it.m) + '">' +
+    '<div class="ph"><img loading="lazy" decoding="async" data-pk="' + esc(it.pk || "") + '" data-code="' + esc(it.code) + '" src="' + thumbOf(it) + '" alt="">' + tag + cs + (past ? '<span class="pastb">Gutardy</span>' : "") +
     '<button class="favb' + (fav ? " on" : "") + '" data-fav="' + esc(it.id) + '" aria-label="Halanlaryma goş">' + ic("heart") + '</button>' +
     (it.src === "auc" ? '<span class="ab">' + esc(it.short) + '</span>' : "") + '</div>' +
     '<div class="cb"><div class="meta">' + meta + '</div><div class="ctl">' + esc(it.b + " " + it.m) + '</div>' +
@@ -758,7 +771,7 @@ function heroAuc(list) {
   const lg = a => { a = a.toLowerCase(); for (const [k, p] of LG) if (a.includes(k)) return "logos/" + p + ".png"; return ""; };
   const RC = {green:"good", amber:"amber", red:"alert", gray:"line"};
   const uniqAuc = new Set(list.map(x => x.auc)).size;
-  return '<section class="sect" style="margin-top:4px"><div class="sh"><h2>Şu günki auksionlar</h2><span class="shd">' + (rows.length > uniqAuc ? uniqAuc + ' auksion · ' + rows.length + ' şahamça' : rows.length + ' auksion') + '</span></div>' +
+  return '<section class="sect" style="margin-top:4px"><div class="sh"><h2>' + (isStale() ? (DB.date === dubaiDay(-1) ? "Düýnki auksionlar" : "Auksionlar · " + fmtDate(DB.date).slice(0, 5)) : "Şu günki auksionlar") + '</h2><span class="shd">' + (rows.length > uniqAuc ? uniqAuc + ' auksion · ' + rows.length + ' şahamça' : rows.length + ' auksion') + '</span></div>' +
     '<div class="rwrap" style="--ay:36px">' + '<button class="rarr l" aria-label="Çepe">' + ic("chev") + '</button><button class="rarr r" aria-label="Saga">' + ic("chev") + '</button>' + '<div class="rail">' +
     '<button class="acirc' + (S.F.a.size ? "" : " on") + '" data-aucall="1" aria-label="Hemmesi">' +
       '<span class="c" style="border-color:var(--accent)">' + ic("grid") + '</span>' +
@@ -830,6 +843,11 @@ function renderCars() {
   const list = ITEMS[S.src];
   const res = sortList(filt(list, S.F, S.q));
   let h = "";
+  if (S.src === "auc" && isStale()) {
+    const yest = DB.date === dubaiDay(-1);
+    h += '<div class="stale">' + ic("clock") + '<div><b>Şu günki (' + fmtDate(dubaiDay(0)).slice(0, 5) + ') maşynlar irden goşulýar.</b>' +
+      '<span>Aşakdakylar ' + (yest ? "düýnki" : fmtDate(DB.date)) + ' (' + fmtDate(DB.date).slice(0, 5) + ') auksionlar — olar eýýäm gutardy.</span></div></div>';
+  }
   h += (S.src === "auc" ? heroAuc(list) : heroMkt()) + quickHTML(list);
   h += '<div class="rbar"><div class="cnt">' + res.length + ' <span>maşyn' + (res.length !== list.length ? " / " + list.length : "") + '</span></div>' +
     '<select class="sort" id="sort" aria-label="Tertip">' +
@@ -1004,7 +1022,7 @@ function openDetail(id) {
       '<span class="pill st-' + s.c + '" data-t="' + esc(it.time) + '" style="display:inline-block;margin-top:4px">' + s.txt + '</span></div></div>' +
       '<div class="spec">' + row("Auksion", it.auc) + row("Ýeri", locOf(it.branch, true)) + row("Ýyl", it.y) + row("Sene", fmtDate(DB.date)) +
       row("Sagat", it.time + " Dubaý · " + tmTime(it.time) + " TM") + row("Kod", it.code) + '</div>' +
-      '<div class="warn">' + ic("alert") + '<div>Baha auksionyň <b>başlangyç</b> bahasy — maşynyň satylýan bahasy däl. Oýunda baha ýokarlanýar.' +
+      '<div class="warn">' + ic("alert") + '<div>' + (isStale() ? '<b>Bu auksion gutardy.</b> ' : '') + 'Baha auksionyň <b>başlangyç</b> bahasy — maşynyň satylýan bahasy däl. Oýunda baha ýokarlanýar.' +
       '<button class="hlink" id="dHow">Auksion nähili işleýär? ›</button></div></div>';
   } else {
     mid += '<div class="spec">' + row("Ýagdaýy", it.status) + row("Motor", it.engine ? it.engine + " L" : "") + row("Ýyl", it.y) + row("Geçen ýoly", nf(it.km) + " km") +
@@ -1016,7 +1034,7 @@ function openDetail(id) {
   d.innerHTML =
     '<div class="ovbar"><div class="in"><button class="icobtn" id="dBack" aria-label="Yza">' + ic("back") + '</button><b>' + esc(it.code) + '</b>' +
     '<button class="icobtn sp" id="dShare" aria-label="Paýlaş">' + ic("share") + '</button></div></div>' +
-    '<div class="dwrap"><div class="dimg"><img id="dImg" src="' + (it.full || thumbOf(it)) + '" alt="' + esc(it.b + " " + it.m) + '"></div>' +
+    '<div class="dwrap"><div class="dimg"><img id="dImg" src="' + esc(it.full || thumbOf(it)) + '" alt="' + esc(it.b + " " + it.m) + '"></div>' +
     (it.photos && it.photos.length > 1 ? '<div class="rail" style="padding:10px 16px 0;margin:0">' + it.photos.map((p, i) => '<img data-pi="' + i + '" src="' + p + '" style="width:84px;height:63px;object-fit:cover;border-radius:9px;flex:0 0 auto;cursor:pointer" alt="">').join("") + '</div>' : "") +
     '<div class="dbody"><div class="badges">' +
       (it.src === "auc" ? '<span class="bdg2 acc">' + ic("gavel") + 'Dubaý auksion</span><span class="bdg2">' + esc(it.short) + '</span>'
@@ -1282,7 +1300,7 @@ $("#toTop").onclick = () => scrollTo({top:0, behavior:"smooth"});
 
 
 /* ---------- maşyn ssylkasy (01.12) ---------- */
-const SITE = "https://tekautomarket.up.railway.app";
+const SITE = "https://tekautomarket.com";
 const carUrl = it => SITE + "/c/" + encodeURIComponent(it.code);
 function openFromLink() {
   let code = window.OPEN_CAR || "";
@@ -1337,7 +1355,7 @@ function initInstall() {
   const b = $("#instBtn"); if (!b) return;
   b.hidden = isStandalone();
   b.onclick = doInstall;
-  if ("serviceWorker" in navigator && location.protocol === "https:" && location.hostname.endsWith("railway.app")) {
+  if ("serviceWorker" in navigator && location.protocol === "https:" && (location.hostname.endsWith("railway.app") || location.hostname.endsWith("tekautomarket.com"))) {
     navigator.serviceWorker.register("/sw.js").catch(() => {});
   }
 }
