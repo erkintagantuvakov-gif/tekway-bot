@@ -407,7 +407,7 @@ main{padding-top:16px;padding-bottom:28px}
 <header class="top0">
   <div class="wrap">
     <div class="trow">
-      <svg class="logo" id="hLogo" viewBox="24 24 784 488" role="img" aria-label="TEK Auto Market"><use href="#tekLogo"/></svg>
+      <svg class="logo" id="hLogo" viewBox="0 0 784 488" role="img" aria-label="TEK Auto Market"><use href="#tekLogo"/></svg>
       <div class="ttl-tab" id="hTitle" hidden></div>
       <button class="inst" id="instBtn" hidden><svg class="i"><use href="#i-add"/></svg>Ekrana goş</button>
       <div class="tmeta" id="hMeta"><b id="mDate">—</b><span id="mSum">ýüklenýär…</span></div>
@@ -429,7 +429,7 @@ main{padding-top:16px;padding-bottom:28px}
 </div>
 
 <main class="wrap" id="view">
-  <div class="splash" id="splash"><svg viewBox="24 24 784 488" aria-hidden="true"><use href="#tekLogo"/></svg><div class="bar"><i></i></div><span>Maşynlar ýüklenýär…</span></div>
+  <div class="splash" id="splash"><svg viewBox="0 0 784 488" aria-hidden="true"><use href="#tekLogo"/></svg><div class="bar"><i></i></div><span>Maşynlar ýüklenýär…</span></div>
 </main>
 
 <button class="totop" id="toTop" hidden aria-label="Ýokary"><svg class="i"><use href="#i-up"/></svg></button>
@@ -835,7 +835,7 @@ function renderFav() {
 function renderInfo() {
   const light = document.documentElement.dataset.theme === "light";
   $("#view").innerHTML =
-    '<div class="ibox ilogo"><svg viewBox="24 24 784 488" aria-hidden="true"><use href="#tekLogo"/></svg>' +
+    '<div class="ibox ilogo"><svg viewBox="0 0 784 488" aria-hidden="true"><use href="#tekLogo"/></svg>' +
     '<p>Dubaý we Şarja auksionlaryndan we bazaryndan maşyn saýlamak üçin.</p></div>' +
     '<div class="ibox"><h3>Nähili işleýär</h3>' +
     '<div class="step"><b>1</b><div>Maşyny saýlaň<span>Dubaý auksion ýa Dubaý bazary bölüminden</span></div></div>' +
@@ -1022,12 +1022,12 @@ function closeAdmin() {
 }
 const nextCode = list => { let n = 0; list.forEach(x => { const m = /DXB-(\d+)/.exec(x.code || ""); if (m) n = Math.max(n, +m[1]); }); return "DXB-" + String(n + 1).padStart(3, "0"); };
 const admBar = (title, back) => '<div class="ovbar"><div class="in"><button class="icobtn" id="aBack" aria-label="Yza">' + ic(back ? "back" : "x") + '</button><b>' + esc(title) + '</b>' +
-  '<svg class="logo sp" viewBox="24 24 784 488" style="height:30px"><use href="#tekLogo"/></svg></div></div>';
+  '<svg class="logo sp" viewBox="0 0 784 488" style="height:30px"><use href="#tekLogo"/></svg></div></div>';
 
 function renderAdmin() {
   const v = $("#view"); v.className = ""; v.style.padding = "0";
   if (ADM === "pin") {
-    v.innerHTML = admBar("Admin", false) + '<div class="pin"><svg viewBox="24 24 784 488"><use href="#tekLogo"/></svg><h2>Admin paneli</h2><p>PIN kody ýazyň</p>' +
+    v.innerHTML = admBar("Admin", false) + '<div class="pin"><svg viewBox="0 0 784 488"><use href="#tekLogo"/></svg><h2>Admin paneli</h2><p>PIN kody ýazyň</p>' +
       '<input class="inp" id="pinIn" inputmode="numeric" maxlength="6" autocomplete="off"><button class="abtn" id="pinGo" style="width:100%">Girmek</button><div id="pinErr" style="color:#FF5A64;font-size:13px;margin-top:10px;min-height:18px"></div></div>';
     const go = () => { if ($("#pinIn").value === getPin()) { sessionStorage.setItem("tek-adm", "1"); ADM = "dash"; renderAdmin(); } else { $("#pinErr").textContent = "PIN nädogry"; $("#pinIn").value = ""; } };
     $("#pinGo").onclick = go; $("#pinIn").onkeydown = e => { if (e.key === "Enter") go(); };
