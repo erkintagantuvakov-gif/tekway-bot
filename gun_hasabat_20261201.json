@@ -206,5 +206,18 @@
       "tanalmady (marka/yyl tapylmady)": 1
     },
     "time": "13:17"
+  },
+  {
+    "pdf": "PUSH_1201_walink.pdf",
+    "auction": "PUSH_1201_walink",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "14:37"
   }
 ]

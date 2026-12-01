@@ -887,10 +887,12 @@ function waText(it) {
     return "Salam! Şu maşyny gyzyklanýan:\n🆔 Kod: " + it.code + "\n🚗 " + it.y + " " + it.b + " " + it.m +
       "\n🏢 " + it.auc + " – " + it.branch + "\n🕐 " + fmtDate(DB.date) + ", " + it.time + " (Dubaý wagty)" +
       (it.usd ? "\n💰 Başlanýan bahasy: " + nf(it.usd) + " USD (" + nf(it.aed) + " AED)" : "\n💰 Başlangyç baha ýok") +
-      "\n⚠️ Bu baha diňe " + fmtDate(DB.date) + " auksiony üçin";
+      "\n⚠️ Bu baha diňe " + fmtDate(DB.date) + " auksiony üçin" +
+      "\n🔗 " + carUrl(it);
   }
   return "Salam! Dubaý bazaryndaky şu maşyny gyzyklanýan:\n🆔 Kod: " + it.code + "\n🚗 " + it.y + " " + it.b + " " + it.m +
-    (it.km ? "\n🛣 " + nf(it.km) + " km" : "") + "\n📍 " + it.loc + "\n💰 Bahasy: " + nf(it.usd) + " USD";
+    (it.km ? "\n🛣 " + nf(it.km) + " km" : "") + "\n📍 " + it.loc + "\n💰 Bahasy: " + nf(it.usd) + " USD" +
+    "\n🔗 " + SITE + "/#c=" + encodeURIComponent(it.code);
 }
 function openDetail(id) {
   const it = findItem(id); if (!it) return;
