@@ -883,16 +883,17 @@ addEventListener("popstate", () => { if (ovOpen) hideOv(); });
 addEventListener("keydown", e => { if (e.key === "Escape" && ovOpen) closeOv(); });
 
 function waText(it) {
+  /* 01.12: ssylka ÝOKARDA - WhatsApp suratly kartoçkany derrew ýüklesin; gysga, AED birinji */
   if (it.src === "auc") {
-    return "Salam! Şu maşyny gyzyklanýan:\n🆔 Kod: " + it.code + "\n🚗 " + it.y + " " + it.b + " " + it.m +
-      "\n🏢 " + it.auc + " – " + it.branch + "\n🕐 " + fmtDate(DB.date) + ", " + it.time + " (Dubaý wagty)" +
-      (it.usd ? "\n💰 Başlanýan bahasy: " + nf(it.usd) + " USD (" + nf(it.aed) + " AED)" : "\n💰 Başlangyç baha ýok") +
-      "\n⚠️ Bu baha diňe " + fmtDate(DB.date) + " auksiony üçin" +
-      "\n🔗 " + carUrl(it);
+    return "Salam! Şu maşyn bilen gyzyklanýaryn 👇\n" + carUrl(it) +
+      "\n\n🚗 " + it.y + " " + it.b + " " + it.m +
+      "\n🆔 " + it.code + " · " + it.auc + ", " + fmtDate(DB.date) + " " + it.time +
+      (it.usd ? "\n💰 Başlangyç: " + nf(it.aed) + " AED (~" + nf(it.usd) + " $)" : "\n💰 Başlangyç baha ýok");
   }
-  return "Salam! Dubaý bazaryndaky şu maşyny gyzyklanýan:\n🆔 Kod: " + it.code + "\n🚗 " + it.y + " " + it.b + " " + it.m +
-    (it.km ? "\n🛣 " + nf(it.km) + " km" : "") + "\n📍 " + it.loc + "\n💰 Bahasy: " + nf(it.usd) + " USD" +
-    "\n🔗 " + SITE + "/#c=" + encodeURIComponent(it.code);
+  return "Salam! Dubaý bazaryndaky şu maşyn bilen gyzyklanýaryn 👇\n" + SITE + "/#c=" + encodeURIComponent(it.code) +
+    "\n\n🚗 " + it.y + " " + it.b + " " + it.m +
+    "\n🆔 " + it.code + (it.km ? " · " + nf(it.km) + " km" : "") + (it.loc ? " · " + it.loc : "") +
+    "\n💰 Bahasy: " + nf(it.usd) + " $";
 }
 function openDetail(id) {
   const it = findItem(id); if (!it) return;
