@@ -245,6 +245,15 @@ main{padding-top:16px;padding-bottom:28px}
   background:var(--accent);color:var(--accent-ink)}
 .step div{font-size:14px;padding-top:3px}
 .step div span{display:block;color:var(--muted);font-size:12.5px}
+.howi{color:var(--muted);font-size:13.5px;margin:-2px 0 6px}
+.faq{border-top:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:13px 26px 13px 0;font-weight:700;font-size:14.5px;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:2px;top:10px;font:700 20px var(--body);color:var(--accent-txt)}
+.faq[open] summary::after{content:"−"}
+.faq div{color:var(--muted);font-size:13.5px;line-height:1.55;padding:0 0 14px}
+.faq div b{color:var(--fg)}
+.hlink{display:block;margin-top:6px;color:var(--accent-txt);font-weight:700;font-size:13px;padding:0;text-align:left}
 .lrow{display:flex;align-items:center;gap:12px;width:100%;padding:13px 0;border-top:1px solid var(--line);font-weight:600;font-size:14.5px;text-decoration:none}
 .lrow:first-of-type{border-top:0}
 .lrow span{margin-left:auto;color:var(--muted);font-weight:600;font-size:13px}
@@ -540,6 +549,15 @@ function normBrand(b, m) {
   else if (/^range$/i.test(b) && /^rover\b/i.test(m)) { b = "Land Rover"; m = "Range " + m; }
   return [UPPER[b] || b, m];
 }
+/* 01.12: "Şaha" ýerine "Ýeri" — IND 2 -> Senagat zolagy 2, Şarja */
+function locOf(r, full) {
+  r = String(r || "").trim(); if (!r) return "";
+  let m = r.match(/^IND(?:USTRIAL)?(?: AREA)?\s*(\d+)$/i);
+  if (m) return full ? "Senagat zolagy " + m[1] + ", Şarja" : "Senagat zolagy " + m[1];
+  const MAP = {"sajaa":"Şarja", "souq al haraj":"Şarja", "al quoz":"Dubaý", "al aweer":"Dubaý", "ras al khor":"Dubaý"};
+  const em = MAP[r.toLowerCase()];
+  return full && em ? r + ", " + em : r;
+}
 const shortAuc = a => { let x = String(a || "").replace(/\s+(Cars?\s+)?Auctions?$/i, ""); if (x === x.toUpperCase()) x = x.toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase()); return x; };
 function fromAuc(c) {
   const [b, m] = normBrand(c.b, c.m), aed = +c.p || 0;
@@ -566,25 +584,8 @@ function fromMkt(x, demo) {
 }
 function buildMkt() {
   const own = loadMkt().filter(x => !x.hidden);
-  ITEMS.mkt = own.length ? own.map(x => fromMkt(x, false)) : DEMO_MKT.map(x => fromMkt(x, true));
+  ITEMS.mkt = own.map(x => fromMkt(x, false)); /* 01.12: nusga maşynlar müşderä görkezilmeýär */
 }
-/* TM gümrük süzgüji — claude/TM_Gumruk_Suzgujii_Post_Ucin.md (motor ≤ 3.5L, gadagan markalar/modeller) */
-const BAN_B = ["dodge","cadillac","ferrari","porsche","lamborghini","land rover","range rover","gmc","tesla","jeep","maserati","rivian","lincoln","subaru","ram"];
-const BAN_M = ["mustang","supra","corvette","bronco"];
-function customs(it) {
-  const b = (it.b || "").toLowerCase(), m = (it.m || "").toLowerCase(), full = b + " " + m;
-  if (BAN_B.some(x => b === x || full.startsWith(x + " ") || (x === "dodge" && /\bdodge\b/.test(full)))) return {k:"no", t:"Düzgüne laýyk däl", why:"Bu marka TM gümrük düzgüninde gadagan sanawda"};
-  if (BAN_M.some(x => m.includes(x))) return {k:"no", t:"Düzgüne laýyk däl", why:"Bu model TM gümrük düzgüninde gadagan sanawda"};
-  const el = it.engine != null ? it.engine : (m.match(/\b(\d\.\d)\s*l?\b/) || [])[1];
-  if (el != null && el !== "") {
-    const L = parseFloat(el), Ls = L.toFixed(1) + "L";
-    if (L > 3.5) return {k:"no", t:"Düzgüne laýyk däl", why:"Motory " + Ls + " — düzgün boýunça çäk 3.5L"};
-    return {k:"ok", t:"Düzgüne laýyk", why:"Motory " + Ls + ", marka we model gadagan sanawda ýok"};
-  }
-  return {k:"chk", t:"Motory belli däl", why:"Motor göwrümi kartda ýazylmandyr — biz bilen barlaň"};
-}
-const csBadge = c => '<span class="cs cs-' + c.k + '">' + ic(c.k === "ok" ? "check" : c.k === "no" ? "x" : "alert") + ({ok:"Düzgüne laýyk", no:"Laýyk däl", chk:"Motor ?"})[c.k] + '</span>';
-const CS_NOTE = "Bu Türkmenistanyň gümrük düzgünlerine (motor ≤ 3.5L, gadagan marka/model sanawy) görä awtomat barlag. Gümrükden geçmek baradaky soňky karary diňe gümrük berýär — TEK ony kepillendirmeýär. Satyn almazdan öň biz bilen barlaň.";
 
 /* Dubaý bazary — admin panelden gelýär (localStorage: tek-mkt). Boş bolsa nusga görkezilýär */
 function loadMkt() { try { return JSON.parse(localStorage.getItem("tek-mkt") || "[]"); } catch (e) { return []; } }
@@ -684,7 +685,7 @@ function renderSeg() {
   const n = {auc:ITEMS.auc.length, mkt:ITEMS.mkt.length};
   $("#seg").innerHTML =
     '<button data-src="auc" class="' + (S.src === "auc" ? "on" : "") + '">Dubaý auksion <em>' + n.auc + '</em></button>' +
-    '<button data-src="mkt" class="' + (S.src === "mkt" ? "on" : "") + '">Dubaý bazary <em>' + n.mkt + '</em></button>';
+    '<button data-src="mkt" class="' + (S.src === "mkt" ? "on" : "") + '">Dubaý bazary ' + (n.mkt ? '<em>' + n.mkt + '</em>' : '<span class="soon">Ýakynda</span>') + '</button>';
   $("#seg").querySelectorAll("button").forEach(b => b.onclick = () => {
     if (S.src === b.dataset.src) return;
     S.src = b.dataset.src; S.F = emptyF(); S.shown = PAGE; scrollTo(0, 0); render();
@@ -721,7 +722,7 @@ function card(it) {
   } else {
     foot = '<div class="when">' + ic("pin") + '<span>' + esc(it.loc) + '</span></div>';
   }
-  const meta = it.src === "auc" ? it.y + (it.branch ? " · " + esc(it.branch) : "") : it.y + " · " + nf(it.km) + " km";
+  const meta = it.src === "auc" ? it.y + (it.branch ? " · " + esc(locOf(it.branch)) : "") : it.y + " · " + nf(it.km) + " km";
   const tag = it.src === "mkt" ? (it.status === "Satyldy" ? '<span class="tagtl sold">SATYLDY</span>' : it.demo ? '<span class="tagtl">NUSGA</span>' : "") : "";
   const cs = "";
   return '<article class="card" data-id="' + esc(it.id) + '" tabindex="0" role="button" aria-label="' + esc(it.y + " " + it.b + " " + it.m) + '">' +
@@ -819,6 +820,13 @@ function renderCars() {
       '<p>Copart-yň BAE-däki auksion maşynlary şu ýerde bolar: surat, baha, auksion senesi. Bölüm taýýar bolanda aýratyn habar bereris.</p></div>';
     return;
   }
+  if (S.src === "mkt" && !ITEMS.mkt.length) {
+    v.innerHTML = '<div class="soonbox"><span class="kick">Ýakynda</span><h2>Dubaý bazary</h2>' +
+      '<p>Dubaýda we Şarjada satuwdaky taýýar maşynlar şu ýerde bolar — bahasy kesgitli, auksionsyz. Häzirlikçe «Dubaý auksion» bölümine serediň.</p>' +
+      '<button class="cta" id="goAuc" style="margin-top:16px;padding:0 18px">Dubaý auksiona geç</button></div>';
+    $("#goAuc").onclick = () => { S.src = "auc"; S.F = emptyF(); scrollTo(0, 0); render(); };
+    return;
+  }
   const list = ITEMS[S.src];
   const res = sortList(filt(list, S.F, S.q));
   let h = "";
@@ -883,16 +891,52 @@ function renderFav() {
   bindCards($("#grid"));
 }
 
+/* ---------- 01.12: "Auksion nähili işleýär" bölümi (Erkin + Genri + Mr.Tiktok maglumaty) ---------- */
+const HOW_STEPS = [
+  ["Maşyny saýlaň", "Programmadan halan maşynyňyzy tapyň we «WhatsApp-da sora» basyň."],
+  ["Barlaýarys we hasaplaýarys", "Maşynyň suratlaryna, zeperine seredip, size näçä düşjegini hasaplap berýäris."],
+  ["Çägi ylalaşýarys", "Iň ýokary bahany siz goýýarsyňyz. Biz ondan bir dollar hem geçmeýäris."],
+  ["Depozit goýýarsyňyz", "Çägiň 20%-i. Mysal: çäk $10 000 bolsa — depozit $2 000."],
+  ["Auksionda oýnaýarys", "Siziň adyňyzdan, ylalaşan çägimizde."],
+  ["Netije", "Utsak — 3 günüň içinde doly töleg, maşyn ýola düşýär. Utmasak — depozitiňiz doly yzyna berilýär."]
+];
+const HOW_FAQ = [
+  ["Kartdaky baha maşynyň bahasymy?",
+   "Ýok. Ol auksionyň <b>başlanýan</b> bahasy. Oýun başlanda gatnaşyjylar bahany ýokary çykarýar — soňky baha köplenç birnäçe esse ýokary bolýar. Mysal: Toyota Corolla 2025 auksionda $100-den başlap, $5 400-e satyldy. Käbir maşynda satyjynyň iň pes bahasy hem bolýar — şondan aşak satylmaýar."],
+  ["Jemi näçä düşýär?",
+   "Maşynyň bahasy şulardan ybarat:<br>• auksionda utulan baha<br>• 5% VAT — maşyn BAE-den çykanda yzyna gaýtarylýar<br>• biziň hyzmatymyz — $300<br>• ýol kireýi Dubaý → Türkmenistan — takmynan $1 200–1 300<br>• bejergi — gerek bolsa<br>Auksionyň özi goşmaça ýygym almaýar. Anyk hasaby saýlan maşynyňyz boýunça WhatsApp-da edip berýäris."],
+  ["Biziň hyzmatymyz näçe?",
+   "<b>$300</b> — maşynyň bahasyna garamazdan. Içine girýär: maşyny saýlamak we barlamak, size näçä düşjegini hasaplamak, auksionda siziň adyňyzdan oýnamak, resminamalar, maşyn gelýänçä habar bermek. Gizlin töleg ýok."],
+  ["Depozit näme üçin gerek?",
+   "Auksion utulan maşyn üçin depozit we 3 günüň içinde doly töleg talap edýär. Şonuň üçin oýundan öň çägiň 20%-ini goýýarsyňyz. Utulsa — bahanyň içine girýär. Utulmasa — doly yzyna berilýär."],
+  ["Maşyn näçe günde gelýär?", "Auksionda utulandan soň <b>3–4 hepdede</b> Türkmenistana gelýär."],
+  ["Zeperli maşyny kim bejerýär?", "Öz islegiňize görä: isleseňiz biz bejerip berýäris, isleseňiz öz ussaňyza bejerdip bilersiňiz."],
+  ["Maşynyň suratlaryny görüp bolýarmy?", "Bizde bar suratlaryny WhatsApp-da ugradýarys."],
+  ["Auksiona özüm gatnaşyp bilýärinmi?", "Bu auksionlaryň köpüsi jiwoý — ýerinde bolmaly. Şonuň üçin biz siziň adyňyzdan gatnaşýarys."],
+  ["Kredit barmy?", "Ýok, töleg doly edilýär."],
+  ["Auksion sagatlary nähili görkezilýär?", "Her maşynda Dubaý we Türkmenistan wagty ýazylýar (TM wagty Dubaýdan 1 sagat öňde). «Häzir barýar» — auksion başlady diýmek."]
+];
+function HOWTO_HTML() {
+  return '<div class="ibox" id="howto"><h3>Auksion nähili işleýär?</h3>' +
+    '<p class="howi">Bu ýerdäki maşynlar Dubaý we Şarjadaky auksionlarda satylýar. Biz siziň adyňyzdan auksiona gatnaşýarys.</p>' +
+    HOW_STEPS.map((s, i) => '<div class="step"><b>' + (i + 1) + '</b><div>' + s[0] + '<span>' + s[1] + '</span></div></div>').join("") +
+    '<h3 style="margin-top:16px">Köp berilýän soraglar</h3>' +
+    HOW_FAQ.map(q => '<details class="faq"><summary>' + q[0] + '</summary><div>' + q[1] + '</div></details>').join("") +
+    '</div>';
+}
+function goHowto() {
+  if (ovOpen) closeOv();
+  S.tab = "info"; render();
+  setTimeout(() => { const el = $("#howto"); if (el) { el.scrollIntoView({block:"start", behavior:"smooth"}); const f = el.querySelector("details"); if (f) f.open = true; } }, 250);
+}
+
 /* ---------- info tab ---------- */
 function renderInfo() {
   const light = document.documentElement.dataset.theme === "light";
   $("#view").innerHTML =
     '<div class="ibox ilogo"><svg viewBox="0 0 784 488" aria-hidden="true"><use href="#tekLogo"/></svg>' +
     '<p>Dubaý we Şarja auksionlaryndan we bazaryndan maşyn saýlamak üçin.</p></div>' +
-    '<div class="ibox"><h3>Nähili işleýär</h3>' +
-    '<div class="step"><b>1</b><div>Maşyny saýlaň<span>Dubaý auksion ýa Dubaý bazary bölüminden</span></div></div>' +
-    '<div class="step"><b>2</b><div>«WhatsApp-da sora» basyň<span>Maşynyň kody we bahasy özi ýazylýar</span></div></div>' +
-    '<div class="step"><b>3</b><div>Biz bilen gürleşiň<span>Gatnaşmak we ugratmak boýunça jikme-jik maglumat bereris</span></div></div></div>' +
+    HOWTO_HTML() +
     '<div class="ibox"><h3>Habarlaşmak</h3>' +
     '<a class="lrow" target="_blank" rel="noopener" href="https://wa.me/' + WA + '"><div class="ic">' + ic("chat") + '</div>WhatsApp<span>+' + WA + '</span></a>' +
     '<a class="lrow" href="tel:+' + WA + '"><div class="ic">' + ic("phone") + '</div>Jaň etmek<span>+' + WA + '</span></a></div>' +
@@ -900,8 +944,8 @@ function renderInfo() {
       (isStandalone() ? "" : '<button class="lrow" id="instRow"><div class="ic">' + ic("add") + '</div>Telefonyň ekranyna goş<span>›</span></button>') + '</div>' +
     '<div class="ibox"><h3>Sazlamalar</h3>' +
     '<button class="lrow" id="themeT"><div class="ic">' + ic("moon") + '</div>Tema<span>' + (light ? "Ýagty" : "Garaňky") + '</span></button>' +
-    '<div class="lrow"><div class="ic">' + ic("clock") + '</div>Maglumat<span>' + fmtDate(DB.date) + ' · ' + ITEMS.auc.length + ' maşyn</span></div>' +
-    '<a class="lrow" href="#admin" style="color:var(--muted)"><div class="ic">' + ic("sliders") + '</div>Admin<span>›</span></a></div>';
+    '<div class="lrow"><div class="ic">' + ic("clock") + '</div>Maglumat<span>' + fmtDate(DB.date) + ' · ' + ITEMS.auc.length + ' maşyn</span></div></div>';
+  /* 01.12: Admin setiri müşderiden gizlendi — admin diňe ssylka bilen: /#admin */
   if ($("#instRow")) $("#instRow").onclick = doInstall;
   $("#shareRow").onclick = shareApp;
   $("#themeT").onclick = () => {
@@ -958,9 +1002,10 @@ function openDetail(id) {
     const s = status(it.time);
     mid += '<div class="cdown"><div class="ic st-' + s.c + '">' + ic("clock") + '</div><div><b>' + fmtDate(DB.date) + ', ' + esc(it.time) + '</b>' +
       '<span class="pill st-' + s.c + '" data-t="' + esc(it.time) + '" style="display:inline-block;margin-top:4px">' + s.txt + '</span></div></div>' +
-      '<div class="spec">' + row("Auksion", it.auc) + row("Şaha", it.branch) + row("Ýyl", it.y) + row("Sene", fmtDate(DB.date)) +
-      row("Sagat", it.time + " Dubaý · " + tmTime(it.time) + " TM") + row("Katalog sahypasy", it.page) + row("Kod", it.code) + '</div>' +
-      '<div class="warn">' + ic("alert") + '<div>Baha auksionyň <b>başlangyç</b> bahasy. Bu baha diňe ' + fmtDate(DB.date) + ' auksiony üçin.</div></div>';
+      '<div class="spec">' + row("Auksion", it.auc) + row("Ýeri", locOf(it.branch, true)) + row("Ýyl", it.y) + row("Sene", fmtDate(DB.date)) +
+      row("Sagat", it.time + " Dubaý · " + tmTime(it.time) + " TM") + row("Kod", it.code) + '</div>' +
+      '<div class="warn">' + ic("alert") + '<div>Baha auksionyň <b>başlangyç</b> bahasy — maşynyň satylýan bahasy däl. Oýunda baha ýokarlanýar.' +
+      '<button class="hlink" id="dHow">Auksion nähili işleýär? ›</button></div></div>';
   } else {
     mid += '<div class="spec">' + row("Ýagdaýy", it.status) + row("Motor", it.engine ? it.engine + " L" : "") + row("Ýyl", it.y) + row("Geçen ýoly", nf(it.km) + " km") +
       row("Reňki", it.color) + row("Ýeri", it.loc) + row("Kod", it.code) + '</div>' +
@@ -987,6 +1032,7 @@ function openDetail(id) {
   const img = $("#dImg"); img.onerror = () => { const t = thumbOf(it); if (img.src !== t) img.src = t; };
   d.querySelectorAll("[data-pi]").forEach(p => p.onclick = () => { img.src = it.photos[+p.dataset.pi]; });
   $("#dBack").onclick = closeOv;
+  if ($("#dHow")) $("#dHow").onclick = goHowto;
   $("#dFav").onclick = () => toggleFav(it.id);
   $("#dShare").onclick = async () => {
     const url = it.src === "auc" ? carUrl(it) : SITE + "/#c=" + encodeURIComponent(it.code);
