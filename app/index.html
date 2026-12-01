@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="tk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TEK Auto Market</title>
+<meta name="theme-color" content="#0A0A0C">
+<meta name="description" content="Dubaý we Şarja auksionlaryndaky maşynlar — her gün täzelenýär. TEK Auto Market.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TEK Auto">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TEK Auto Market">
+<meta property="og:title" content="TEK Auto Market · Dubaý auksion maşynlary">
+<meta property="og:description" content="Dubaý we Şarja auksionlaryndaky maşynlar — her gün täzelenýär.">
+<meta property="og:image" content="https://tekautomarket.up.railway.app/icon-512.png">
+<meta property="og:url" content="https://tekautomarket.up.railway.app/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap&subset=latin,latin-ext">
+<style>
+/* TEK brend (03_Marketing/Brend/BREND_GOLLANMA.md): 60% gara / 30% ak / 10% gok */
+:root{
+  --bg:#0A0A0C; --surface:#1A1A22; --surface-2:#23232D; --line:#2E2E3A;
+  --fg:#FFFFFF; --muted:#8A8A93; --accent:#00AEEF; --accent-txt:#00AEEF; --accent-ink:#0A0A0C;
+  --good:#12B76A; --amber:#F5B841; --alert:#E11D2A; --logo-fg:#FFFFFF; --img:#111116;
+  --display:'Exo 2',system-ui,sans-serif; --body:'Manrope',system-ui,sans-serif;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F4F5F7; --surface:#FFFFFF; --surface-2:#ECEEF2; --line:#DCDFE5;
+  --fg:#0A0A0C; --muted:#5E5E68; --accent:#00AEEF; --accent-txt:#0083B8; --accent-ink:#0A0A0C;
+  --good:#0E8A52; --amber:#B7791F; --logo-fg:#0A0A0C; --img:#E4E7EC;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--body);-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+[hidden]{display:none!important}
+.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* ---------- top bar ---------- */
+.top0{padding-top:env(safe-area-inset-top,0px)}
+.top{position:sticky;top:0;z-index:20;padding-top:6px;
+  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line)}
+@media (min-width:700px){.seg{max-width:560px}}
+.trow{display:flex;align-items:center;gap:12px;height:58px}
+.logo{height:38px;width:auto;display:block}
+.ttl-tab{font:800 18px var(--display)}
+.inst{margin-left:auto;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;
+  border:1px solid var(--accent);color:var(--accent-txt);font:700 12.5px var(--display);background:transparent;white-space:nowrap}
+.inst .i{width:16px;height:16px}
+.inst:not([hidden]) + .tmeta{margin-left:0}
+.ihelp{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:grid;place-items:end center;padding:16px}
+.ihelp .box{width:min(100%,440px);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 18px 16px;margin-bottom:env(safe-area-inset-bottom,0px)}
+.ihelp h3{font:800 18px var(--display);margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.ihelp h3 img{width:36px;height:36px;border-radius:9px}
+.ihelp ol{padding-left:20px;display:grid;gap:8px;font-size:14.5px;line-height:1.45}
+.ihelp ol b{color:var(--accent-txt)}
+.ihelp .ok{display:grid;place-items:center;margin-top:16px;width:100%;height:44px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:800 15px var(--display)}
+.tmeta{margin-left:auto;text-align:right;font-size:11.5px;color:var(--muted);line-height:1.25;font-variant-numeric:tabular-nums}
+.tmeta b{display:block;color:var(--fg);font:700 13px var(--display)}
+.seg{display:flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;min-width:max-content;padding:0 12px;height:38px;border-radius:10px;font:700 13.5px var(--display);color:var(--muted);
+  display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-align:center}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.seg button em{font:700 11px var(--body);font-style:normal;opacity:.7;font-variant-numeric:tabular-nums}
+.seg .soon{font:800 9px var(--body);letter-spacing:.06em;text-transform:uppercase;padding:2px 5px;border-radius:5px;
+  background:var(--surface-2);color:var(--muted)}
+.tools{display:flex;gap:8px;padding-bottom:12px}
+.sbox{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;padding:0 12px;border-radius:13px;
+  background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.sbox:focus-within{border-color:var(--accent)}
+.sbox input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;color:var(--fg);font-size:15px}
+.sbox input::placeholder{color:var(--muted)}
+.sbox input::-webkit-search-cancel-button{display:none}
+.sclear{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--muted)}
+.sclear .i{width:14px;height:14px}
+.fbtn{position:relative;height:46px;padding:0 14px;border-radius:13px;background:var(--surface);border:1px solid var(--line);
+  display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px}
+.fbtn b{position:absolute;top:-7px;right:-7px;min-width:21px;height:21px;padding:0 6px;border-radius:11px;
+  background:var(--accent);color:var(--accent-ink);font:800 11.5px/21px var(--display);text-align:center}
+
+/* ---------- home ---------- */
+main{padding-top:16px;padding-bottom:28px}
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:18px 16px 14px;border:1px solid var(--line);
+  background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 24%,var(--surface)) 0%,var(--surface) 62%)}
+.hero .wm{position:absolute;right:-14px;top:-14px;width:104px;height:104px;opacity:.05;pointer-events:none}
+.kick{font:800 11px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent-txt)}
+.hdate{font:800 28px/1.1 var(--display);margin-top:4px;font-variant-numeric:tabular-nums}
+.hsub{color:var(--muted);font-size:13px;margin-top:2px}
+.arows{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.arow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:14px;
+  background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid var(--line)}
+.arow.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.arow .t{font:800 17px var(--display);font-variant-numeric:tabular-nums;width:50px}
+.arow .n{flex:1;min-width:0}
+.arow .n b{display:block;font:700 14.5px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow .n span{font-size:12px;color:var(--muted)}
+.pill{flex:0 0 auto;font:700 11.5px var(--display);padding:5px 9px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:4px}
+.pill .i{width:13px;height:13px}
+.st-green{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.st-amber{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
+.st-red{background:color-mix(in srgb,var(--alert) 20%,transparent);color:#FF5A64}
+.st-gray{background:var(--surface-2);color:var(--muted)}
+.note-demo{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:11px 12px;border-radius:12px;font-size:12.5px;
+  background:color-mix(in srgb,var(--amber) 13%,transparent);color:var(--fg)}
+.note-demo b{color:var(--amber)}
+
+.sect{margin-top:24px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.sh h2{font:800 17px var(--display)}
+.sh button{font-size:13px;font-weight:700;color:var(--accent-txt)}
+.rail{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
+.rail::-webkit-scrollbar{display:none}
+.rwrap{position:relative}
+.rwrap::before,.rwrap::after{content:"";position:absolute;top:0;bottom:0;width:44px;z-index:1;pointer-events:none;opacity:0;transition:opacity .15s}
+.rwrap::before{left:-16px;background:linear-gradient(to right,var(--bg) 25%,transparent)}
+.rwrap::after{right:-16px;background:linear-gradient(to left,var(--bg) 25%,transparent)}
+.rwrap.sl::before,.rwrap.sr::after{opacity:1}
+.rarr{position:absolute;top:var(--ay,50%);transform:translateY(-50%);z-index:2;width:34px;height:34px;border-radius:50%;
+  display:none;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--fg);
+  box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+.rarr .i{width:18px;height:18px}
+.rarr.l{left:-8px}.rarr.l .i{transform:rotate(180deg)}
+.rarr.r{right:-8px}
+.rwrap.sl .rarr.l,.rwrap.sr .rarr.r{display:grid}
+.rarr:hover{border-color:var(--accent);color:var(--accent-txt)}
+@media (hover:none){.rarr{display:none!important}}
+.qp{flex:0 0 auto;height:36px;padding:0 14px;border-radius:999px;background:transparent;border:1px solid var(--line);
+  font:700 13.5px var(--display);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.qp i{font-style:normal;color:var(--muted);font-weight:600;font-size:12px;font-variant-numeric:tabular-nums}
+.qp.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.qp.on i{color:var(--accent-ink);opacity:.7}
+.brand{flex:0 0 auto;width:86px;padding:12px 6px 10px;border-radius:16px;background:var(--surface);border:1px solid var(--line);text-align:center}
+.brand.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.mono{width:42px;height:42px;border-radius:50%;margin:0 auto 7px;display:grid;place-items:center;background:var(--surface-2);
+  font:800 15px var(--display);color:var(--accent-txt)}
+.brand b{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand span{font-size:11px;color:var(--muted)}
+
+.sh .shd{font:700 12.5px var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.acirc{flex:0 0 auto;width:88px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:2px 0}
+.acirc .c{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:800 17px var(--display);
+  background:var(--surface);border:3px solid var(--line);transition:transform .12s}
+.acirc:active .c{transform:scale(.94)}
+.acirc b{font:700 12px var(--display);max-width:86px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acirc .t2{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:-2px}
+.acirc .c .i{width:26px;height:26px;color:var(--accent-txt)}
+.acirc.on .c .i{color:var(--accent-ink)}
+.acirc .c img{width:72%;height:72%;object-fit:contain;display:block}
+.acirc .c.lg{background:#fff}
+.acirc.on .c{border-color:var(--accent)!important}
+.acirc.on .c:not(.lg){background:var(--accent);color:var(--accent-ink)}
+.acirc.on b{color:var(--accent-txt)}
+.rbar{display:flex;align-items:center;gap:8px;margin:26px 0 12px;flex-wrap:wrap}
+.rbar .sort{flex:1;min-width:150px;max-width:none}
+@media (max-width:420px){.rbar .cnt{flex:1 0 100%;margin-bottom:2px}}
+.cnt{font:800 19px var(--display);margin-right:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cnt span{font:600 13px var(--body);color:var(--muted)}
+.sort{height:38px;padding:0 10px;border-radius:11px;background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:600}
+.icobtn{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);flex:0 0 auto}
+.applied{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ac{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px 0 12px;border-radius:999px;font-weight:700;font-size:12.5px;
+  background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent-txt)}
+.ac .i{width:14px;height:14px}
+.acx{height:32px;padding:0 6px;font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:underline}
+
+/* ---------- cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+@media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;
+  cursor:pointer;min-width:0;transition:transform .15s ease,border-color .15s}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.card:active{transform:scale(.985)}
+.ph{position:relative;aspect-ratio:4/3;background:var(--img);overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.favb{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(10,10,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff}
+.favb .i{width:19px;height:19px}
+.favb.on{color:#FF4757}
+.favb.on .i{fill:currentColor}
+.ab{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:4px 8px;border-radius:8px;
+  background:rgba(10,10,12,.75);color:#fff;font:700 11px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tagtl{position:absolute;left:8px;top:8px;padding:3px 7px;border-radius:7px;font:800 10px var(--display);letter-spacing:.06em;
+  background:var(--amber);color:#0A0A0C}
+.tagtl.sold{background:var(--alert);color:#fff}
+.cb{padding:10px 12px 12px;display:flex;flex-direction:column;flex:1;min-width:0}
+.meta{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.ctl{font:700 14.5px/1.25 var(--display);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.prc{margin-top:6px;font:800 20px/1.1 var(--display);color:var(--accent-txt);font-variant-numeric:tabular-nums}
+.prc small{display:block;font:600 11.5px var(--body);color:var(--muted);margin-top:2px}
+.when{margin-top:auto;padding-top:9px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);
+  border-top:1px solid var(--line);margin-top:10px;white-space:nowrap;overflow:hidden}
+.when .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:currentColor}
+.grid.list{grid-template-columns:1fr}
+.grid.list .card{flex-direction:row}
+.grid.list .ph{width:40%;max-width:240px;aspect-ratio:auto;min-height:136px;flex:0 0 auto}
+.grid.list .ctl{min-height:0}
+.more{display:block;width:100%;height:50px;margin-top:18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font:700 14px var(--display)}
+.empty{text-align:center;color:var(--muted);padding:56px 20px;font-size:14px}
+.empty .big{width:56px;height:56px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:var(--surface);color:var(--accent-txt)}
+.empty .big .i{width:26px;height:26px}
+.empty h3{font:800 17px var(--display);color:var(--fg);margin-bottom:6px}
+.empty button{margin-top:16px;height:44px;padding:0 18px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:800 14px var(--display)}
+
+/* ---------- coming soon / info ---------- */
+.soonbox{margin-top:8px;padding:28px 20px;border-radius:20px;text-align:center;border:1px dashed var(--line);background:var(--surface)}
+.soonbox h2{font:800 22px var(--display);margin:10px 0 6px}
+.soonbox p{color:var(--muted);font-size:14px;max-width:420px;margin:0 auto}
+.soonbox .kick{display:inline-block;padding:4px 9px;border-radius:7px;background:color-mix(in srgb,var(--accent) 15%,transparent)}
+.ibox{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.ibox h3{font:800 16px var(--display);margin-bottom:10px}
+.ilogo{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 16px}
+.ilogo svg{width:170px;height:auto}
+.ilogo p{color:var(--muted);font-size:14px;margin-top:12px;max-width:340px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:8px 0}
+.step b{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 13px var(--display);
+  background:var(--accent);color:var(--accent-ink)}
+.step div{font-size:14px;padding-top:3px}
+.step div span{display:block;color:var(--muted);font-size:12.5px}
+.lrow{display:flex;align-items:center;gap:12px;width:100%;padding:13px 0;border-top:1px solid var(--line);font-weight:600;font-size:14.5px;text-decoration:none}
+.lrow:first-of-type{border-top:0}
+.lrow span{margin-left:auto;color:var(--muted);font-weight:600;font-size:13px}
+.lrow .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent-txt)}
+
+/* ---------- bottom tab bar ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;padding-bottom:env(safe-area-inset-bottom,0px);
+  background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.tabbar .in{max-width:560px;margin:0 auto;display:flex}
+.tabbar button{flex:1;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:11px;font-weight:700;color:var(--muted);position:relative;text-align:center}
+.tabbar button.on{color:var(--accent-txt)}
+.tabbar button.on::before{content:"";position:absolute;top:0;left:50%;width:28px;height:3px;margin-left:-14px;border-radius:0 0 3px 3px;background:var(--accent)}
+.tabbar .i{width:23px;height:23px}
+.tabbar .bdg{position:absolute;top:8px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;
+  background:#FF4757;color:#fff;font:800 10.5px/18px var(--display);text-align:center}
+
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  animation:up .22s ease}
+@keyframes up{from{transform:translateY(22px);opacity:0}}
+.ovbar{position:sticky;top:0;z-index:3;padding-top:env(safe-area-inset-top,0px);
+  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.ovbar .in{display:flex;align-items:center;gap:10px;height:58px;max-width:760px;margin:0 auto;
+  padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.ovbar b{font:800 16px var(--display);font-variant-numeric:tabular-nums}
+.ovbar .sp{margin-left:auto}
+.dwrap{max-width:760px;margin:0 auto}
+.dimg{position:relative;background:#000}
+.dimg img{width:100%;max-height:72vh;object-fit:contain;display:block}
+.dbody{padding:18px max(16px,env(safe-area-inset-left,0px)) 130px;display:flex;flex-direction:column;gap:14px}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.bdg2{height:28px;padding:0 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;font:700 12px var(--display);background:var(--surface);border:1px solid var(--line)}
+.bdg2.acc{background:color-mix(in srgb,var(--accent) 15%,transparent);border-color:transparent;color:var(--accent-txt)}
+.dtitle{font:800 24px/1.15 var(--display)}
+.dyr{color:var(--muted);font-weight:700;font-size:14px;margin-bottom:2px}
+.pricebox{border-radius:18px;padding:16px;background:var(--surface);border:1px solid var(--line)}
+.pricebox .lbl{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.pricebox .big{font:800 34px/1.1 var(--display);color:var(--accent-txt);margin-top:4px;font-variant-numeric:tabular-nums}
+.pricebox .aed{color:var(--muted);font-weight:600;font-size:14px;margin-top:2px;font-variant-numeric:tabular-nums}
+.cdown{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--surface)}
+.cdown .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center}
+.cdown .ic.st-green,.cdown .ic.st-amber,.cdown .ic.st-red,.cdown .ic.st-gray{}
+.cdown b{display:block;font:800 16px var(--display);font-variant-numeric:tabular-nums}
+.cdown span{font-size:12.5px;color:var(--muted)}
+.spec{border-radius:18px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.spec div{display:flex;gap:12px;padding:12px 14px;font-size:14px;border-top:1px solid var(--line)}
+.spec div:first-child{border-top:0}
+.spec span{color:var(--muted);flex:0 0 120px}
+.spec b{flex:1;min-width:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.warn{display:flex;gap:10px;padding:12px 14px;border-radius:14px;font-size:13px;
+  background:color-mix(in srgb,var(--amber) 13%,transparent)}
+.warn .i{color:var(--amber);width:18px;height:18px;margin-top:1px}
+.dbar{position:fixed;left:0;right:0;bottom:0;z-index:45;
+  background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.dbar .in{display:flex;gap:10px;max-width:760px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px))}
+.sq{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);flex:0 0 auto}
+.sq.on{color:#FF4757}
+.sq.on .i{fill:currentColor}
+.cta{flex:1;height:54px;border-radius:15px;background:var(--accent);color:var(--accent-ink);text-decoration:none;
+  display:flex;align-items:center;justify-content:center;gap:9px;font:800 16px var(--display)}
+.cta .i{width:21px;height:21px}
+
+/* filter sheet */
+.fwrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+.fsec{padding:18px 0;border-bottom:1px solid var(--line)}
+.fsec h3{font:800 15.5px var(--display);margin-bottom:12px;display:flex;align-items:baseline;gap:8px}
+.fsec h3 span{font:600 12.5px var(--body);color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{height:38px;padding:0 13px;border-radius:11px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:13.5px;
+  display:inline-flex;align-items:center;gap:6px}
+.opt i{font-style:normal;color:var(--muted);font-weight:600;font-size:12px}
+.opt.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.opt.on i{color:var(--accent-ink);opacity:.7}
+.rng{display:flex;gap:10px;align-items:center}
+.rng span{color:var(--muted)}
+.inp{flex:1;min-width:0;height:48px;padding:0 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:15px;font-weight:600}
+.inp:focus{outline:none;border-color:var(--accent)}
+.brow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;font-size:14.5px;font-weight:600}
+.brow em{margin-left:auto;font-style:normal;color:var(--muted);font-size:13px;font-weight:600}
+.cbx{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;flex:0 0 auto}
+.brow.on .cbx{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.cbx .i{width:14px;height:14px;stroke-width:3;opacity:0}
+.brow.on .cbx .i{opacity:1}
+.bfind{margin-bottom:6px}
+.ffoot{position:sticky;bottom:0;z-index:3;background:var(--bg);border-top:1px solid var(--line)}
+.ffoot .in{display:flex;gap:10px;max-width:760px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px))}
+.ghost{height:54px;padding:0 18px;border-radius:15px;background:var(--surface);border:1px solid var(--line);font:700 15px var(--display)}
+
+/* customs badge */
+.cs{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:7px;font:800 10.5px var(--display);letter-spacing:.03em;white-space:nowrap}
+.cs .i{width:12px;height:12px;stroke-width:2.6}
+.cs-ok{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.cs-no{background:color-mix(in srgb,var(--alert) 18%,transparent);color:#FF5A64}
+.cs-chk{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
+.ph .cs{position:absolute;left:8px;top:8px;background:rgba(10,10,12,.78);backdrop-filter:blur(4px)}
+.ph .cs-ok{color:#2EE59D}.ph .cs-no{color:#FF6B74}.ph .cs-chk{color:#FFC94D}
+.ph .tagtl{top:auto;bottom:8px;left:auto;right:8px}
+.toggle{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:13px;white-space:nowrap}
+.toggle.on{border-color:var(--good);color:var(--good)}
+.sw{width:34px;height:20px;border-radius:10px;background:var(--line);position:relative;flex:0 0 auto;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
+.toggle.on .sw{background:var(--good)}.toggle.on .sw::after{transform:translateX(14px)}
+.csbox{display:flex;gap:10px;padding:12px 14px;border-radius:14px;font-size:13px;align-items:flex-start}
+.csbox .i{width:20px;height:20px;margin-top:1px;flex:0 0 auto}
+.csbox b{display:block;font:800 14px var(--display);margin-bottom:2px}
+.card{animation:fin .35s ease both}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}}
+.hdate.num{transition:none}
+/* ---------- admin ---------- */
+.adm{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;inset:auto -30px -40px auto;width:90px;height:90px;border-radius:50%;background:var(--accent);opacity:.08}
+.stat .l{font-size:12px;color:var(--muted);font-weight:700}
+.stat .v{font:800 28px/1.1 var(--display);margin-top:4px;font-variant-numeric:tabular-nums}
+.stat .d{font-size:11.5px;color:var(--muted);margin-top:3px}
+.abtn{height:50px;padding:0 18px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font:800 15px var(--display);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.abtn.ghost{background:var(--surface);color:var(--fg);border:1px solid var(--line)}
+.abtn.danger{background:color-mix(in srgb,var(--alert) 15%,transparent);color:#FF5A64}
+.abtn.sm{height:38px;padding:0 12px;font-size:13px;border-radius:10px}
+.arow2{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px}
+.lst{display:flex;flex-direction:column;gap:8px}
+.li{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.li img{width:84px;height:63px;object-fit:cover;border-radius:9px;background:var(--img);flex:0 0 auto}
+.li .n{flex:1;min-width:0}
+.li .n b{display:block;font:700 14px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .n span{font-size:12px;color:var(--muted)}
+.li .p{font:800 15px var(--display);color:var(--accent-txt);white-space:nowrap}
+.li.sold{opacity:.55}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.fld label{font-size:12.5px;font-weight:700;color:var(--muted)}
+.fld .inp,.fld select.inp,.fld textarea.inp{width:100%}
+.fld textarea.inp{height:80px;padding:10px 12px;resize:vertical;font-family:inherit}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.photos div{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--img)}
+.photos img{width:100%;height:100%;object-fit:cover}
+.photos button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(10,10,12,.7);color:#fff;display:grid;place-items:center}
+.photos button .i{width:13px;height:13px}
+.photos label{aspect-ratio:4/3;border-radius:10px;border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer}
+.photos label input{display:none}
+.pin{max-width:360px;margin:60px auto;text-align:center;padding:0 16px}
+.pin svg{width:150px;margin-bottom:18px}
+.pin h2{font:800 20px var(--display);margin-bottom:6px}
+.pin p{color:var(--muted);font-size:13.5px;margin-bottom:16px}
+.pin .inp{text-align:center;font:800 24px var(--display);letter-spacing:.4em;width:100%;margin-bottom:10px}
+.tabs2{display:flex;gap:6px;margin:16px 0 12px}
+.tabs2 button{height:38px;padding:0 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font:700 13.5px var(--display);color:var(--muted)}
+.tabs2 button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;max-width:min(92vw,420px);text-align:center;padding:11px 16px;border-radius:12px;background:var(--fg);color:var(--bg);font-weight:700;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:up .2s ease}
+.totop{position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:24;width:46px;height:46px;
+  border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.35);color:var(--accent-txt)}
+/* splash */
+.splash{display:flex;flex-direction:column;align-items:center;gap:18px;padding:90px 0 40px;color:var(--muted);font-size:14px}
+.splash svg{width:190px;height:auto}
+.splash .bar{width:150px;height:3px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.splash .bar i{display:block;width:40%;height:100%;background:var(--accent);animation:ld 1.1s ease-in-out infinite}
+@keyframes ld{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- TEK logo (03_Marketing/Logo/TEK_Professional_Logo_Pack) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="tekLogo" viewBox="24 24 784 488"><g transform="translate(30 30)"><path style="fill:var(--logo-fg)" fill-rule="evenodd" clip-rule="evenodd" d="M 576 2 L 612 2 L 612 89 L 712 2 L 768 2 L 674 80 L 665 90 L 771 190 L 718 189 L 640 112 L 612 134 L 612 189 L 576 189 Z M 217 245 L 245 245 L 245 343 L 250 350 L 258 353 L 332 353 L 338 351 L 345 342 L 345 244 L 371 244 L 371 349 L 362 366 L 354 373 L 340 378 L 249 378 L 233 371 L 224 361 L 218 349 Z M 289 77 L 497 77 L 497 79 L 471 116 L 289 115 Z M 620 276 L 628 258 L 638 249 L 651 244 L 742 244 L 755 249 L 767 260 L 773 276 L 773 346 L 770 356 L 759 370 L 742 378 L 651 378 L 640 374 L 626 361 L 620 346 Z M 1 376 L 78 246 L 80 244 L 107 244 L 185 378 L 154 378 L 152 376 L 94 276 L 34 377 L 1 378 Z M 423 245 L 576 244 L 576 270 L 513 271 L 513 378 L 486 378 L 486 270 L 424 270 Z M 288 3 L 290 1 L 476 2 L 450 36 L 289 36 Z M 9 2 L 216 3 L 214 36 L 131 36 L 131 189 L 95 189 L 95 36 L 10 36 Z M 646 293 L 646 339 L 652 350 L 659 353 L 734 353 L 746 345 L 747 280 L 742 272 L 738 270 L 656 270 L 647 279 Z M 64 375 L 90 330 L 94 327 L 123 378 L 64 378 Z"/><path style="fill:#00AEEF" fill-rule="evenodd" clip-rule="evenodd" d="M 113 429 L 122 427 L 141 455 L 157 430 L 160 427 L 167 427 L 168 473 L 160 473 L 160 443 L 140 466 L 125 443 L 122 442 L 122 473 L 115 474 L 113 472 Z M 512 428 L 554 428 L 553 435 L 520 436 L 521 446 L 550 446 L 551 448 L 550 455 L 521 455 L 520 464 L 528 466 L 553 465 L 553 474 L 512 473 Z M 1 448 L 75 446 L 77 452 L 76 454 L 15 453 L 2 452 Z M 289 156 L 513 157 L 489 190 L 289 190 Z M 215 472 L 237 428 L 246 427 L 270 473 L 261 474 L 256 464 L 229 464 L 224 474 Z M 413 427 L 421 427 L 422 450 L 447 428 L 459 427 L 438 446 L 438 449 L 458 469 L 460 474 L 450 474 L 432 454 L 422 460 L 421 473 L 414 474 Z M 692 448 L 694 446 L 768 447 L 769 452 L 695 454 Z M 603 427 L 650 428 L 649 435 L 630 436 L 630 473 L 622 473 L 622 435 L 603 435 Z M 315 450 L 316 427 L 352 427 L 356 429 L 361 436 L 361 450 L 353 460 L 360 474 L 350 473 L 343 459 L 324 459 L 324 473 L 317 474 Z M 232 455 L 233 457 L 252 457 L 243 438 L 240 439 Z M 324 436 L 324 451 L 348 451 L 353 446 L 352 437 L 349 435 Z"/></g></symbol>
+  <symbol id="tekE" viewBox="0 0 1000 1000"><polygon points="100,100 661,100 600,262 100,262" style="fill:var(--logo-fg)"/><polygon points="100,420 779,420 720,580 100,580" style="fill:var(--logo-fg)"/><polygon points="100,739 900,739 839,900 100,900" fill="#00AEEF"/></symbol>
+</svg>
+
+<header class="top0">
+  <div class="wrap">
+    <div class="trow">
+      <svg class="logo" id="hLogo" viewBox="24 24 784 488" role="img" aria-label="TEK Auto Market"><use href="#tekLogo"/></svg>
+      <div class="ttl-tab" id="hTitle" hidden></div>
+      <button class="inst" id="instBtn" hidden><svg class="i"><use href="#i-add"/></svg>Ekrana goş</button>
+      <div class="tmeta" id="hMeta"><b id="mDate">—</b><span id="mSum">ýüklenýär…</span></div>
+    </div>
+  </div>
+</header>
+<div class="top" id="hTools">
+  <div class="wrap">
+      <div class="seg" id="seg" role="tablist"></div>
+      <div class="tools">
+        <label class="sbox">
+          <svg class="i"><use href="#i-search"/></svg>
+          <input id="q" type="search" placeholder="Marka, model ýa kod…" autocomplete="off" enterkeyhint="search">
+          <button class="sclear" id="qx" aria-label="Arassala" hidden><svg class="i"><use href="#i-x"/></svg></button>
+        </label>
+        <button class="fbtn" id="fOpen"><svg class="i"><use href="#i-sliders"/></svg>Süzgüç<b id="fCnt" hidden></b></button>
+      </div>
+  </div>
+</div>
+
+<main class="wrap" id="view">
+  <div class="splash" id="splash"><svg viewBox="24 24 784 488" aria-hidden="true"><use href="#tekLogo"/></svg><div class="bar"><i></i></div><span>Maşynlar ýüklenýär…</span></div>
+</main>
+
+<button class="totop" id="toTop" hidden aria-label="Ýokary"><svg class="i"><use href="#i-up"/></svg></button>
+<nav class="tabbar"><div class="in" id="tabbar"></div></nav>
+
+<div class="ov" id="detail" hidden></div>
+<div class="ov" id="filter" hidden></div>
+
+<!-- icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M3.5 17v-4.2l1.9-5A2 2 0 0 1 7.3 6.5h9.4a2 2 0 0 1 1.9 1.3l1.9 5V17"/><path d="M2.5 13h19v4h-19z"/><path d="M5.5 17v2M18.5 17v2"/><circle cx="7" cy="15" r=".6"/><circle cx="17" cy="15" r=".6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1.4-4.4A8.5 8.5 0 1 1 20.5 11.5z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="5" width="6" height="5" rx="1.2"/><path d="M13 7.5h7"/><rect x="4" y="14" width="6" height="5" rx="1.2"/><path d="M13 16.5h7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 8.5v6M9 11.5h6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V6M5.5 12.5 12 6l6.5 6.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5.5 3.5h3.3l1.7 4.4-2.2 1.4a11 11 0 0 0 6.4 6.4l1.4-2.2 4.4 1.7v3.3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3.5 5.5a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.3"/></symbol>
+  <symbol id="i-gavel" viewBox="0 0 24 24"><path d="m14 6 4 4M11 9l4 4M12.5 7.5l-6 6 4 4 6-6"/><path d="M4 20h9"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4.5h13L20 9.5"/><path d="M4 9.5h16a0 0 0 0 1 0 0 2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 9.5z"/><path d="M5.5 12.5v7h13v-7"/></symbol>
+</svg>
+
+<script>
+"use strict";
+const WA = "971522371195";
+const PAGE = 40;
+const $ = s => document.querySelector(s);
+const ic = (n, c) => '<svg class="i' + (c ? " " + c : "") + '"><use href="#i-' + n + '"/></svg>';
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nf = n => Math.round(n || 0).toLocaleString("en-US");
+const fmtDate = d => d && d.length === 8 ? d.slice(6, 8) + "." + d.slice(4, 6) + "." + d.slice(0, 4) : "";
+const UPPER = {Bmw:"BMW", Gmc:"GMC", Mini:"MINI", Ram:"RAM", Byd:"BYD", Mg:"MG", Gac:"GAC"};
+const POPULAR = ["Camry","Highlander","Sienna","Sonata","Elantra","Santa Fe","Tucson","K5","Sportage","RAV4","Corolla","Sorento"];
+
+let DB = {cars:[], rate:3.67, date:"", repo:""};
+const ITEMS = {auc:[], mkt:[], cop:[]};
+const emptyF = () => ({a:new Set(), b:new Set(), y0:"", y1:"", p0:"", p1:"", tm:false});
+const S = {src:"auc", tab:"cars", q:"", sort:"y-", layout:"grid", F:emptyF(), shown:PAGE};
+let FAV = new Set();
+try { FAV = new Set(JSON.parse(localStorage.getItem("tek-fav") || "[]")); } catch (e) {}
+const saveFav = () => { try { localStorage.setItem("tek-fav", JSON.stringify([...FAV])); } catch (e) {} };
+try { const t = localStorage.getItem("tek-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+try { const l = localStorage.getItem("tek-layout"); if (l) S.layout = l; } catch (e) {}
+
+/* ---------- data model ---------- */
+function normBrand(b, m) {
+  b = String(b || "").trim(); m = String(m || "").trim();
+  if (/^land$/i.test(b) && /^rover\b/i.test(m)) { b = "Land Rover"; m = m.replace(/^rover\s*/i, ""); }
+  else if (/^range$/i.test(b) && /^rover\b/i.test(m)) { b = "Land Rover"; m = "Range " + m; }
+  return [UPPER[b] || b, m];
+}
+const shortAuc = a => { let x = String(a || "").replace(/\s+(Cars?\s+)?Auctions?$/i, ""); if (x === x.toUpperCase()) x = x.toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase()); return x; };
+function fromAuc(c) {
+  const [b, m] = normBrand(c.b, c.m), aed = +c.p || 0;
+  return {id:"a:" + c.k, src:"auc", code:c.k, b, m, y:+c.y || 0, aed, usd:aed / DB.rate, img:c.th, pk:c.pk || "",
+    full:DB.repo && c.i ? DB.repo + c.i : "", auc:c.a, short:shortAuc(c.a), branch:c.r, time:c.t, page:c.g};
+}
+const PH = "data:image/svg+xml," + encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='#16161D'/>" +
+  "<rect x='50' y='150' width='300' height='55' rx='24' fill='#2A2A35'/><path d='M108 152 L148 108 Q156 100 170 100 H252 Q266 100 276 110 L314 152Z' fill='#2A2A35'/>" +
+  "<path d='M128 150 L156 118 Q160 113 168 113 H205 V150Z M215 113 H248 Q256 113 262 119 L292 150 H215Z' fill='#16161D'/>" +
+  "<circle cx='120' cy='205' r='25' fill='#1E1E26' stroke='#2A2A35' stroke-width='9'/><circle cx='280' cy='205' r='25' fill='#1E1E26' stroke='#2A2A35' stroke-width='9'/>" +
+  "<text x='200' y='266' text-anchor='middle' font-family='sans-serif' font-size='15' font-weight='700' fill='#5E5E68' letter-spacing='4'>NUSGA SURAT</text></svg>");
+/* Dubai bazary: admin paneli taýýar bolýança NUSGA ýazgylar (hakyky däl) */
+const DEMO_MKT = [
+  {code:"DXB-001", b:"Toyota", m:"Camry SE", y:2023, engine:"2.5", usd:21500, km:38000, color:"Ak", loc:"Dubaý, Al Aweer", status:"Satuwda"},
+  {code:"DXB-002", b:"Toyota", m:"Highlander XLE AWD", y:2022, engine:"2.4", usd:29900, km:52000, color:"Gara", loc:"Dubaý, Al Aweer", status:"Satuwda"},
+  {code:"DXB-003", b:"Toyota", m:"Sienna XLE Hybrid", y:2021, engine:"2.5", usd:27500, km:61000, color:"Kümüş", loc:"Şarja, Souq Al Haraj", status:"Satuwda"},
+  {code:"DXB-004", b:"Lexus", m:"RX 350 F Sport", y:2022, engine:"2.4", usd:38900, km:44000, color:"Gara", loc:"Dubaý, Al Aweer", status:"Satyldy"}
+];
+function fromMkt(x, demo) {
+  const ph = x.photos && x.photos.length ? x.photos : [];
+  return Object.assign({}, x, {id:"m:" + x.code, src:"mkt", demo:!!demo, usd:+x.usd || 0, aed:(+x.usd || 0) * DB.rate,
+    img:ph[0] || PH, full:ph[0] || "", photos:ph, status:x.status || "Satuwda", y:+x.y || 0});
+}
+function buildMkt() {
+  const own = loadMkt().filter(x => !x.hidden);
+  ITEMS.mkt = own.length ? own.map(x => fromMkt(x, false)) : DEMO_MKT.map(x => fromMkt(x, true));
+}
+/* TM gümrük süzgüji — claude/TM_Gumruk_Suzgujii_Post_Ucin.md (motor ≤ 3.5L, gadagan markalar/modeller) */
+const BAN_B = ["dodge","cadillac","ferrari","porsche","lamborghini","land rover","range rover","gmc","tesla","jeep","maserati","rivian","lincoln","subaru","ram"];
+const BAN_M = ["mustang","supra","corvette","bronco"];
+function customs(it) {
+  const b = (it.b || "").toLowerCase(), m = (it.m || "").toLowerCase(), full = b + " " + m;
+  if (BAN_B.some(x => b === x || full.startsWith(x + " ") || (x === "dodge" && /\bdodge\b/.test(full)))) return {k:"no", t:"Düzgüne laýyk däl", why:"Bu marka TM gümrük düzgüninde gadagan sanawda"};
+  if (BAN_M.some(x => m.includes(x))) return {k:"no", t:"Düzgüne laýyk däl", why:"Bu model TM gümrük düzgüninde gadagan sanawda"};
+  const el = it.engine != null ? it.engine : (m.match(/\b(\d\.\d)\s*l?\b/) || [])[1];
+  if (el != null && el !== "") {
+    const L = parseFloat(el), Ls = L.toFixed(1) + "L";
+    if (L > 3.5) return {k:"no", t:"Düzgüne laýyk däl", why:"Motory " + Ls + " — düzgün boýunça çäk 3.5L"};
+    return {k:"ok", t:"Düzgüne laýyk", why:"Motory " + Ls + ", marka we model gadagan sanawda ýok"};
+  }
+  return {k:"chk", t:"Motory belli däl", why:"Motor göwrümi kartda ýazylmandyr — biz bilen barlaň"};
+}
+const csBadge = c => '<span class="cs cs-' + c.k + '">' + ic(c.k === "ok" ? "check" : c.k === "no" ? "x" : "alert") + ({ok:"Düzgüne laýyk", no:"Laýyk däl", chk:"Motor ?"})[c.k] + '</span>';
+const CS_NOTE = "Bu Türkmenistanyň gümrük düzgünlerine (motor ≤ 3.5L, gadagan marka/model sanawy) görä awtomat barlag. Gümrükden geçmek baradaky soňky karary diňe gümrük berýär — TEK ony kepillendirmeýär. Satyn almazdan öň biz bilen barlaň.";
+
+/* Dubaý bazary — admin panelden gelýär (localStorage: tek-mkt). Boş bolsa nusga görkezilýär */
+function loadMkt() { try { return JSON.parse(localStorage.getItem("tek-mkt") || "[]"); } catch (e) { return []; } }
+function saveMkt(list) { try { localStorage.setItem("tek-mkt", JSON.stringify(list)); return true; } catch (e) { return false; } }
+const allItems = () => ITEMS.auc.concat(ITEMS.mkt, ITEMS.cop);
+/* Prototip: suratlar auksion boýunça paketlerde (pack/aN.json, base64). Hakyky hostingde th ýoly göni ulanylar. */
+const PK = {}; const PKQ = {};
+function thumbOf(it) {
+  if (!it.pk || !DB.packs) return it.img || PH;
+  const p = PK[it.pk]; if (p && p[it.code]) return "data:image/jpeg;base64," + p[it.code];
+  if (!PKQ[it.pk]) { PKQ[it.pk] = fetch(DB.packs[it.pk]).then(r => r.json()).then(j => { PK[it.pk] = j; document.querySelectorAll('img[data-pk="' + it.pk + '"]').forEach(im => { const b = j[im.dataset.code]; if (b) im.src = "data:image/jpeg;base64," + b; }); }).catch(() => {}); }
+  return PH;
+}
+const findItem = id => allItems().find(x => x.id === id);
+
+/* ---------- filtering ---------- */
+/* ---------- gözleg kadalaşdyrmasy (bot bilen deň: ýalňyş ýazylyş + kiril) ---------- */
+const TMC = {"ý":"y","ş":"s","ç":"c","ň":"n","ä":"a","ö":"o","ü":"u","ž":"z","ı":"i"};
+const CYR = {"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"e","ж":"j","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"h","ц":"c","ч":"ch","ш":"sh","щ":"sh","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya"};
+const SYN = {
+  "hunday":"hyundai","hunda":"hyundai","hyunday":"hyundai","hendai":"hyundai","handai":"hyundai","hyndai":"hyundai","henday":"hyundai","hyenday":"hyundai",
+  "tayota":"toyota","toyata":"toyota","toyot":"toyota","nisan":"nissan","nissa":"nissan","kiya":"kia","kija":"kia","honde":"honda",
+  "mersedes":"mercedes","merc":"mercedes","mers":"mercedes","benz":"mercedes","benc":"mercedes","mercedes benz":"mercedes","mersedes benc":"mercedes",
+  "lexsus":"lexus","leksus":"lexus","leks":"lexus","shevrole":"chevrolet","shevrolye":"chevrolet","chevrole":"chevrolet","shevrolet":"chevrolet",
+  "bmv":"bmw","beemwe":"bmw","folksvagen":"volkswagen","folkswagen":"volkswagen","vw":"volkswagen","mazde":"mazda","forud":"ford",
+  "kamry":"camry","kamri":"camry","camri":"camry","kemri":"camry","karola":"corolla","korolla":"corolla","karolla":"corolla",
+  "elantre":"elantra","elantara":"elantra","elentra":"elantra","sonate":"sonata","sanata":"sonata",
+  "tuson":"tucson","taksan":"tucson","tukson":"tucson","tussan":"tucson","santafe":"santa fe","santafey":"santa fe",
+  "sorenta":"sorento","sorrento":"sorento","sportaj":"sportage","sporteydj":"sportage","altime":"altima","altyma":"altima",
+  "sentre":"sentra","sentr":"sentra","rogu":"rogue","seltas":"seltos","fortey":"forte","karnival":"carnival","carnaval":"carnival",
+  "sivik":"civic","civik":"civic","akkord":"accord","akord":"accord","malybu":"malibu","priyus":"prius",
+  "land kruzer":"land cruiser","lend kruzer":"land cruiser","landkruzer":"land cruiser","kruzak":"land cruiser","krizer":"land cruiser","parado":"prado",
+  "hayls":"hilux","hilaks":"hilux","haylaks":"hilux","rav":"rav4","raf4":"rav4","haylender":"highlander","haylander":"highlander",
+  "awalon":"avalon","maksima":"maxima","aksent":"accent","aksant":"accent","akcent":"accent","tellurayd":"telluride",
+  "ekvinoks":"equinox","eskaleyd":"escalade","forranner":"4runner","kashkay":"qashqai","kreta":"creta","odissey":"odyssey",
+  "padjero":"pajero","palisad":"palisade","pasfaynder":"pathfinder","patrul":"patrol","pikanto":"picanto",
+  "rendj rover":"range rover","renj rover":"range rover","sekvoya":"sequoia","sekvoyya":"sequoia","sid":"ceed","siena":"sienna",
+  "taho":"tahoe","takoma":"tacoma","travers":"traverse","tuareg":"touareg"};
+function normQ(s) {
+  s = (s || "").toLowerCase();
+  let o = "";
+  for (const ch of s) o += TMC[ch] !== undefined ? TMC[ch] : (CYR[ch] !== undefined ? CYR[ch] : ch);
+  o = o.replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+  let prev = null;
+  while (o !== prev) { prev = o; o = o.replace(/\b([a-z]{1,3}) (\d)/g, "$1$2"); } /* f 150 -> f150, rav 4 -> rav4 */
+  return o;
+}
+const synQ = q => SYN[q] || q.split(" ").map(w => SYN[w] || w).join(" ");
+function filt(list, F, q) {
+  q = synQ(normQ(q || ""));
+  return list.filter(it =>
+    (!F.a.size || F.a.has(it.auc)) && (!F.b.size || F.b.has(it.b)) &&
+    (!F.y0 || it.y >= +F.y0) && (!F.y1 || it.y <= +F.y1) &&
+    (!F.p0 || it.usd >= +F.p0) && (!F.p1 || it.usd <= +F.p1) &&
+    (!q || (it._n || (it._n = normQ(it.b + " " + it.m + " " + it.y + " " + (it.code || "")))).includes(q)));
+}
+function sortList(r) {
+  const s = S.sort, k = s[0] === "p" ? (x => x.usd) : (x => x.y * 1e7 + x.usd);
+  return r.sort((a, b) => s[1] === "+" ? k(a) - k(b) : k(b) - k(a));
+}
+const fCount = F => F.a.size + F.b.size + (F.y0 || F.y1 ? 1 : 0) + (F.p0 || F.p1 ? 1 : 0) + (F.tm ? 1 : 0);
+const countBy = (list, key) => { const m = {}; list.forEach(x => { const v = x[key]; if (v) m[v] = (m[v] || 0) + 1; }); return m; };
+
+/* ---------- auction countdown ---------- */
+function tmTime(t) { /* Dubaý +1 sagat = TM wagty */
+  if (!t || !t.includes(":")) return t;
+  const [h, mi] = t.split(":").map(Number);
+  return String((h + 1) % 24).padStart(2, "0") + ":" + String(mi).padStart(2, "0");
+}
+function aucTs(t) {
+  const d = DB.date; if (!d || !t) return null;
+  const [h, mi] = t.split(":").map(Number);
+  return Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8), h - 4, mi); /* Dubaý = UTC+4 */
+}
+function status(t, compact) {
+  const ts = aucTs(t); if (ts == null) return {c:"gray", txt:""};
+  const diff = ts - Date.now(), min = Math.round(diff / 60000);
+  if (diff < -2 * 3600e3) return {c:"gray", txt:"Gutardy"};
+  if (diff <= 0) return {c:"red", txt:"Häzir barýar"};
+  if (min < 60) return {c:"red", txt:min + (compact ? " min" : " min galdy")};
+  const h = Math.floor(min / 60), m = min % 60;
+  if (h >= 24) return {c:"green", txt:Math.floor(h / 24) + (compact ? " gün" : " gün galdy")};
+  return {c:min < 180 ? "amber" : "green", txt:h + " sag " + String(m).padStart(2, "0") + (compact ? " min" : " min galdy")};
+}
+function tickTimers() {
+  document.querySelectorAll("[data-t]").forEach(el => {
+    const s = status(el.dataset.t, el.dataset.c === "1");
+    if (el.classList.contains("pill")) { el.className = "pill st-" + s.c; el.innerHTML = (el.dataset.c === "1" ? ic("clock") : "") + s.txt; }
+    else { const w = el.querySelector(".tx"); if (w) w.textContent = el.dataset.t + " · " + s.txt; el.style.color = "var(--" + ({green:"good", amber:"amber", red:"alert", gray:"muted"})[s.c] + ")"; }
+  });
+}
+
+/* ---------- header / tabs ---------- */
+function renderSeg() {
+  const n = {auc:ITEMS.auc.length, mkt:ITEMS.mkt.length};
+  $("#seg").innerHTML =
+    '<button data-src="auc" class="' + (S.src === "auc" ? "on" : "") + '">Dubaý auksion <em>' + n.auc + '</em></button>' +
+    '<button data-src="mkt" class="' + (S.src === "mkt" ? "on" : "") + '">Dubaý bazary <em>' + n.mkt + '</em></button>';
+  $("#seg").querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (S.src === b.dataset.src) return;
+    S.src = b.dataset.src; S.F = emptyF(); S.shown = PAGE; scrollTo(0, 0); render();
+  });
+}
+function renderTabbar() {
+  const t = [["cars", "car", "Maşynlar"], ["fav", "heart", "Halanlarym"], ["info", "chat", "Habarlaşmak"]];
+  $("#tabbar").innerHTML = t.map(([k, i, l]) =>
+    '<button data-tab="' + k + '" class="' + (S.tab === k ? "on" : "") + '">' + ic(i) + l +
+    (k === "fav" && FAV.size ? '<span class="bdg">' + FAV.size + '</span>' : "") + '</button>').join("");
+  $("#tabbar").querySelectorAll("button").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; scrollTo(0, 0); render(); });
+}
+function renderHeader() {
+  const cars = S.tab === "cars";
+  $("#hTools").hidden = !cars;
+  $("#hLogo").style.display = cars ? "" : "none";
+  $("#hTitle").hidden = cars;
+  $("#hTitle").textContent = S.tab === "fav" ? "Halanlarym" : "Habarlaşmak";
+  $("#hMeta").hidden = !cars;
+  const fc = fCount(S.F);
+  $("#fCnt").hidden = !fc; $("#fCnt").textContent = fc;
+  $("#fOpen").hidden = S.src === "cop";
+  $("#q").disabled = S.src === "cop";
+  $("#qx").hidden = !S.q;
+}
+
+/* ---------- cards ---------- */
+function card(it) {
+  const fav = FAV.has(it.id);
+  let foot = "";
+  if (it.src === "auc") {
+    const s = status(it.time, true);
+    foot = '<div class="when" data-c="1" data-t="' + esc(it.time) + '" style="color:var(--' + ({green:"good", amber:"amber", red:"alert", gray:"muted"})[s.c] + ')"><i class="dot"></i><span class="tx" style="color:var(--muted)">' + esc(it.time) + " · " + s.txt + '</span></div>';
+  } else {
+    foot = '<div class="when">' + ic("pin") + '<span>' + esc(it.loc) + '</span></div>';
+  }
+  const meta = it.src === "auc" ? it.y + (it.branch ? " · " + esc(it.branch) : "") : it.y + " · " + nf(it.km) + " km";
+  const tag = it.src === "mkt" ? (it.status === "Satyldy" ? '<span class="tagtl sold">SATYLDY</span>' : it.demo ? '<span class="tagtl">NUSGA</span>' : "") : "";
+  const cs = "";
+  return '<article class="card" data-id="' + esc(it.id) + '" tabindex="0" role="button" aria-label="' + esc(it.y + " " + it.b + " " + it.m) + '">' +
+    '<div class="ph"><img loading="lazy" decoding="async" data-pk="' + esc(it.pk || "") + '" data-code="' + esc(it.code) + '" src="' + thumbOf(it) + '" alt="">' + tag + cs +
+    '<button class="favb' + (fav ? " on" : "") + '" data-fav="' + esc(it.id) + '" aria-label="Halanlaryma goş">' + ic("heart") + '</button>' +
+    (it.src === "auc" ? '<span class="ab">' + esc(it.short) + '</span>' : "") + '</div>' +
+    '<div class="cb"><div class="meta">' + meta + '</div><div class="ctl">' + esc(it.b + " " + it.m) + '</div>' +
+    (it.usd ? '<div class="prc">$' + nf(it.usd) + '<small>' + nf(it.aed) + ' AED' + (it.src === "auc" ? " · başlangyç" : "") + '</small></div>'
+            : '<div class="prc" style="font-size:15px;color:var(--good)">Başlangyç baha ýok<small>0 AED-den başlaýar</small></div>') +
+    foot + '</div></article>';
+}
+function bindCards(host) {
+  host.querySelectorAll(".card").forEach(c => {
+    c.onclick = e => { if (e.target.closest("[data-fav]")) return; openDetail(c.dataset.id); };
+    c.onkeydown = e => { if (e.key === "Enter") openDetail(c.dataset.id); };
+  });
+  host.querySelectorAll("[data-fav]").forEach(b => b.onclick = e => { e.stopPropagation(); toggleFav(b.dataset.fav); });
+}
+function toggleFav(id) {
+  FAV.has(id) ? FAV.delete(id) : FAV.add(id); saveFav();
+  document.querySelectorAll('[data-fav="' + CSS.escape(id) + '"]').forEach(b => b.classList.toggle("on", FAV.has(id)));
+  renderTabbar();
+  if (S.tab === "fav") renderFav();
+}
+
+/* ---------- cars tab ---------- */
+function heroAuc(list) {
+  const by = {};
+  list.forEach(x => { const k = x.auc + "|" + x.branch; (by[k] = by[k] || {n:0, t:x.time, short:x.short, branch:x.branch, auc:x.auc}).n++; });
+  const rows = Object.entries(by).sort((a, b) => (a[1].t || "").localeCompare(b[1].t || ""));
+  const ini = v => v.split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w[0])).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  const LG = [["bashayera","bashayera"],["buraq","buraq"],["qaryah","qaryah"],["fadak","fadak"],["gulf","gulf"],["haji","haji"],["khat","khat"],["jazeera","khat"],["nukhbah","nukhbah"],["marhaba","marhaba"],["nojoom","nojoom"],["west","west"]];
+  const lg = a => { a = a.toLowerCase(); for (const [k, p] of LG) if (a.includes(k)) return "logos/" + p + ".png"; return ""; };
+  const RC = {green:"good", amber:"amber", red:"alert", gray:"line"};
+  const uniqAuc = new Set(list.map(x => x.auc)).size;
+  return '<section class="sect" style="margin-top:4px"><div class="sh"><h2>Şu günki auksionlar</h2><span class="shd">' + (rows.length > uniqAuc ? uniqAuc + ' auksion · ' + rows.length + ' şahamça' : rows.length + ' auksion') + '</span></div>' +
+    '<div class="rwrap" style="--ay:36px">' + '<button class="rarr l" aria-label="Çepe">' + ic("chev") + '</button><button class="rarr r" aria-label="Saga">' + ic("chev") + '</button>' + '<div class="rail">' +
+    '<button class="acirc' + (S.F.a.size ? "" : " on") + '" data-aucall="1" aria-label="Hemmesi">' +
+      '<span class="c" style="border-color:var(--accent)">' + ic("grid") + '</span>' +
+      '<b>Hemmesi</b><span class="t2">' + list.length + ' maşyn</span></button>' +
+    rows.map(([k, v]) => {
+      const st = status(v.t, true);
+      return '<button class="acirc' + (S.F.a.has(v.auc) ? " on" : "") + '" data-auc="' + esc(v.auc) + '" aria-label="' + esc(v.short) + '">' +
+        (lg(v.auc) ? '<span class="c lg" style="border-color:var(--' + RC[st.c] + ')"><img src="' + lg(v.auc) + '" alt=""></span>'
+                   : '<span class="c" style="border-color:var(--' + RC[st.c] + ')">' + esc(ini(v.short)) + '</span>') +
+        '<b>' + esc(v.short) + '</b><span class="t2">' + esc(v.t) + ' · ' + v.n + '</span></button>';
+    }).join("") + '</div></div></section>';
+}
+function heroMkt() {
+  return '<section class="hero"><svg class="wm" viewBox="0 0 1000 1000"><use href="#tekE"/></svg>' +
+    '<div class="kick">Dubaý bazary</div><div class="hdate" style="font-size:24px">Taýýar maşynlar</div>' +
+    '<div class="hsub">Dubaýda we Şarjada satuwdaky maşynlar · bahasy kesgitli</div>' +
+    (ITEMS.mkt.length && ITEMS.mkt[0].demo ? '<div class="note-demo">' + ic("alert") + '<div><b>Nusga.</b> Hakyky maşynlar admin panelinden goşulýar. Häzirki 4 maşyn diňe dizaýn üçin.</div></div>' : "") + '</section>';
+}
+function quickHTML(list) {
+  const items = POPULAR.map(p => {
+    const re = new RegExp("\\b" + p.replace(/\s+/g, "\\s*") + "\\b", "i");
+    return [p, list.filter(x => re.test(x.b + " " + x.m)).length];
+  }).filter(x => x[1] > 0);
+  if (!items.length) return "";
+  return '<section class="sect" style="margin-top:14px"><div class="sh"><h2>Çalt gözleg</h2></div><div class="rwrap">' + '<button class="rarr l" aria-label="Çepe">' + ic("chev") + '</button><button class="rarr r" aria-label="Saga">' + ic("chev") + '</button>' + '<div class="rail">' +
+    items.map(([p, n]) => '<button class="qp' + (S.q.toLowerCase() === p.toLowerCase() ? " on" : "") + '" data-q="' + esc(p) + '">' + esc(p) + ' <i>' + n + '</i></button>').join("") +
+    '</div></div></section>';
+}
+function initRails(root) {
+  root.querySelectorAll(".rwrap").forEach(w => {
+    const r = w.querySelector(".rail");
+    const upd = () => {
+      w.classList.toggle("sl", r.scrollLeft > 4);
+      w.classList.toggle("sr", r.scrollLeft + r.clientWidth < r.scrollWidth - 4);
+    };
+    w.querySelector(".rarr.l").onclick = () => r.scrollBy({left: -r.clientWidth * .8, behavior: "smooth"});
+    w.querySelector(".rarr.r").onclick = () => r.scrollBy({left: r.clientWidth * .8, behavior: "smooth"});
+    r.onscroll = upd;
+    upd(); requestAnimationFrame(upd);
+  });
+}
+window.addEventListener("resize", () => initRails(document));
+function appliedHTML() {
+  const F = S.F, out = [];
+  if (S.q.trim()) out.push(['q', '', '«' + S.q.trim() + '»']);
+  F.a.forEach(a => out.push(['a', a, shortAuc(a)]));
+  F.b.forEach(b => out.push(['b', b, b]));
+  if (F.y0 || F.y1) out.push(['y', '', (F.y0 || "…") + "–" + (F.y1 || "…") + " ýyl"]);
+  if (F.p0 || F.p1) out.push(['p', '', "$" + (F.p0 ? nf(F.p0) : "0") + "–" + (F.p1 ? nf(F.p1) : "…")]);
+  if (!out.length) return "";
+  return '<div class="applied">' + out.map(([k, v, l]) => '<button class="ac" data-rm="' + k + '" data-v="' + esc(v) + '">' + esc(l) + ic("x") + '</button>').join("") +
+    '<button class="acx" id="clearAll">Hemmesini aýyr</button></div>';
+}
+function renderCars() {
+  const v = $("#view");
+  if (S.src === "cop") {
+    v.innerHTML = '<div class="soonbox"><span class="kick">Ýakynda</span><h2>Copart UAE</h2>' +
+      '<p>Copart-yň BAE-däki auksion maşynlary şu ýerde bolar: surat, baha, auksion senesi. Bölüm taýýar bolanda aýratyn habar bereris.</p></div>';
+    return;
+  }
+  const list = ITEMS[S.src];
+  const res = sortList(filt(list, S.F, S.q));
+  let h = "";
+  h += (S.src === "auc" ? heroAuc(list) : heroMkt()) + quickHTML(list);
+  h += '<div class="rbar"><div class="cnt">' + res.length + ' <span>maşyn' + (res.length !== list.length ? " / " + list.length : "") + '</span></div>' +
+    '<select class="sort" id="sort" aria-label="Tertip">' +
+    [["y-", "Täzeden köne"], ["y+", "Köneden täze"], ["p+", "Arzandan gymmada"], ["p-", "Gymmatdan arzana"]]
+      .map(([k, l]) => '<option value="' + k + '"' + (S.sort === k ? " selected" : "") + '>' + l + '</option>').join("") + '</select>' +
+    '<button class="icobtn" id="lay" aria-label="Görnüşi üýtget">' + ic(S.layout === "grid" ? "list" : "grid") + '</button></div>' +
+    appliedHTML() +
+    '<div class="grid' + (S.layout === "list" ? " list" : "") + '" id="grid"></div><button class="more" id="more" hidden></button>';
+  if (!res.length) h += '<div class="empty"><div class="big">' + ic("search") + '</div><h3>Hiç zat tapylmady</h3>Başga söz ýazyň ýa süzgüji aýyryň.' +
+    (fCount(S.F) || S.q ? '<br><button id="resetAll">Süzgüji arassala</button>' : "") + '</div>';
+  v.innerHTML = h;
+  initRails(v);
+
+  const grid = $("#grid");
+  const page = () => {
+    const cur = grid.children.length, next = res.slice(cur, S.shown);
+    grid.insertAdjacentHTML("beforeend", next.map(card).join(""));
+    bindCards(grid);
+    const left = res.length - grid.children.length;
+    $("#more").hidden = left <= 0; $("#more").textContent = "Ýene görkez (" + left + ")";
+  };
+  page();
+  $("#more").onclick = () => { S.shown += PAGE; page(); };
+  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !$("#more").hidden) { S.shown += PAGE; page(); } }), {rootMargin:"600px"}).observe($("#more"));
+
+  v.querySelectorAll("[data-auc]").forEach(b => b.onclick = () => { const a = b.dataset.auc; S.F.a.has(a) ? S.F.a.delete(a) : S.F.a.add(a); resetPage(); });
+  v.querySelectorAll("[data-aucall]").forEach(b => b.onclick = () => { if (S.F.a.size) { S.F.a.clear(); resetPage(); } });
+  v.querySelectorAll("[data-brand]").forEach(b => b.onclick = () => { const x = b.dataset.brand; S.F.b.has(x) ? S.F.b.delete(x) : S.F.b.add(x); resetPage(); });
+  v.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { S.q = S.q.toLowerCase() === b.dataset.q.toLowerCase() ? "" : b.dataset.q; $("#q").value = S.q; resetPage(); });
+  v.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => {
+    const k = b.dataset.rm, val = b.dataset.v;
+    if (k === "q") { S.q = ""; $("#q").value = ""; } else if (k === "a") S.F.a.delete(val); else if (k === "b") S.F.b.delete(val);
+    else if (k === "y") { S.F.y0 = S.F.y1 = ""; } else if (k === "tm") { S.F.tm = false; } else { S.F.p0 = S.F.p1 = ""; }
+    resetPage();
+  });
+  const ca = $("#clearAll"); if (ca) ca.onclick = () => { S.F = emptyF(); resetPage(); };
+  const ra = $("#resetAll"); if (ra) ra.onclick = () => { S.F = emptyF(); S.q = ""; $("#q").value = ""; resetPage(); };
+  $("#sort").onchange = e => { S.sort = e.target.value; resetPage(); };
+  $("#lay").onclick = () => { S.layout = S.layout === "grid" ? "list" : "grid"; try { localStorage.setItem("tek-layout", S.layout); } catch (e) {} render(); };
+}
+function resetPage() { S.shown = PAGE; render(); }
+
+/* ---------- favourites tab ---------- */
+function renderFav() {
+  const v = $("#view");
+  const all = allItems();
+  const have = new Set(all.map(x => x.id));
+  const gone = [...FAV].filter(id => id.startsWith("a:") && !have.has(id));
+  if (gone.length) { gone.forEach(id => FAV.delete(id)); saveFav(); }
+  const notice = gone.length ? '<div class="warn">' + ic("clock") + '<div>' + gone.length + ' halan maşynyň auksiony geçdi — sanawdan aýryldy.</div></div>' : "";
+  const list = all.filter(x => FAV.has(x.id));
+  if (!list.length) {
+    v.innerHTML = notice + '<div class="empty"><div class="big">' + ic("heart") + '</div><h3>Halan maşynyňyz ýok</h3>Kartdaky ♡ düwmesine basyň — maşyn şu ýerde saklanar.<br><button id="goCars">Maşynlara geç</button></div>';
+    $("#goCars").onclick = () => { S.tab = "cars"; render(); };
+    return;
+  }
+  v.innerHTML = notice + '<div class="rbar" style="margin-top:4px"><div class="cnt">' + list.length + ' <span>maşyn saklandy</span></div></div><div class="grid" id="grid">' + list.map(card).join("") + '</div>';
+  bindCards($("#grid"));
+}
+
+/* ---------- info tab ---------- */
+function renderInfo() {
+  const light = document.documentElement.dataset.theme === "light";
+  $("#view").innerHTML =
+    '<div class="ibox ilogo"><svg viewBox="24 24 784 488" aria-hidden="true"><use href="#tekLogo"/></svg>' +
+    '<p>Dubaý we Şarja auksionlaryndan we bazaryndan maşyn saýlamak üçin.</p></div>' +
+    '<div class="ibox"><h3>Nähili işleýär</h3>' +
+    '<div class="step"><b>1</b><div>Maşyny saýlaň<span>Dubaý auksion ýa Dubaý bazary bölüminden</span></div></div>' +
+    '<div class="step"><b>2</b><div>«WhatsApp-da sora» basyň<span>Maşynyň kody we bahasy özi ýazylýar</span></div></div>' +
+    '<div class="step"><b>3</b><div>Biz bilen gürleşiň<span>Gatnaşmak we ugratmak boýunça jikme-jik maglumat bereris</span></div></div></div>' +
+    '<div class="ibox"><h3>Habarlaşmak</h3>' +
+    '<a class="lrow" target="_blank" rel="noopener" href="https://wa.me/' + WA + '"><div class="ic">' + ic("chat") + '</div>WhatsApp<span>+' + WA + '</span></a>' +
+    '<a class="lrow" href="tel:+' + WA + '"><div class="ic">' + ic("phone") + '</div>Jaň etmek<span>+' + WA + '</span></a></div>' +
+    (isStandalone() ? "" : '<div class="ibox"><h3>Programma</h3><button class="lrow" id="instRow"><div class="ic">' + ic("add") + '</div>Telefonyň ekranyna goş<span>›</span></button></div>') +
+    '<div class="ibox"><h3>Sazlamalar</h3>' +
+    '<button class="lrow" id="themeT"><div class="ic">' + ic("moon") + '</div>Tema<span>' + (light ? "Ýagty" : "Garaňky") + '</span></button>' +
+    '<div class="lrow"><div class="ic">' + ic("clock") + '</div>Maglumat<span>' + fmtDate(DB.date) + ' · ' + ITEMS.auc.length + ' maşyn</span></div>' +
+    '<a class="lrow" href="#admin" style="color:var(--muted)"><div class="ic">' + ic("sliders") + '</div>Admin<span>›</span></a></div>';
+  if ($("#instRow")) $("#instRow").onclick = doInstall;
+  $("#themeT").onclick = () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("tek-theme", next); } catch (e) {}
+    renderInfo();
+  };
+}
+
+function render() {
+  if (ADM) return renderAdmin();
+  $("#view").className = "wrap"; $("#view").style.padding = "";
+  renderSeg(); renderTabbar(); renderHeader();
+  if (S.tab === "cars") renderCars(); else if (S.tab === "fav") renderFav(); else renderInfo();
+}
+
+/* ---------- overlays (detail + filter) ---------- */
+let ovOpen = null;
+function showOv(el) {
+  el.hidden = false; el.scrollTop = 0; document.body.style.overflow = "hidden"; ovOpen = el;
+  try { history.pushState({ov:1}, ""); } catch (e) {}
+}
+function hideOv() {
+  ["#detail", "#filter"].forEach(s => $(s).hidden = true);
+  document.body.style.overflow = ""; ovOpen = null;
+}
+function closeOv() {
+  try { if (history.state && history.state.ov) { history.back(); return; } } catch (e) {}
+  hideOv();
+}
+addEventListener("popstate", () => { if (ovOpen) hideOv(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && ovOpen) closeOv(); });
+
+function waText(it) {
+  if (it.src === "auc") {
+    return "Salam! Şu maşyny gyzyklanýan:\n🆔 Kod: " + it.code + "\n🚗 " + it.y + " " + it.b + " " + it.m +
+      "\n🏢 " + it.auc + " – " + it.branch + "\n🕐 " + fmtDate(DB.date) + ", " + it.time + " (Dubaý wagty)" +
+      (it.usd ? "\n💰 Başlanýan bahasy: " + nf(it.usd) + " USD (" + nf(it.aed) + " AED)" : "\n💰 Başlangyç baha ýok") +
+      "\n⚠️ Bu baha diňe " + fmtDate(DB.date) + " auksiony üçin";
+  }
+  return "Salam! Dubaý bazaryndaky şu maşyny gyzyklanýan:\n🆔 Kod: " + it.code + "\n🚗 " + it.y + " " + it.b + " " + it.m +
+    (it.km ? "\n🛣 " + nf(it.km) + " km" : "") + "\n📍 " + it.loc + "\n💰 Bahasy: " + nf(it.usd) + " USD";
+}
+function openDetail(id) {
+  const it = findItem(id); if (!it) return;
+  const row = (k, val) => val ? '<div><span>' + k + '</span><b>' + esc(val) + '</b></div>' : "";
+  const fav = FAV.has(it.id);
+  let mid = "";
+  if (it.src === "auc") {
+    const s = status(it.time);
+    mid += '<div class="cdown"><div class="ic st-' + s.c + '">' + ic("clock") + '</div><div><b>' + fmtDate(DB.date) + ', ' + esc(it.time) + '</b>' +
+      '<span class="pill st-' + s.c + '" data-t="' + esc(it.time) + '" style="display:inline-block;margin-top:4px">' + s.txt + '</span></div></div>' +
+      '<div class="spec">' + row("Auksion", it.auc) + row("Şaha", it.branch) + row("Ýyl", it.y) + row("Sene", fmtDate(DB.date)) +
+      row("Sagat", it.time + " Dubaý · " + tmTime(it.time) + " TM") + row("Katalog sahypasy", it.page) + row("Kod", it.code) + '</div>' +
+      '<div class="warn">' + ic("alert") + '<div>Baha auksionyň <b>başlangyç</b> bahasy. Bu baha diňe ' + fmtDate(DB.date) + ' auksiony üçin.</div></div>';
+  } else {
+    mid += '<div class="spec">' + row("Ýagdaýy", it.status) + row("Motor", it.engine ? it.engine + " L" : "") + row("Ýyl", it.y) + row("Geçen ýoly", nf(it.km) + " km") +
+      row("Reňki", it.color) + row("Ýeri", it.loc) + row("Kod", it.code) + '</div>' +
+      (it.note ? '<div class="spec"><div><span>Bellik</span><b style="text-align:left">' + esc(it.note) + '</b></div></div>' : "") +
+      (it.demo ? '<div class="warn">' + ic("alert") + '<div><b>Nusga ýazgy.</b> Hakyky maşynlar admin panelinden goşular.</div></div>' : "");
+  }
+  const d = $("#detail");
+  d.innerHTML =
+    '<div class="ovbar"><div class="in"><button class="icobtn" id="dBack" aria-label="Yza">' + ic("back") + '</button><b>' + esc(it.code) + '</b>' +
+    '<button class="icobtn sp" id="dShare" aria-label="Paýlaş">' + ic("share") + '</button></div></div>' +
+    '<div class="dwrap"><div class="dimg"><img id="dImg" src="' + (it.full || thumbOf(it)) + '" alt="' + esc(it.b + " " + it.m) + '"></div>' +
+    (it.photos && it.photos.length > 1 ? '<div class="rail" style="padding:10px 16px 0;margin:0">' + it.photos.map((p, i) => '<img data-pi="' + i + '" src="' + p + '" style="width:84px;height:63px;object-fit:cover;border-radius:9px;flex:0 0 auto;cursor:pointer" alt="">').join("") + '</div>' : "") +
+    '<div class="dbody"><div class="badges">' +
+      (it.src === "auc" ? '<span class="bdg2 acc">' + ic("gavel") + 'Dubaý auksion</span><span class="bdg2">' + esc(it.short) + '</span>'
+                        : '<span class="bdg2 acc">' + ic("store") + 'Dubaý bazary</span>' + (it.status === "Satyldy" ? '<span class="bdg2" style="color:#FF5A64">Satyldy</span>' : "")) +
+    '</div><div><div class="dyr">' + it.y + '</div><div class="dtitle">' + esc(it.b + " " + it.m) + '</div></div>' +
+    '<div class="pricebox"><div class="lbl">' + (it.src === "auc" ? "Başlangyç baha" : "Bahasy") + '</div>' +
+      (it.usd ? '<div class="big">$' + nf(it.usd) + '</div><div class="aed">' + nf(it.aed) + ' AED</div>'
+              : '<div class="big" style="color:var(--good);font-size:24px">Başlangyç baha ýok</div><div class="aed">Auksion 0 AED-den başlaýar</div>') + '</div>' +
+    mid + '</div></div>' +
+    '<div class="dbar"><div class="in"><button class="sq' + (fav ? " on" : "") + '" id="dFav" data-fav="' + esc(it.id) + '" aria-label="Halanlaryma goş">' + ic("heart") + '</button>' +
+    '<a class="sq" href="tel:+' + WA + '" aria-label="Jaň et" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit">' + ic("phone") + '</a>' +
+    '<a class="cta" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(waText(it)) + '">' + ic("chat") + 'WhatsApp-da sora</a></div></div>';
+  const img = $("#dImg"); img.onerror = () => { const t = thumbOf(it); if (img.src !== t) img.src = t; };
+  d.querySelectorAll("[data-pi]").forEach(p => p.onclick = () => { img.src = it.photos[+p.dataset.pi]; });
+  $("#dBack").onclick = closeOv;
+  $("#dFav").onclick = () => toggleFav(it.id);
+  $("#dShare").onclick = async () => {
+    const url = it.src === "auc" ? carUrl(it) : SITE + "/#c=" + encodeURIComponent(it.code);
+    const title = it.y + " " + it.b + " " + it.m;
+    const txt = title + " · " + (it.src === "auc" ? "Dubaý auksion, " + fmtDate(DB.date) + " " + it.time : "Dubaý bazary") + "\nTEK Auto Market";
+    try { if (navigator.share) { await navigator.share({title, text:txt, url}); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(txt + "\n" + url); $("#dShare").innerHTML = ic("check"); toast("Ssylka göçürildi — islän ýeriňize goýuň"); } catch (e) {}
+  };
+  showOv(d);
+}
+
+let DF = null;
+function cloneF(F) { return {a:new Set(F.a), b:new Set(F.b), y0:F.y0, y1:F.y1, p0:F.p0, p1:F.p1, tm:F.tm}; }
+function openFilter(focus) {
+  DF = cloneF(S.F); renderFilter(); showOv($("#filter"));
+  if (focus === "b") setTimeout(() => { const el = $("#fsB"); if (el) el.scrollIntoView({block:"start"}); }, 60);
+}
+function renderFilter(keepFind) {
+  const list = ITEMS[S.src];
+  const f = $("#filter");
+  const n = filt(list, DF, S.q).length;
+  const years = [...new Set(list.map(x => x.y))].filter(Boolean).sort((a, b) => b - a);
+  const ya = countBy(list, "auc"), yb = countBy(list, "b");
+  const find = keepFind != null ? keepFind : "";
+  const brands = Object.entries(yb).sort((a, b) => b[1] - a[1]).filter(([b]) => !find || b.toLowerCase().includes(find.toLowerCase()));
+  const presetsP = [["", "10000", "10 müňe çenli"], ["10000", "20000", "10–20 müň"], ["20000", "40000", "20–40 müň"], ["40000", "", "40 müňden ýokary"]];
+  const presetsY = [["2021", "", "2021 we täze"], ["2018", "2020", "2018–2020"], ["", "2017", "2017-den köne"]];
+  const yopt = (sel, ph) => '<option value="">' + ph + '</option>' + years.map(y => '<option' + (String(sel) === String(y) ? " selected" : "") + '>' + y + '</option>').join("");
+  f.innerHTML =
+    '<div class="ovbar"><div class="in"><button class="icobtn" id="fBack" aria-label="Ýap">' + ic("x") + '</button><b>Süzgüç</b>' +
+    '<button class="sp acx" id="fReset" style="text-decoration:none;color:var(--accent-txt)">Arassala</button></div></div><div class="fwrap">' +
+    (S.src === "auc" && Object.keys(ya).length > 1 ? '<div class="fsec"><h3>Auksion</h3><div class="opts">' +
+      Object.entries(ya).map(([a, c]) => '<button class="opt' + (DF.a.has(a) ? " on" : "") + '" data-fa="' + esc(a) + '">' + esc(shortAuc(a)) + ' <i>' + c + '</i></button>').join("") + '</div></div>' : "") +
+    (S.src === "auc" ? "" : '<div class="fsec"><h3>Baha <span>USD</span></h3><div class="opts" style="margin-bottom:12px">' +
+      presetsP.map(([a, b, l]) => '<button class="opt' + (DF.p0 === a && DF.p1 === b ? " on" : "") + '" data-p0="' + a + '" data-p1="' + b + '">' + l + '</button>').join("") + '</div>' +
+      '<div class="rng"><input class="inp" id="fp0" inputmode="numeric" placeholder="Iň az $" value="' + esc(DF.p0) + '"><span>–</span><input class="inp" id="fp1" inputmode="numeric" placeholder="Iň köp $" value="' + esc(DF.p1) + '"></div></div>') +
+    '<div class="fsec"><h3>Ýyl</h3><div class="opts" style="margin-bottom:12px">' +
+      presetsY.map(([a, b, l]) => '<button class="opt' + (DF.y0 === a && DF.y1 === b ? " on" : "") + '" data-y0="' + a + '" data-y1="' + b + '">' + l + '</button>').join("") + '</div>' +
+      '<div class="rng"><select class="inp" id="fy0">' + yopt(DF.y0, "Şundan") + '</select><span>–</span><select class="inp" id="fy1">' + yopt(DF.y1, "Şuňa çenli") + '</select></div></div>' +
+    '<div class="fsec" id="fsB"><h3>Marka <span>' + Object.keys(yb).length + '</span></h3>' +
+      (Object.keys(yb).length > 10 ? '<label class="sbox bfind">' + ic("search") + '<input id="fFind" placeholder="Marka gözle" value="' + esc(find) + '"></label>' : "") +
+      brands.map(([b, c]) => '<button class="brow' + (DF.b.has(b) ? " on" : "") + '" data-fb="' + esc(b) + '"><span class="cbx">' + ic("check") + '</span>' + esc(b) + '<em>' + c + '</em></button>').join("") +
+    '</div></div>' +
+    '<div class="ffoot"><div class="in"><button class="ghost" id="fClose">Ýap</button><button class="cta" id="fApply"' + (n ? "" : ' style="opacity:.5"') + '>' +
+      (n ? n + " maşyny görkez" : "Maşyn ýok") + '</button></div></div>';
+
+  const re = () => { const y = f.scrollTop; renderFilter($("#fFind") ? $("#fFind").value : ""); f.scrollTop = y; };
+  f.querySelectorAll("[data-fa]").forEach(b => b.onclick = () => { const a = b.dataset.fa; DF.a.has(a) ? DF.a.delete(a) : DF.a.add(a); re(); });
+  f.querySelectorAll("[data-fb]").forEach(b => b.onclick = () => { const a = b.dataset.fb; DF.b.has(a) ? DF.b.delete(a) : DF.b.add(a); re(); });
+  f.querySelectorAll("[data-p0]").forEach(b => b.onclick = () => {
+    const on = DF.p0 === b.dataset.p0 && DF.p1 === b.dataset.p1;
+    DF.p0 = on ? "" : b.dataset.p0; DF.p1 = on ? "" : b.dataset.p1; re(); });
+  f.querySelectorAll("[data-y0]").forEach(b => b.onclick = () => {
+    const on = DF.y0 === b.dataset.y0 && DF.y1 === b.dataset.y1;
+    DF.y0 = on ? "" : b.dataset.y0; DF.y1 = on ? "" : b.dataset.y1; re(); });
+  const num = v => v.replace(/[^\d]/g, "");
+  ["p0", "p1"].forEach(k => { const el = $("#f" + k); if (el) el.onchange = () => { DF[k] = num(el.value); re(); }; });
+  ["y0", "y1"].forEach(k => { const el = $("#f" + k); el.onchange = () => { DF[k] = el.value; re(); }; });
+  const ff = $("#fFind");
+  if (ff) ff.oninput = () => { const pos = ff.selectionStart; renderFilter(ff.value); const n2 = $("#fFind"); n2.focus(); n2.setSelectionRange(pos, pos); };
+  $("#fBack").onclick = closeOv; $("#fClose").onclick = closeOv;
+  $("#fReset").onclick = () => { DF = emptyF(); re(); };
+  $("#fApply").onclick = () => { S.F = DF; S.shown = PAGE; closeOv(); scrollTo(0, 0); render(); };
+}
+
+
+/* ================= ADMIN PANELI (#admin) ================= */
+let ADM = null; /* null | "pin" | "dash" | "form" */
+let AF = null;  /* form state */
+const PIN_DEFAULT = "2026";
+const getPin = () => { try { return localStorage.getItem("tek-pin") || PIN_DEFAULT; } catch (e) { return PIN_DEFAULT; } };
+const toast = t => { const el = document.createElement("div"); el.className = "toast"; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2200); };
+const LOCS = ["Dubaý, Al Aweer", "Dubaý, Ras Al Khor", "Şarja, Souq Al Haraj", "Şarja, Sajaa", "Ajman"];
+const COLORS = ["Ak", "Gara", "Kümüş", "Çal", "Gök", "Gyzyl", "Goňur", "Bej", "Ýaşyl", "Başga"];
+const BRANDS = ["Toyota", "Lexus", "Hyundai", "Kia", "Nissan", "Honda", "Mercedes-Benz", "BMW", "Genesis", "Chevrolet", "Ford", "Mazda", "Mitsubishi", "Volkswagen", "Audi", "Infiniti", "Başga"];
+
+function openAdmin() {
+  $(".top0").hidden = true; $("#hTools").hidden = true; $(".tabbar").hidden = true;
+  document.body.style.paddingBottom = "0";
+  ADM = sessionStorage.getItem("tek-adm") === "1" ? "dash" : "pin";
+  renderAdmin();
+}
+function closeAdmin() {
+  ADM = null; $(".top0").hidden = false; $(".tabbar").hidden = false; document.body.style.paddingBottom = "";
+  if (location.hash === "#admin") history.replaceState(null, "", location.pathname);
+  buildMkt(); render();
+}
+const nextCode = list => { let n = 0; list.forEach(x => { const m = /DXB-(\d+)/.exec(x.code || ""); if (m) n = Math.max(n, +m[1]); }); return "DXB-" + String(n + 1).padStart(3, "0"); };
+const admBar = (title, back) => '<div class="ovbar"><div class="in"><button class="icobtn" id="aBack" aria-label="Yza">' + ic(back ? "back" : "x") + '</button><b>' + esc(title) + '</b>' +
+  '<svg class="logo sp" viewBox="24 24 784 488" style="height:30px"><use href="#tekLogo"/></svg></div></div>';
+
+function renderAdmin() {
+  const v = $("#view"); v.className = ""; v.style.padding = "0";
+  if (ADM === "pin") {
+    v.innerHTML = admBar("Admin", false) + '<div class="pin"><svg viewBox="24 24 784 488"><use href="#tekLogo"/></svg><h2>Admin paneli</h2><p>PIN kody ýazyň</p>' +
+      '<input class="inp" id="pinIn" inputmode="numeric" maxlength="6" autocomplete="off"><button class="abtn" id="pinGo" style="width:100%">Girmek</button><div id="pinErr" style="color:#FF5A64;font-size:13px;margin-top:10px;min-height:18px"></div></div>';
+    const go = () => { if ($("#pinIn").value === getPin()) { sessionStorage.setItem("tek-adm", "1"); ADM = "dash"; renderAdmin(); } else { $("#pinErr").textContent = "PIN nädogry"; $("#pinIn").value = ""; } };
+    $("#pinGo").onclick = go; $("#pinIn").onkeydown = e => { if (e.key === "Enter") go(); };
+    $("#aBack").onclick = closeAdmin; setTimeout(() => $("#pinIn").focus(), 50);
+    return;
+  }
+  if (ADM === "form") return renderForm();
+  /* ---- dashboard ---- */
+  const list = loadMkt();
+  const onSale = list.filter(x => x.status !== "Satyldy"), sold = list.filter(x => x.status === "Satyldy");
+  const wk = Date.now() - 7 * 864e5, soldWk = sold.filter(x => (x.soldAt || 0) > wk).length;
+  const stat = (l, val, d) => '<div class="stat"><div class="l">' + l + '</div><div class="v" data-n="' + val + '">0</div><div class="d">' + d + '</div></div>';
+  v.innerHTML = admBar("Admin paneli", false) + '<div class="adm">' +
+    '<div class="stats">' + stat("Şu günki auksion", ITEMS.auc.length, fmtDate(DB.date) + " · awtomat") + stat("Halanlar", FAV.size, "şu enjamda ♡ basylan") +
+    stat("Dubaý bazary", onSale.length, "satuwda") + stat("Satyldy", sold.length, soldWk + " sany şu hepde") + '</div>' +
+    '<div class="arow2"><button class="abtn" id="aAdd">' + ic("car") + 'Maşyn goş</button><button class="abtn ghost" id="aExp">' + ic("share") + 'JSON ýükle</button>' +
+    '<label class="abtn ghost" style="cursor:pointer">' + ic("sliders") + 'JSON getir<input type="file" id="aImp" accept=".json" hidden></label>' +
+    '<button class="abtn ghost" id="aPin">PIN üýtget</button><button class="abtn ghost" id="aOut">Çykmak</button></div>' +
+    '<div class="tabs2"><button class="on" data-at="all">Hemmesi ' + list.length + '</button><button data-at="sale">Satuwda ' + onSale.length + '</button><button data-at="sold">Satyldy ' + sold.length + '</button></div>' +
+    '<div class="lst" id="aList"></div>' +
+    (list.length ? "" : '<div class="empty"><div class="big">' + ic("store") + '</div><h3>Dubaý bazary boş</h3>«Maşyn goş» basyp birinji maşyny goşuň. Programma şondan soň nusga ýerine hakyky maşynlary görkezer.</div>') +
+    '<div style="font-size:12px;color:var(--muted);margin-top:18px;line-height:1.5">⚠️ Prototip: maglumat häzirlikçe diňe şu telefonda/kompýuterde saklanýar. Hosting taýýar bolanda serwere geçer. Ätiýaçlyk üçin «JSON ýükle» ulanyň.</div></div>';
+  /* count-up */
+  v.querySelectorAll("[data-n]").forEach(el => { const n = +el.dataset.n, t0 = performance.now(); const f = t => { const p = Math.min(1, (t - t0) / 700); el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  let tab = "all";
+  const drawList = () => {
+    const L = list.filter(x => tab === "all" || (tab === "sold") === (x.status === "Satyldy")).slice().reverse();
+    $("#aList").innerHTML = L.map(x => '<div class="li' + (x.status === "Satyldy" ? " sold" : "") + '"><img src="' + ((x.photos || [])[0] || PH) + '" alt="">' +
+      '<div class="n"><b>' + esc(x.y + " " + x.b + " " + x.m) + '</b><span>' + esc(x.code) + ' · ' + nf(x.km) + ' km · ' + esc(x.loc || "") + '</span></div>' +
+      '<div class="p">$' + nf(x.usd) + '</div><button class="abtn ghost sm" data-ed="' + esc(x.code) + '">Düzet</button></div>').join("");
+    $("#aList").querySelectorAll("[data-ed]").forEach(b => b.onclick = () => { AF = Object.assign({photos:[]}, list.find(x => x.code === b.dataset.ed)); AF.photos = (AF.photos || []).slice(); ADM = "form"; renderAdmin(); });
+  };
+  drawList();
+  v.querySelectorAll("[data-at]").forEach(b => b.onclick = () => { tab = b.dataset.at; v.querySelectorAll("[data-at]").forEach(x => x.classList.toggle("on", x === b)); drawList(); });
+  $("#aAdd").onclick = () => { AF = {code:nextCode(list), b:"Toyota", m:"", y:"", engine:"", usd:"", km:"", color:"Ak", loc:LOCS[0], status:"Satuwda", note:"", photos:[], isNew:true}; ADM = "form"; renderAdmin(); };
+  $("#aExp").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(list, null, 1)], {type:"application/json"})); a.download = "tek_dubay_bazary_" + DB.date + ".json"; a.click(); };
+  $("#aImp").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const arr = JSON.parse(r.result); if (!Array.isArray(arr)) throw 0; saveMkt(arr); toast(arr.length + " maşyn getirildi"); renderAdmin(); } catch (x) { toast("Faýl okalmady"); } }; r.readAsText(f); };
+  $("#aPin").onclick = () => { const p = prompt("Täze PIN (4–6 san):"); if (p && /^\d{4,6}$/.test(p)) { localStorage.setItem("tek-pin", p); toast("PIN üýtgedildi"); } else if (p) toast("Diňe 4–6 san"); };
+  $("#aOut").onclick = () => { sessionStorage.removeItem("tek-adm"); closeAdmin(); };
+  $("#aBack").onclick = closeAdmin;
+}
+
+function renderForm() {
+  const v = $("#view"), x = AF;
+  const sel = (id, opts, cur) => '<select class="inp" id="' + id + '">' + opts.map(o => '<option' + (o === cur ? " selected" : "") + '>' + esc(o) + '</option>').join("") + '</select>';
+  const inp = (id, val, ph, extra) => '<input class="inp" id="' + id + '" value="' + esc(val) + '" placeholder="' + ph + '" ' + (extra || "") + '>';
+  const fld = (l, h) => '<div class="fld"><label>' + l + '</label>' + h + '</div>';
+  v.innerHTML = admBar(x.isNew ? "Täze maşyn" : x.code, true) + '<div class="adm">' +
+    fld("Suratlar (8-e çenli, birinjisi esasy)", '<div class="photos" id="aPh"></div>') +
+    '<div class="f2">' + fld("Marka", sel("fB", BRANDS.includes(x.b) ? BRANDS : [x.b].concat(BRANDS), x.b)) + fld("Model", inp("fM", x.m, "Camry SE")) + '</div>' +
+    '<div class="f2">' + fld("Ýyl", inp("fY", x.y, "2023", 'inputmode="numeric"')) + fld("Motor, L", inp("fE", x.engine, "2.5", 'inputmode="decimal"')) + '</div>' +
+    '<div class="f2">' + fld("Baha, USD", inp("fP", x.usd, "21500", 'inputmode="numeric"')) + fld("Geçen ýoly, km", inp("fK", x.km, "38000", 'inputmode="numeric"')) + '</div>' +
+    '<div class="f2">' + fld("Reňki", sel("fC", COLORS.includes(x.color) ? COLORS : [x.color].concat(COLORS), x.color)) + fld("Ýeri", sel("fL", LOCS.includes(x.loc) ? LOCS : [x.loc].concat(LOCS), x.loc)) + '</div>' +
+    '<div class="f2">' + fld("Ýagdaýy", sel("fS", ["Satuwda", "Satyldy"], x.status)) + fld("Kod", inp("fCode", x.code, "DXB-001")) + '</div>' +
+    fld("Bellik (müşderi görýär)", '<textarea class="inp" id="fN" placeholder="Meselem: 1 eýeli, hasabat bar, degmedik">' + esc(x.note || "") + '</textarea>') +
+    '<div class="arow2"><button class="abtn" id="fSave" style="flex:1">' + ic("check") + 'Ýatda sakla</button>' + (x.isNew ? "" : '<button class="abtn danger" id="fDel">Poz</button>') + '</div></div>';
+  const drawPh = () => {
+    $("#aPh").innerHTML = x.photos.map((p, i) => '<div><img src="' + p + '" alt=""><button data-rm="' + i + '" aria-label="Aýyr">' + ic("x") + '</button></div>').join("") +
+      (x.photos.length < 8 ? '<label>' + ic("car") + 'Surat goş<input type="file" accept="image/*" multiple capture="environment" id="fPhIn"></label>' : "");
+    $("#aPh").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { x.photos.splice(+b.dataset.rm, 1); drawPh(); });
+    const fi = $("#fPhIn"); if (fi) fi.onchange = async e => { for (const f of [...e.target.files].slice(0, 8 - x.photos.length)) x.photos.push(await shrink(f)); drawPh(); };
+  };
+  drawPh();
+  $("#aBack").onclick = () => { ADM = "dash"; renderAdmin(); };
+  $("#fSave").onclick = () => {
+    const g = id => $("#" + id).value.trim();
+    if (!g("fM") || !g("fY") || !g("fP")) return toast("Model, ýyl we baha hökman");
+    const list = loadMkt(), rec = {code:g("fCode") || x.code, b:g("fB"), m:g("fM"), y:+g("fY"), engine:g("fE"), usd:+g("fP").replace(/\D/g, ""), km:+g("fK").replace(/\D/g, "") || 0,
+      color:g("fC"), loc:g("fL"), status:g("fS"), note:g("fN"), photos:x.photos, addedAt:x.addedAt || Date.now(), soldAt:g("fS") === "Satyldy" ? (x.soldAt || Date.now()) : null};
+    const i = list.findIndex(r => r.code === x.code); i >= 0 ? list[i] = rec : list.push(rec);
+    if (!saveMkt(list)) return toast("Ýer ýetmedi — suraty azaldyň");
+    toast("Ýatda saklandy"); ADM = "dash"; renderAdmin();
+  };
+  const del = $("#fDel"); if (del) del.onclick = () => { if (del.dataset.c) { saveMkt(loadMkt().filter(r => r.code !== x.code)); toast("Pozuldy"); ADM = "dash"; renderAdmin(); } else { del.dataset.c = "1"; del.textContent = "Hakykatdanam poz?"; } };
+}
+function shrink(file) {
+  return new Promise(res => {
+    const img = new Image(); img.onload = () => {
+      const k = Math.min(1, 1000 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); res(c.toDataURL("image/jpeg", .74));
+    }; img.onerror = () => res(PH); img.src = URL.createObjectURL(file);
+  });
+}
+
+/* ---------- search ---------- */
+let qT = 0;
+$("#q").oninput = e => { clearTimeout(qT); qT = setTimeout(() => { S.q = e.target.value; resetPage(); }, 140); };
+$("#qx").onclick = () => { $("#q").value = ""; S.q = ""; resetPage(); $("#q").focus(); };
+$("#fOpen").onclick = () => openFilter();
+addEventListener("scroll", () => { const b = $("#toTop"); if (b) b.hidden = scrollY < 1200 || !!ovOpen; }, {passive:true});
+$("#toTop").onclick = () => scrollTo({top:0, behavior:"smooth"});
+
+/* ---------- load ---------- */
+
+
+/* ---------- maşyn ssylkasy (01.12) ---------- */
+const SITE = "https://tekautomarket.up.railway.app";
+const carUrl = it => SITE + "/c/" + encodeURIComponent(it.code);
+function openFromLink() {
+  let code = window.OPEN_CAR || "";
+  const h = location.hash.match(/^#c=(.+)$/); if (h) code = decodeURIComponent(h[1]);
+  if (!code) return;
+  try { history.replaceState(null, "", location.pathname.startsWith("/c/") ? "/" : location.pathname + location.search); } catch (e) {}
+  const it = allItems().find(x => x.code === code);
+  if (it) {
+    if (it.src !== S.src) { S.src = it.src; render(); }
+    openDetail(it.id);
+  } else toast("Bu maşynyň auksiony geçdi ýa-da sanawda ýok. Şu günki maşynlar görkezilýär.");
+}
+
+/* ---------- ekrana goş (PWA, 01.12) ---------- */
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let instEvt = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); instEvt = e; });
+addEventListener("appinstalled", () => { instEvt = null; const b = $("#instBtn"); if (b) b.hidden = true; toast("TEK Auto ekrana goşuldy ✓"); });
+function installHelp() {
+  const ios = isIOS();
+  const steps = ios
+    ? ['Aşakdaky <b>Paýlaş</b> düwmesine basyň (inedördül, ýokary strelkaly).',
+       'Sanawy aşak süýşüriň we <b>«На экран «Домой»» / «Add to Home Screen»</b> saýlaň.',
+       'Ýokarda <b>«Добавить» / «Add»</b> basyň — TEK nyşany ekranyňyzda peýda bolar.']
+    : ['Brauzeriň ýokarky burçundaky <b>⋮</b> (üç nokat) menýusyna basyň.',
+       '<b>«Добавить на главный экран»</b> ýa-da <b>«Установить приложение»</b> saýlaň.',
+       '<b>«Добавить» / «Установить»</b> basyň — TEK nyşany ekranyňyzda peýda bolar.'];
+  const w = document.createElement("div"); w.className = "ihelp";
+  w.innerHTML = '<div class="box"><h3><img src="icon-192.png" alt="">Ekrana goşmak</h3><ol>' +
+    steps.map(x => '<li>' + x + '</li>').join("") + '</ol><button class="ok">Düşnükli</button></div>';
+  w.onclick = e => { if (e.target === w || e.target.classList.contains("ok")) w.remove(); };
+  document.body.appendChild(w);
+}
+async function doInstall() {
+  if (instEvt) {
+    instEvt.prompt();
+    try { await instEvt.userChoice; } catch (e) {}
+    instEvt = null; return;
+  }
+  installHelp();
+}
+function initInstall() {
+  const b = $("#instBtn"); if (!b) return;
+  b.hidden = isStandalone();
+  b.onclick = doInstall;
+  if ("serviceWorker" in navigator && location.protocol === "https:" && location.hostname.endsWith("railway.app")) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+}
+
+fetch("data.json").then(r => r.json()).then(d => {
+  DB = Object.assign({rate:3.67, repo:""}, d);
+  ITEMS.auc = (d.cars || []).map(fromAuc);
+  buildMkt();
+  if (location.hash === "#admin") { openAdmin(); return; }
+  $("#mDate").textContent = fmtDate(d.date);
+  $("#mSum").textContent = new Set(ITEMS.auc.map(x => x.auc)).size + " auksion · " + ITEMS.auc.length + " maşyn";
+  render();
+  initInstall();
+  openFromLink();
+  setInterval(tickTimers, 30000);
+  addEventListener("hashchange", () => { if (location.hash === "#admin") openAdmin(); else if (ADM) closeAdmin(); });
+}).catch(() => {
+  $("#mSum").textContent = "Maglumat ýüklenmedi";
+  $("#view").innerHTML = '<div class="empty"><div class="big">' + ic("alert") + '</div><h3>Maglumat açylmady</h3>Interneti barlap, sahypany täzeden açyň.</div>';
+  renderTabbar();
+});
+</script>
+</body>
+</html>
