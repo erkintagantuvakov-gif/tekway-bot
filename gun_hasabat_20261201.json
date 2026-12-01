@@ -219,5 +219,18 @@
       "tanalmady (marka/yyl tapylmady)": 1
     },
     "time": "14:37"
+  },
+  {
+    "pdf": "PUSH_1201_papka_synag.pdf",
+    "auction": "PUSH_1201_papka_synag",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "14:43"
   }
 ]
