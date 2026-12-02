@@ -30,5 +30,18 @@
       "tanalmady (marka/yyl tapylmady)": 3
     },
     "time": "02:12"
+  },
+  {
+    "pdf": "PUSH_20261203_gosmaca_fix.pdf",
+    "auction": "PUSH_20261203_gosmaca_fix",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "02:19"
   }
 ]
