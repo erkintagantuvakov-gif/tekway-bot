@@ -702,8 +702,8 @@ function aucTs(t) {
 function status(t, compact) {
   const ts = aucTs(t); if (ts == null) return {c:"gray", txt:""};
   const diff = ts - Date.now(), min = Math.round(diff / 60000);
-  if (diff < -2 * 3600e3) return {c:"gray", txt:"Gutardy"};
-  if (diff <= 0) return {c:"red", txt:"Häzir barýar"};
+  /* 02.12 (Erkin): auksionyň haçan gutarýany belli däl - şol gün ýarygijä çenli "dowam edýär", ýarygijeden soň "Gutardy" */
+  if (diff <= 0) return isStale() ? {c:"gray", txt:"Gutardy"} : {c:"red", txt:compact ? "Dowam edýär" : "Auksion dowam edýär"};
   if (min < 60) return {c:"red", txt:min + (compact ? " min" : " min galdy")};
   const h = Math.floor(min / 60), m = min % 60;
   if (h >= 24) return {c:"green", txt:Math.floor(h / 24) + (compact ? " gün" : " gün galdy")};
@@ -955,12 +955,12 @@ const HOW_B = [
   ["Netije", "✅ <b>Utsak</b> — awans bahanyň içine girýär, galanyny 3 günüň içinde tölemeli. Maşyn ussahanada bejerilýär (wagty ýagdaýyna bagly), soň Türkmenistana ugradylýar.<br>❌ <b>Utmasak</b> — awansyňyz doly yzyna berilýär ýa-da indiki maşyna geçirilýär. Maşyn utulýança size gatnaşyp berýäris. Maşyn utulmasa, sizden hiç zat almaýarys."]
 ];
 const HOW_FAQ = [
-  ["Kartdaky baha maşynyň bahasymy?",
-   "Ýok. Ol auksionyň <b>başlanýan</b> bahasy. Oýunda baha ýokarlanýar — soňky baha köplenç birnäçe esse ýokary bolýar. Mysal: Toyota Corolla 2025 auksionda $100-den başlap, $5 400-e satyldy."],
-  ["Maşyn näçe günde gelýär?", "Maşyn ilki ussahanada bejerilýär — wagty maşynyň ýagdaýyna bagly. Ýola düşenden soň adatça <b>3–4 hepdede</b> Türkmenistana gelýär."],
-  ["Auksiona özüm gatnaşyp bilýärinmi?", "Bu auksionlar jiwoý — zalda bolmaly. BAE-de däl bolsaňyz, biz siziň adyňyzdan gatnaşýarys."],
-  ["Kredit barmy?", "Ýok, töleg doly edilýär."],
-  ["Auksion sagatlary nähili görkezilýär?", "Her maşynda Dubaý we Türkmenistan wagty ýazylýar (TM wagty Dubaýdan 1 sagat öňde). «Häzir barýar» — auksion başlady diýmek."]
+  ["Suratdaky baha maşynyň bahasymy?",
+   "Ýok. Ol auksionda maşynyň <b>başlanýan</b> bahasy. Oýunda baha ýokarlanýar, soňky baha köplenç has ýokary bolýar. Mysal: Toyota Corolla 2024 auksionda <b>$4 000-dan</b> başlap, <b>$9 500-e</b> satyldy."],
+  ["Maşyn näçe günde gelýär?", "Maşyn ilki ussahanada bejerilýär, wagty maşynyň ýagdaýyna bagly. <b>Transport kompaniýasyna tabşyrylandan soň 3–4 hepdede</b> Türkmenistana gelýär."],
+  ["Auksiona özüm gatnaşyp bilýärinmi?", "Bu auksionlaryň köpüsi zalda, <b>jiwoý</b> geçýär, käbirinde onlaýn gatnaşmak hem mümkin. Ýöne utulan maşyny 3 günde tölemek, auksiondan alyp çykmak, bejertmek we Türkmenistana ugratmak üçin barybir BAE-de adam gerek. Biz şol işleriň hemmesini siziň ýeriňize edýäris."],
+  ["Kredit ýa-da bölüp tölemek barmy?", "Biz diňe maşyn alyp satar däl. Biz <b>siziň adyňyzdan auksiona gatnaşýarys</b> we munuň üçin <b>$300 hyzmat hakyny</b> alýarys. Maşynyň bahasy auksiona doly tölenýär, şonuň üçin kredit ýa-da bölüp töläp bolmaýar."],
+  ["Auksion sagatlary nähili görkezilýär?", "Her maşynda auksionyň senesi we sagady Dubaý we Türkmenistan wagty bilen ýazylýar (TM wagty Dubaýdan 1 sagat öňde). Auksiona näçe wagt galandygy hem görkezilýär:<br><b>«5 sag 20 min galdy»</b> → <b>«Auksion dowam edýär»</b> (auksion başlady) → gije 00:00-dan soň <b>«Gutardy»</b>."]
 ];
 function HOWTO_HTML() {
   return '<div class="ibox" id="howto">' +
