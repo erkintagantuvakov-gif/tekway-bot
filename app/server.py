@@ -6,7 +6,7 @@ Start command (Railway): python app/server.py
   Ssylka WhatsApp/Telegram-da paýlaşylanda şol maşynyň suraty we ady görünýär
   (Open Graph meta). Sahypa açylanda programma şol maşyny özi açýar.
 """
-import gzip, html, http.server, json, os, re
+import base64, gzip, hashlib, hmac, html, http.server, json, os, re, secrets, threading, time
 
 PORT = int(os.environ.get("PORT", 8080))
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -111,6 +111,115 @@ def admin_sahypa():
                 "@@R@@", "".join(rows) or "<tr><td>Maglumat ýok</td></tr>")
 
 
+# ======================= 02.12.2026: DUBAÝ BAZARY (Erkin goýýar, B wariant - diňe jemi baha) =======================
+# Maglumat Railway diskinde: /data/market (tekway-bot serwisine volume). Disk ýok bolsa app/_market (redeploy-da pozulýar!).
+MARKET_DIR = os.environ.get("MARKET_DIR") or ("/data/market" if os.path.isdir("/data") else os.path.join(ROOT, "_market"))
+MPH = os.path.join(MARKET_DIR, "photos")
+MJSON = os.path.join(MARKET_DIR, "market.json")
+_mlock = threading.Lock()
+_fails = {}
+PUB_KEYS = ("code", "b", "m", "y", "engine", "usd", "km", "color", "loc", "status", "note", "photos", "addedAt", "soldAt")
+FNAME = re.compile(r"^[A-Za-z0-9_-]{8,40}\.(jpg|webp)$")
+
+
+def m_persistent():
+    return MARKET_DIR.startswith("/data")
+
+
+def m_load():
+    try:
+        return json.load(open(MJSON, encoding="utf-8"))
+    except Exception:
+        return []
+
+
+def m_save(lst):
+    os.makedirs(MARKET_DIR, exist_ok=True)
+    tmp = MJSON + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(lst, f, ensure_ascii=False)
+    if os.path.exists(MJSON):
+        try:
+            os.replace(MJSON, MJSON + ".bak")
+        except Exception:
+            pass
+    os.replace(tmp, MJSON)
+
+
+def m_public():
+    out = []
+    for r in m_load():
+        if r.get("hidden"):
+            continue
+        x = {k: r.get(k) for k in PUB_KEYS if k in r}
+        ph = [f for f in (r.get("photos") or []) if FNAME.match(str(f))]
+        x["photos"] = ["/m/" + f for f in ph]
+        x["thumbs"] = ["/m/" + (_tname(f) if os.path.exists(os.path.join(MPH, _tname(f))) else f) for f in ph]
+        out.append(x)
+    return out
+
+
+def _tname(f):
+    b, e = os.path.splitext(f)
+    return b + "_t" + e
+
+
+def _rm_photo(f):
+    for n in (f, _tname(f)):
+        try:
+            os.remove(os.path.join(MPH, n))
+        except Exception:
+            pass
+
+
+def _akey():
+    pw = os.environ.get("TEK_ADMIN_PASS", "")
+    return hashlib.sha256(("tek-adm|" + pw).encode()).digest() if len(pw) >= 6 else b""
+
+
+def tok_make():
+    exp = str(int(time.time()) + 30 * 86400)
+    sig = hmac.new(_akey(), exp.encode(), hashlib.sha256).hexdigest()[:32]
+    return exp + "." + sig
+
+
+def tok_ok(t):
+    k = _akey()
+    try:
+        exp, sig = (t or "").split(".", 1)
+        return bool(k) and int(exp) > time.time() and hmac.compare_digest(
+            sig, hmac.new(k, exp.encode(), hashlib.sha256).hexdigest()[:32])
+    except Exception:
+        return False
+
+
+def m_clean(r, old):
+    """Gelen ýazgyny barla we arassala."""
+    s = lambda v, n=120: str(v if v is not None else "").strip()[:n]
+    num = lambda v: int(re.sub(r"[^0-9]", "", str(v or "")) or 0)
+    photos = [f for f in (r.get("photos") or []) if FNAME.match(str(f)) and os.path.exists(os.path.join(MPH, f))][:10]
+    st = s(r.get("status"), 20) or "Satuwda"
+    rec = {"code": s(r.get("code"), 20), "b": s(r.get("b"), 40), "m": s(r.get("m"), 60), "y": num(r.get("y")),
+           "engine": s(r.get("engine"), 10), "usd": num(r.get("usd")), "km": num(r.get("km")),
+           "color": s(r.get("color"), 30), "loc": s(r.get("loc"), 60), "status": st, "note": s(r.get("note"), 600),
+           "photos": photos, "hidden": bool(r.get("hidden")),
+           "addedAt": (old or {}).get("addedAt") or int(time.time() * 1000),
+           "soldAt": ((old or {}).get("soldAt") or int(time.time() * 1000)) if st == "Satyldy" else None,
+           # diňe Erkin görýär - müşderä GITMEÝÄR
+           "ic": {"satyjy": s((r.get("ic") or {}).get("satyjy"), 120), "baha": num((r.get("ic") or {}).get("baha")),
+                  "bellik": s((r.get("ic") or {}).get("bellik"), 600)}}
+    return rec
+
+
+def m_next_code(lst):
+    n = 0
+    for x in lst:
+        mm = re.match(r"DXB-(\d+)$", x.get("code") or "")
+        if mm:
+            n = max(n, int(mm.group(1)))
+    return "DXB-%03d" % (n + 1)
+
+
 # 02.12.2026 (Pawel): howpsuzlyk - brauzerlere goşmaça goragy aç
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; "
        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
@@ -120,7 +229,7 @@ CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; "
        "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'")
 GZ_TYPES = {".html": "text/html; charset=utf-8", ".json": "application/json", ".js": "text/javascript",
             ".css": "text/css", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json"}
-GIZLIN_YOL = re.compile(r"(^|/)(\.|__pycache__)|\.(py|pyc|bak|log|md|bat|txt)$", re.I)
+GIZLIN_YOL = re.compile(r"(^|/)(\.|__pycache__|_market)|\.(py|pyc|bak|log|md|bat|txt)$", re.I)
 
 
 class H(http.server.SimpleHTTPRequestHandler):
@@ -159,6 +268,26 @@ class H(http.server.SimpleHTTPRequestHandler):
                     self.end_headers()
                     self.wfile.write(body)
                     return
+        if path == "/api/market":
+            return self._json(200, {"cars": m_public()})
+        if path == "/api/admin/market":
+            if not tok_ok(self.headers.get("X-Tek-Token")):
+                return self._json(401, {"err": "giriş gerek"})
+            return self._json(200, {"cars": m_load(), "persistent": m_persistent()})
+        m = re.match(r"^/m/([A-Za-z0-9_.-]+)$", path)
+        if m:
+            f = m.group(1)
+            fp = os.path.join(MPH, f)
+            if not FNAME.match(f) or not os.path.isfile(fp):
+                self.send_error(404, "Not found")
+                return
+            body = open(fp, "rb").read()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/webp" if f.endswith(".webp") else "image/jpeg")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         # 02.12: WhatsApp - müşderiniň habaryna VIN-iň soňky 6 belgisi goşulýar (VIN açyk JSON-da ýok)
         m = re.match(r"^/wa/([A-Za-z0-9_-]{3,24})/?$", path)
         if m:
@@ -205,6 +334,98 @@ class H(http.server.SimpleHTTPRequestHandler):
             return
         return super().do_GET()
 
+    def _json(self, code, obj):
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _ip(self):
+        return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+
+    def do_POST(self):
+        path = self.path.split("?")[0]
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except Exception:
+            n = 0
+        if n > 4 * 1024 * 1024:
+            return self._json(413, {"err": "faýl uly"})
+        raw = self.rfile.read(n) if n else b""
+        if path == "/api/admin/login":
+            ip = self._ip()
+            now = time.time()
+            fl = [t for t in _fails.get(ip, []) if now - t < 900]
+            if len(fl) >= 6:
+                return self._json(429, {"err": "Köp synanyşyk. 15 minutdan soň gaýtadan."})
+            try:
+                pw = json.loads(raw or b"{}").get("p", "")
+            except Exception:
+                pw = ""
+            real = os.environ.get("TEK_ADMIN_PASS", "")
+            if len(real) >= 6 and hmac.compare_digest(str(pw).encode(), real.encode()):
+                _fails.pop(ip, None)
+                return self._json(200, {"t": tok_make(), "persistent": m_persistent()})
+            fl.append(now)
+            _fails[ip] = fl
+            time.sleep(1)
+            return self._json(401, {"err": "Parol nädogry"})
+        if not path.startswith("/api/admin/"):
+            return self._json(404, {"err": "ýok"})
+        if not tok_ok(self.headers.get("X-Tek-Token")):
+            return self._json(401, {"err": "giriş gerek"})
+        if path == "/api/admin/photo":
+            if not (raw[:3] == b"\xff\xd8\xff" or (raw[:4] == b"RIFF" and raw[8:12] == b"WEBP")):
+                return self._json(400, {"err": "diňe JPG/WebP"})
+            ext = "jpg" if raw[:3] == b"\xff\xd8\xff" else "webp"
+            name = "%s_%s.%s" % (time.strftime("%y%m%d"), secrets.token_hex(6), ext)
+            q = self.path.split("?", 1)[1] if "?" in self.path else ""
+            mt = re.match(r"^for=([A-Za-z0-9_-]{8,40}\.(jpg|webp))$", q)
+            if mt and os.path.exists(os.path.join(MPH, mt.group(1))):
+                name = _tname(mt.group(1))        # kiçi nusga (kart üçin)
+            os.makedirs(MPH, exist_ok=True)
+            with open(os.path.join(MPH, name), "wb") as f:
+                f.write(raw)
+            return self._json(200, {"f": name})
+        try:
+            body = json.loads(raw or b"{}")
+        except Exception:
+            return self._json(400, {"err": "nädogry maglumat"})
+        with _mlock:
+            lst = m_load()
+            if path == "/api/admin/car":
+                r = body.get("car") or {}
+                orig = (body.get("orig") or r.get("code") or "").strip()
+                old = next((x for x in lst if x.get("code") == orig), None)
+                if not r.get("code"):
+                    r["code"] = orig or m_next_code(lst)
+                rec = m_clean(r, old)
+                if not rec["m"] or not rec["y"] or not rec["usd"]:
+                    return self._json(400, {"err": "Model, ýyl we baha hökman"})
+                if any(x.get("code") == rec["code"] for x in lst if x is not old):
+                    return self._json(400, {"err": "Bu kod eýýäm bar"})
+                if old:
+                    for f in set(old.get("photos") or []) - set(rec["photos"]):
+                        _rm_photo(f)
+                    lst[lst.index(old)] = rec
+                else:
+                    lst.append(rec)
+                m_save(lst)
+                return self._json(200, {"ok": 1, "car": rec})
+            if path == "/api/admin/del":
+                code = body.get("code")
+                old = next((x for x in lst if x.get("code") == code), None)
+                if not old:
+                    return self._json(404, {"err": "tapylmady"})
+                for f in old.get("photos") or []:
+                    _rm_photo(f)
+                lst.remove(old)
+                m_save(lst)
+                return self._json(200, {"ok": 1})
+        return self._json(404, {"err": "ýok"})
+
     def end_headers(self):
         p = self.path.split("?")[0]
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -213,7 +434,11 @@ class H(http.server.SimpleHTTPRequestHandler):
         self.send_header("Strict-Transport-Security", "max-age=31536000")
         self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         self.send_header("Content-Security-Policy", CSP)
-        if p.startswith("/x/"):
+        if p.startswith("/api/"):
+            self.send_header("Cache-Control", "no-store")
+        elif p.startswith("/m/"):
+            self.send_header("Cache-Control", "public, max-age=604800, immutable")
+        elif p.startswith("/x/"):
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Robots-Tag", "noindex")
         elif p.startswith(("/thumbs/", "/logos/", "/icon-")):

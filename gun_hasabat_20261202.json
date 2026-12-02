@@ -173,5 +173,18 @@
       "tanalmady (marka/yyl tapylmady)": 1
     },
     "time": "18:49"
+  },
+  {
+    "pdf": "PUSH_1202_bazar.pdf",
+    "auction": "PUSH_1202_bazar",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "19:24"
   }
 ]

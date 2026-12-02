@@ -633,17 +633,16 @@ const DEMO_MKT = [
 ];
 function fromMkt(x, demo) {
   const ph = x.photos && x.photos.length ? x.photos : [];
+  const tb = x.thumbs && x.thumbs.length ? x.thumbs : ph;
   return Object.assign({}, x, {id:"m:" + x.code, src:"mkt", demo:!!demo, usd:+x.usd || 0, aed:(+x.usd || 0) * DB.rate,
-    img:ph[0] || PH, full:ph[0] || "", photos:ph, status:x.status || "Satuwda", y:+x.y || 0});
+    img:tb[0] || PH, full:ph[0] || "", photos:ph, status:x.status || "Satuwda", y:+x.y || 0});
 }
+/* 02.12: Dubaý bazary serwerden (/api/market) - Erkin admin panelden goşýar */
+let MKT = [];
 function buildMkt() {
-  const own = loadMkt().filter(x => !x.hidden);
-  ITEMS.mkt = own.map(x => fromMkt(x, false)); /* 01.12: nusga maşynlar müşderä görkezilmeýär */
+  ITEMS.mkt = MKT.filter(x => !x.hidden).map(x => fromMkt(x, false));
 }
-
-/* Dubaý bazary — admin panelden gelýär (localStorage: tek-mkt). Boş bolsa nusga görkezilýär */
-function loadMkt() { try { return JSON.parse(localStorage.getItem("tek-mkt") || "[]"); } catch (e) { return []; } }
-function saveMkt(list) { try { localStorage.setItem("tek-mkt", JSON.stringify(list)); return true; } catch (e) { return false; } }
+function loadMkt() { return fetch("/api/market").then(r => r.json()).then(j => { MKT = j.cars || []; }).catch(() => { MKT = []; }); }
 const allItems = () => ITEMS.auc.concat(ITEMS.mkt, ITEMS.cop);
 /* Prototip: suratlar auksion boýunça paketlerde (pack/aN.json, base64). Hakyky hostingde th ýoly göni ulanylar. */
 const PK = {}; const PKQ = {};
@@ -1227,117 +1226,159 @@ function renderFilter(keepFind) {
 }
 
 
-/* ================= ADMIN PANELI (#admin) ================= */
-let ADM = null; /* null | "pin" | "dash" | "form" */
+/* ================= ADMIN PANELI (#admin) =================
+   02.12.2026: maglumat SERWERDE (Railway diski). Giriş - serwerdäki parol (TEK_ADMIN_PASS).
+   B wariant: müşderä diňe JEMI baha görünýär; satyjy we onuň bahasy diňe şu ýerde. */
+let ADM = null; /* null | "login" | "dash" | "form" */
 let AF = null;  /* form state */
-const PIN_DEFAULT = "2026";
-const getPin = () => { try { return localStorage.getItem("tek-pin") || PIN_DEFAULT; } catch (e) { return PIN_DEFAULT; } };
-const toast = t => { const el = document.createElement("div"); el.className = "toast"; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2200); };
+let ADMLIST = [], ADMPERS = true;
+const toast = t => { const el = document.createElement("div"); el.className = "toast"; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); };
 const LOCS = ["Dubaý, Al Aweer", "Dubaý, Ras Al Khor", "Şarja, Souq Al Haraj", "Şarja, Sajaa", "Ajman"];
 const COLORS = ["Ak", "Gara", "Kümüş", "Çal", "Gök", "Gyzyl", "Goňur", "Bej", "Ýaşyl", "Başga"];
 const BRANDS = ["Toyota", "Lexus", "Hyundai", "Kia", "Nissan", "Honda", "Mercedes-Benz", "BMW", "Genesis", "Chevrolet", "Ford", "Mazda", "Mitsubishi", "Volkswagen", "Audi", "Infiniti", "Başga"];
+const getTok = () => { try { return localStorage.getItem("tek-at") || ""; } catch (e) { return ""; } };
+const setTok = t => { try { t ? localStorage.setItem("tek-at", t) : localStorage.removeItem("tek-at"); } catch (e) {} };
+const phUrl = f => /^(data:|\/|https?:)/.test(f) ? f : "/m/" + f;
+async function api(path, body, raw) {
+  const o = {method: body === undefined ? "GET" : "POST", headers: {"X-Tek-Token": getTok()}};
+  if (body !== undefined) { if (raw) { o.body = body; o.headers["Content-Type"] = "application/octet-stream"; } else { o.body = JSON.stringify(body); o.headers["Content-Type"] = "application/json"; } }
+  const r = await fetch(path, o);
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (r.status === 401 && path !== "/api/admin/login") { setTok(""); ADM = "login"; renderAdmin(); throw new Error("giriş"); }
+  if (!r.ok) throw new Error(j.err || ("Ýalňyşlyk " + r.status));
+  return j;
+}
+async function loadAdmList() { const j = await api("/api/admin/market"); ADMLIST = j.cars || []; ADMPERS = j.persistent !== false; }
 
 function openAdmin() {
   $(".top0").hidden = true; $("#hTools").hidden = true; $(".tabbar").hidden = true;
   document.body.style.paddingBottom = "0";
-  ADM = sessionStorage.getItem("tek-adm") === "1" ? "dash" : "pin";
-  renderAdmin();
+  ADM = getTok() ? "dash" : "login";
+  if (ADM === "dash") loadAdmList().then(renderAdmin).catch(() => {}); else renderAdmin();
+  if (ADM === "dash") $("#view").innerHTML = admBar("Admin paneli", false) + '<div class="adm" style="color:var(--muted)">Ýüklenýär…</div>';
 }
 function closeAdmin() {
   ADM = null; $(".top0").hidden = false; $(".tabbar").hidden = false; document.body.style.paddingBottom = "";
   if (location.hash === "#admin") history.replaceState(null, "", location.pathname);
-  buildMkt(); render();
+  loadMkt().then(() => { buildMkt(); render(); });
 }
-const nextCode = list => { let n = 0; list.forEach(x => { const m = /DXB-(\d+)/.exec(x.code || ""); if (m) n = Math.max(n, +m[1]); }); return "DXB-" + String(n + 1).padStart(3, "0"); };
 const admBar = (title, back) => '<div class="ovbar"><div class="in"><button class="icobtn" id="aBack" aria-label="Yza">' + ic(back ? "back" : "x") + '</button><b>' + esc(title) + '</b>' +
   '<svg class="logo sp" viewBox="0 0 784 488" style="height:30px"><use href="#tekLogo"/></svg></div></div>';
 
 function renderAdmin() {
   const v = $("#view"); v.className = ""; v.style.padding = "0";
-  if (ADM === "pin") {
-    v.innerHTML = admBar("Admin", false) + '<div class="pin"><svg viewBox="0 0 784 488"><use href="#tekLogo"/></svg><h2>Admin paneli</h2><p>PIN kody ýazyň</p>' +
-      '<input class="inp" id="pinIn" inputmode="numeric" maxlength="6" autocomplete="off"><button class="abtn" id="pinGo" style="width:100%">Girmek</button><div id="pinErr" style="color:#FF5A64;font-size:13px;margin-top:10px;min-height:18px"></div></div>';
-    const go = () => { if ($("#pinIn").value === getPin()) { sessionStorage.setItem("tek-adm", "1"); ADM = "dash"; renderAdmin(); } else { $("#pinErr").textContent = "PIN nädogry"; $("#pinIn").value = ""; } };
+  if (ADM === "login") {
+    v.innerHTML = admBar("Admin", false) + '<div class="pin"><svg viewBox="0 0 784 488"><use href="#tekLogo"/></svg><h2>Admin paneli</h2><p>Paroly ýazyň</p>' +
+      '<input class="inp" id="pinIn" type="password" autocomplete="current-password"><button class="abtn" id="pinGo" style="width:100%">Girmek</button><div id="pinErr" style="color:#FF5A64;font-size:13px;margin-top:10px;min-height:18px"></div></div>';
+    const go = async () => {
+      $("#pinErr").textContent = "";
+      try { const j = await api("/api/admin/login", {p: $("#pinIn").value}); setTok(j.t); await loadAdmList(); ADM = "dash"; renderAdmin(); }
+      catch (e) { $("#pinErr").textContent = e.message; $("#pinIn").value = ""; }
+    };
     $("#pinGo").onclick = go; $("#pinIn").onkeydown = e => { if (e.key === "Enter") go(); };
     $("#aBack").onclick = closeAdmin; setTimeout(() => $("#pinIn").focus(), 50);
     return;
   }
   if (ADM === "form") return renderForm();
   /* ---- dashboard ---- */
-  const list = loadMkt();
+  const list = ADMLIST;
   const onSale = list.filter(x => x.status !== "Satyldy"), sold = list.filter(x => x.status === "Satyldy");
   const wk = Date.now() - 7 * 864e5, soldWk = sold.filter(x => (x.soldAt || 0) > wk).length;
   const stat = (l, val, d) => '<div class="stat"><div class="l">' + l + '</div><div class="v" data-n="' + val + '">0</div><div class="d">' + d + '</div></div>';
   v.innerHTML = admBar("Admin paneli", false) + '<div class="adm">' +
+    (ADMPERS ? "" : '<div class="warn" style="margin-bottom:14px">' + ic("alert") + '<div><b>Serwer diski birikdirilmedi.</b> Goşulan maşynlar täze deploýda pozulyp biler. Pawele aýdyň.</div></div>') +
     '<div class="stats">' + stat("Şu günki auksion", ITEMS.auc.length, fmtDate(DB.date) + " · awtomat") + stat("Halanlar", FAV.size, "şu enjamda ♡ basylan") +
     stat("Dubaý bazary", onSale.length, "satuwda") + stat("Satyldy", sold.length, soldWk + " sany şu hepde") + '</div>' +
-    '<div class="arow2"><button class="abtn" id="aAdd">' + ic("car") + 'Maşyn goş</button><button class="abtn ghost" id="aExp">' + ic("share") + 'JSON ýükle</button>' +
-    '<label class="abtn ghost" style="cursor:pointer">' + ic("sliders") + 'JSON getir<input type="file" id="aImp" accept=".json" hidden></label>' +
-    '<button class="abtn ghost" id="aPin">PIN üýtget</button><button class="abtn ghost" id="aOut">Çykmak</button></div>' +
+    '<div class="arow2"><button class="abtn" id="aAdd">' + ic("car") + 'Maşyn goş</button><button class="abtn ghost" id="aExp">' + ic("share") + 'Ätiýaçlyk (JSON)</button>' +
+    '<button class="abtn ghost" id="aOut">Çykmak</button></div>' +
     '<div class="tabs2"><button class="on" data-at="all">Hemmesi ' + list.length + '</button><button data-at="sale">Satuwda ' + onSale.length + '</button><button data-at="sold">Satyldy ' + sold.length + '</button></div>' +
     '<div class="lst" id="aList"></div>' +
-    (list.length ? "" : '<div class="empty"><div class="big">' + ic("store") + '</div><h3>Dubaý bazary boş</h3>«Maşyn goş» basyp birinji maşyny goşuň. Programma şondan soň nusga ýerine hakyky maşynlary görkezer.</div>') +
-    '<div style="font-size:12px;color:var(--muted);margin-top:18px;line-height:1.5">⚠️ Prototip: maglumat häzirlikçe diňe şu telefonda/kompýuterde saklanýar. Hosting taýýar bolanda serwere geçer. Ätiýaçlyk üçin «JSON ýükle» ulanyň.</div></div>';
-  /* count-up */
+    (list.length ? "" : '<div class="empty"><div class="big">' + ic("store") + '</div><h3>Dubaý bazary boş</h3>«Maşyn goş» basyp birinji maşyny goşuň. Ýatda saklan badyňyza müşderilere görünýär.</div>') +
+    '</div>';
   v.querySelectorAll("[data-n]").forEach(el => { const n = +el.dataset.n, t0 = performance.now(); const f = t => { const p = Math.min(1, (t - t0) / 700); el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
   let tab = "all";
   const drawList = () => {
     const L = list.filter(x => tab === "all" || (tab === "sold") === (x.status === "Satyldy")).slice().reverse();
-    $("#aList").innerHTML = L.map(x => '<div class="li' + (x.status === "Satyldy" ? " sold" : "") + '"><img src="' + ((x.photos || [])[0] || PH) + '" alt="">' +
-      '<div class="n"><b>' + esc(x.y + " " + x.b + " " + x.m) + '</b><span>' + esc(x.code) + ' · ' + nf(x.km) + ' km · ' + esc(x.loc || "") + '</span></div>' +
-      '<div class="p">$' + nf(x.usd) + '</div><button class="abtn ghost sm" data-ed="' + esc(x.code) + '">Düzet</button></div>').join("");
-    $("#aList").querySelectorAll("[data-ed]").forEach(b => b.onclick = () => { AF = Object.assign({photos:[]}, list.find(x => x.code === b.dataset.ed)); AF.photos = (AF.photos || []).slice(); ADM = "form"; renderAdmin(); });
+    $("#aList").innerHTML = L.map(x => '<div class="li' + (x.status === "Satyldy" ? " sold" : "") + '"><img src="' + ((x.photos || [])[0] ? phUrl(x.photos[0]) : PH) + '" alt="">' +
+      '<div class="n"><b>' + esc(x.y + " " + x.b + " " + x.m) + '</b><span>' + esc(x.code) + ' · ' + nf(x.km) + ' km · ' + esc(x.loc || "") +
+      (x.ic && x.ic.satyjy ? ' · ' + esc(x.ic.satyjy) : '') + '</span></div>' +
+      '<div class="p">$' + nf(x.usd) + (x.ic && x.ic.baha ? '<small style="display:block;color:var(--muted);font-size:11px">satyjy $' + nf(x.ic.baha) + '</small>' : '') + '</div>' +
+      '<button class="abtn ghost sm" data-ed="' + esc(x.code) + '">Düzet</button></div>').join("");
+    $("#aList").querySelectorAll("[data-ed]").forEach(b => b.onclick = () => { const src = list.find(x => x.code === b.dataset.ed);
+      AF = JSON.parse(JSON.stringify(src)); AF.orig = src.code; AF.photos = AF.photos || []; AF.ic = AF.ic || {}; ADM = "form"; renderAdmin(); });
   };
   drawList();
   v.querySelectorAll("[data-at]").forEach(b => b.onclick = () => { tab = b.dataset.at; v.querySelectorAll("[data-at]").forEach(x => x.classList.toggle("on", x === b)); drawList(); });
-  $("#aAdd").onclick = () => { AF = {code:nextCode(list), b:"Toyota", m:"", y:"", engine:"", usd:"", km:"", color:"Ak", loc:LOCS[0], status:"Satuwda", note:"", photos:[], isNew:true}; ADM = "form"; renderAdmin(); };
-  $("#aExp").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(list, null, 1)], {type:"application/json"})); a.download = "tek_dubay_bazary_" + DB.date + ".json"; a.click(); };
-  $("#aImp").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const arr = JSON.parse(r.result); if (!Array.isArray(arr)) throw 0; saveMkt(arr); toast(arr.length + " maşyn getirildi"); renderAdmin(); } catch (x) { toast("Faýl okalmady"); } }; r.readAsText(f); };
-  $("#aPin").onclick = () => { const p = prompt("Täze PIN (4–6 san):"); if (p && /^\d{4,6}$/.test(p)) { localStorage.setItem("tek-pin", p); toast("PIN üýtgedildi"); } else if (p) toast("Diňe 4–6 san"); };
-  $("#aOut").onclick = () => { sessionStorage.removeItem("tek-adm"); closeAdmin(); };
+  $("#aAdd").onclick = () => { AF = {code:"", b:"Toyota", m:"", y:"", engine:"", usd:"", km:"", color:"Ak", loc:LOCS[0], status:"Satuwda", note:"", photos:[], ic:{}, isNew:true}; ADM = "form"; renderAdmin(); };
+  $("#aExp").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(list, null, 1)], {type:"application/json"})); a.download = "tek_dubay_bazary_" + new Date().toISOString().slice(0, 10) + ".json"; a.click(); };
+  $("#aOut").onclick = () => { setTok(""); closeAdmin(); };
   $("#aBack").onclick = closeAdmin;
 }
 
 function renderForm() {
   const v = $("#view"), x = AF;
   const sel = (id, opts, cur) => '<select class="inp" id="' + id + '">' + opts.map(o => '<option' + (o === cur ? " selected" : "") + '>' + esc(o) + '</option>').join("") + '</select>';
-  const inp = (id, val, ph, extra) => '<input class="inp" id="' + id + '" value="' + esc(val) + '" placeholder="' + ph + '" ' + (extra || "") + '>';
+  const inp = (id, val, ph, extra) => '<input class="inp" id="' + id + '" value="' + esc(val == null ? "" : val) + '" placeholder="' + ph + '" ' + (extra || "") + '>';
   const fld = (l, h) => '<div class="fld"><label>' + l + '</label>' + h + '</div>';
   v.innerHTML = admBar(x.isNew ? "Täze maşyn" : x.code, true) + '<div class="adm">' +
-    fld("Suratlar (8-e çenli, birinjisi esasy)", '<div class="photos" id="aPh"></div>') +
+    fld("Suratlar (10-a çenli, birinjisi esasy)", '<div class="photos" id="aPh"></div>') +
     '<div class="f2">' + fld("Marka", sel("fB", BRANDS.includes(x.b) ? BRANDS : [x.b].concat(BRANDS), x.b)) + fld("Model", inp("fM", x.m, "Camry SE")) + '</div>' +
     '<div class="f2">' + fld("Ýyl", inp("fY", x.y, "2023", 'inputmode="numeric"')) + fld("Motor, L", inp("fE", x.engine, "2.5", 'inputmode="decimal"')) + '</div>' +
-    '<div class="f2">' + fld("Baha, USD", inp("fP", x.usd, "21500", 'inputmode="numeric"')) + fld("Geçen ýoly, km", inp("fK", x.km, "38000", 'inputmode="numeric"')) + '</div>' +
+    '<div class="f2">' + fld("Baha, USD (jemi)", inp("fP", x.usd, "21500", 'inputmode="numeric"')) + fld("Geçen ýoly, km", inp("fK", x.km, "38000", 'inputmode="numeric"')) + '</div>' +
     '<div class="f2">' + fld("Reňki", sel("fC", COLORS.includes(x.color) ? COLORS : [x.color].concat(COLORS), x.color)) + fld("Ýeri", sel("fL", LOCS.includes(x.loc) ? LOCS : [x.loc].concat(LOCS), x.loc)) + '</div>' +
-    '<div class="f2">' + fld("Ýagdaýy", sel("fS", ["Satuwda", "Satyldy"], x.status)) + fld("Kod", inp("fCode", x.code, "DXB-001")) + '</div>' +
+    '<div class="f2">' + fld("Ýagdaýy", sel("fS", ["Satuwda", "Satyldy"], x.status)) + fld("Kod", inp("fCode", x.code, x.isNew ? "özi berýär" : "DXB-001")) + '</div>' +
     fld("Bellik (müşderi görýär)", '<textarea class="inp" id="fN" placeholder="Meselem: 1 eýeli, hasabat bar, degmedik">' + esc(x.note || "") + '</textarea>') +
+    '<div style="margin:18px 0 8px;font:800 13px var(--display);color:var(--accent-txt)">🔒 Diňe siz görýärsiňiz</div>' +
+    '<div class="f2">' + fld("Satyjy (at / telefon)", inp("fIs", x.ic.satyjy, "Al Aweer, Ahmed 050…")) + fld("Satyjynyň bahasy, USD", inp("fIb", x.ic.baha, "19500", 'inputmode="numeric"')) + '</div>' +
+    fld("Içki bellik", '<textarea class="inp" id="fIn" placeholder="Meselem: 500$ arzanlap biler">' + esc(x.ic.bellik || "") + '</textarea>') +
     '<div class="arow2"><button class="abtn" id="fSave" style="flex:1">' + ic("check") + 'Ýatda sakla</button>' + (x.isNew ? "" : '<button class="abtn danger" id="fDel">Poz</button>') + '</div></div>';
+  let busy = 0;
   const drawPh = () => {
-    $("#aPh").innerHTML = x.photos.map((p, i) => '<div><img src="' + p + '" alt=""><button data-rm="' + i + '" aria-label="Aýyr">' + ic("x") + '</button></div>').join("") +
-      (x.photos.length < 8 ? '<label>' + ic("car") + 'Surat goş<input type="file" accept="image/*" multiple capture="environment" id="fPhIn"></label>' : "");
+    $("#aPh").innerHTML = x.photos.map((p, i) => '<div><img src="' + phUrl(p) + '" alt="">' + (i ? '<button data-first="' + i + '" aria-label="Esasy et" style="left:4px;right:auto">★</button>' : '') +
+      '<button data-rm="' + i + '" aria-label="Aýyr">' + ic("x") + '</button></div>').join("") +
+      (busy ? '<label style="opacity:.7">Ýüklenýär… ' + busy + '</label>' : "") +
+      (x.photos.length + busy < 10 ? '<label>' + ic("car") + 'Surat goş<input type="file" accept="image/*" multiple id="fPhIn"></label>' : "");
     $("#aPh").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { x.photos.splice(+b.dataset.rm, 1); drawPh(); });
-    const fi = $("#fPhIn"); if (fi) fi.onchange = async e => { for (const f of [...e.target.files].slice(0, 8 - x.photos.length)) x.photos.push(await shrink(f)); drawPh(); };
+    $("#aPh").querySelectorAll("[data-first]").forEach(b => b.onclick = () => { const f = x.photos.splice(+b.dataset.first, 1)[0]; x.photos.unshift(f); drawPh(); });
+    const fi = $("#fPhIn"); if (fi) fi.onchange = async e => {
+      const files = [...e.target.files].slice(0, 10 - x.photos.length - busy); busy += files.length; drawPh();
+      for (const f of files) {
+        try {
+          const j = await api("/api/admin/photo", await shrinkBlob(f, 1600, .82), true);
+          try { await api("/api/admin/photo?for=" + encodeURIComponent(j.f), await shrinkBlob(f, 720, .76), true); } catch (e2) {}
+          x.photos.push(j.f);
+        }
+        catch (err) { toast("Surat ýüklenmedi: " + err.message); }
+        busy--; drawPh();
+      }
+    };
   };
   drawPh();
   $("#aBack").onclick = () => { ADM = "dash"; renderAdmin(); };
-  $("#fSave").onclick = () => {
+  $("#fSave").onclick = async () => {
+    if (busy) return toast("Suratlar ýüklenýär — garaşyň");
     const g = id => $("#" + id).value.trim();
     if (!g("fM") || !g("fY") || !g("fP")) return toast("Model, ýyl we baha hökman");
-    const list = loadMkt(), rec = {code:g("fCode") || x.code, b:g("fB"), m:g("fM"), y:+g("fY"), engine:g("fE"), usd:+g("fP").replace(/\D/g, ""), km:+g("fK").replace(/\D/g, "") || 0,
-      color:g("fC"), loc:g("fL"), status:g("fS"), note:g("fN"), photos:x.photos, addedAt:x.addedAt || Date.now(), soldAt:g("fS") === "Satyldy" ? (x.soldAt || Date.now()) : null};
-    const i = list.findIndex(r => r.code === x.code); i >= 0 ? list[i] = rec : list.push(rec);
-    if (!saveMkt(list)) return toast("Ýer ýetmedi — suraty azaldyň");
-    toast("Ýatda saklandy"); ADM = "dash"; renderAdmin();
+    const car = {code:g("fCode"), b:g("fB"), m:g("fM"), y:g("fY"), engine:g("fE"), usd:g("fP"), km:g("fK"), color:g("fC"), loc:g("fL"),
+      status:g("fS"), note:g("fN"), photos:x.photos, ic:{satyjy:g("fIs"), baha:g("fIb"), bellik:g("fIn")}};
+    const btn = $("#fSave"); btn.disabled = true;
+    try { await api("/api/admin/car", {car, orig:x.orig || ""}); await loadAdmList(); toast("Ýatda saklandy — müşderilere görünýär"); ADM = "dash"; renderAdmin(); }
+    catch (e) { btn.disabled = false; toast(e.message); }
   };
-  const del = $("#fDel"); if (del) del.onclick = () => { if (del.dataset.c) { saveMkt(loadMkt().filter(r => r.code !== x.code)); toast("Pozuldy"); ADM = "dash"; renderAdmin(); } else { del.dataset.c = "1"; del.textContent = "Hakykatdanam poz?"; } };
+  const del = $("#fDel"); if (del) del.onclick = async () => {
+    if (!del.dataset.c) { del.dataset.c = "1"; del.textContent = "Hakykatdanam poz?"; return; }
+    try { await api("/api/admin/del", {code:x.orig}); await loadAdmList(); toast("Pozuldy"); ADM = "dash"; renderAdmin(); } catch (e) { toast(e.message); }
+  };
 }
-function shrink(file) {
-  return new Promise(res => {
+function shrinkBlob(file, max, q) {
+  return new Promise((res, rej) => {
     const img = new Image(); img.onload = () => {
-      const k = Math.min(1, 1000 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); res(c.toDataURL("image/jpeg", .74));
-    }; img.onerror = () => res(PH); img.src = URL.createObjectURL(file);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? res(b) : rej(new Error("surat")), "image/jpeg", q);
+      setTimeout(() => URL.revokeObjectURL(img.src), 1000);
+    }; img.onerror = () => rej(new Error("surat okalmady")); img.src = URL.createObjectURL(file);
   });
 }
 
@@ -1457,7 +1498,7 @@ function initInstall() {
   }
 }
 
-fetch("data.json").then(r => r.json()).then(d => {
+Promise.all([fetch("data.json").then(r => r.json()), loadMkt()]).then(([d]) => {
   DB = Object.assign({rate:3.67, repo:""}, d);
   ITEMS.auc = (d.cars || []).map(fromAuc);
   buildMkt();
