@@ -601,7 +601,7 @@ function locOf(r, full) {
 const shortAuc = a => { let x = String(a || "").replace(/\s+(Cars?\s+)?Auctions?$/i, ""); if (x === x.toUpperCase()) x = x.toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase()); return x; };
 function fromAuc(c) {
   const [b, m] = normBrand(c.b, c.m), aed = +c.p || 0;
-  return {id:"a:" + c.k, src:"auc", code:c.k, b, m, y:+c.y || 0, aed, usd:aed / DB.rate, img:c.th, pk:c.pk || "",
+  return {id:"a:" + c.k, src:"auc", code:c.k, b, m, y:+c.y || 0, aed, usd:aed / DB.rate, img:c.th ? c.th + "?w=720" : c.th, pk:c.pk || "",
     full:DB.repo && c.i ? DB.repo + c.i : "", auc:c.a, short:shortAuc(c.a), branch:c.r, time:c.t, page:c.g};
 }
 const PH = "data:image/svg+xml," + encodeURIComponent(
