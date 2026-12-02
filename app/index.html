@@ -255,6 +255,23 @@ main{padding-top:16px;padding-bottom:28px}
 .step div{font-size:14px;padding-top:3px}
 .step div span{display:block;color:var(--muted);font-size:12.5px}
 .howi{color:var(--muted);font-size:13.5px;margin:-2px 0 6px}
+.hh{display:flex;align-items:center;gap:10px;line-height:1.25}
+.flag{width:30px;height:15px;flex:0 0 auto;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+.howl{margin:8px 0 4px;padding-left:22px;display:grid;gap:10px;font-size:14px;line-height:1.5}
+.howl li::marker{color:var(--accent-txt);font-weight:800}
+.hsub{font:800 15px var(--display);margin:16px 0 8px}
+.hp{font-size:13.5px;line-height:1.55;color:var(--muted);margin:6px 0}
+.hp b,.hul b{color:var(--fg)}
+.hul{padding-left:20px;display:grid;gap:6px;font-size:13.5px;line-height:1.5;color:var(--muted);margin:6px 0}
+.hul.plus{list-style:none;padding-left:0}
+.hul.plus li{padding-left:22px;position:relative;color:var(--fg)}
+.hul.plus li::before{content:"+";position:absolute;left:4px;color:var(--accent-txt);font-weight:800}
+.hul.plus li:first-child::before{content:"•"}
+.htab{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.htab th{font-size:11.5px;color:var(--muted);text-align:right;font-weight:700;padding:4px 6px}
+.htab td{padding:8px 6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.htab td:first-child{text-align:left;white-space:normal;color:var(--muted)}
+.htab tr.tot td{font-weight:800;color:var(--fg)}
 .faq{border-top:1px solid var(--line)}
 .faq summary{list-style:none;cursor:pointer;padding:13px 26px 13px 0;font-weight:700;font-size:14.5px;position:relative}
 .faq summary::-webkit-details-marker{display:none}
@@ -918,35 +935,60 @@ function renderFav() {
 }
 
 /* ---------- 01.12: "Auksion nähili işleýär" bölümi (Erkin + Genri + Mr.Tiktok maglumaty) ---------- */
-const HOW_STEPS = [
-  ["Maşyny saýlaň", "Programmadan halan maşynyňyzy tapyň we «WhatsApp-da sora» basyň."],
-  ["Barlaýarys we hasaplaýarys", "Maşynyň suratlaryna, zeperine seredip, size näçä düşjegini hasaplap berýäris."],
-  ["Çägi ylalaşýarys", "Iň ýokary bahany siz goýýarsyňyz. Biz ondan bir dollar hem geçmeýäris."],
-  ["Depozit goýýarsyňyz", "Çägiň 20%-i. Mysal: çäk $10 000 bolsa — depozit $2 000."],
-  ["Auksionda oýnaýarys", "Siziň adyňyzdan, ylalaşan çägimizde."],
-  ["Netije", "Utsak — 3 günüň içinde doly töleg, maşyn ýola düşýär. Utmasak — depozitiňiz doly yzyna berilýär."]
+/* 02.12: "Auksion nähili işleýär" — A) BAE auksiony, B) biz siziň ýeriňize, C) soraglar (Erkin tassyklady) */
+const UAE_FLAG = '<svg class="flag" viewBox="0 0 12 6" aria-hidden="true"><rect width="12" height="2" y="0" fill="#00732f"/><rect width="12" height="2" y="2" fill="#fff"/><rect width="12" height="2" y="4" fill="#000"/><rect width="3" height="6" fill="#ff0000"/></svg>';
+const HOW_A = [
+  "Satyjy maşynyny auksiona goýýar we <b>başlangyç baha</b> belleýär.",
+  "Auksion belli gün we sagatda <b>zalda, jiwoý</b> geçýär. Maşynlar birin-birin sahna çykýar.",
+  "Gatnaşyjylar bahany ýokary çykarýar. <b>Iň köp baha beren</b> maşyny utýar.",
+  "<b>Green light (ýaşyl yşyk) we Red light (gyzyl yşyk).</b> Her maşynda satyjynyň öz iň pes bahasy bar.<br>🔴 <b>Red light</b> — baha heniz şol iň pes baha ýetmedik. Oýun şeýle gutarsa, maşyn <b>satylmaýar</b>.<br>🟢 <b>Green light</b> — baha ýeterlik. Maşyn <b>hökman satylýar</b>, iň köp baha beren alýar.",
+  "Auksiona girmek <b>mugt</b> — oýundan öň hiç zat tölenmeýär.",
+  "Maşyny utan badyňa utulan bahanyň <b>20%-ini</b> tölemeli, galanyny <b>3 günüň içinde</b>. Isleseň derrew doly töläp hem bolýar.",
+  "Utulan bahanyň üstüne <b>5% VAT (salgyt)</b> goşulýar."
+];
+const HOW_B = [
+  ["Maşyny saýlaň", "Programmada halan maşynyňyza basyp, «WhatsApp-da sora» düwmesine basyň."],
+  ["Bahany çak bilen hasaplaýarys we çägi ylalaşýarys", "Size maşynyň takmynan näçä düşjegini aýdýarys, iň ýokary bahany siz goýýarsyňyz. Anyk çykdajy maşyn ussahana gelenden soň belli bolýar."],
+  ["Awans goýýarsyňyz", "Ylalaşylan bahanyň <b>20%-i</b>, auksion güni <b>günortana çenli</b>. Mysal: çäk $10 000 bolsa — awans $2 000. Awans gelenden soň maşyny ýerinde barlamaga gidýäris."],
+  ["Maşyny barlaýarys", "Zeperine, ýagdaýyna we resminamasyna seredýäris. Maşynyň hakyky suratlaryny we wideolaryny size ugradýarys."],
+  ["Auksionda oýnaýarys", "Siziň adyňyzdan, ylalaşylan baha çenli."],
+  ["Netije", "✅ <b>Utsak</b> — awans bahanyň içine girýär, galanyny 3 günüň içinde tölemeli. Maşyn ussahanada bejerilýär (wagty ýagdaýyna bagly), soň Türkmenistana ugradylýar.<br>❌ <b>Utmasak</b> — awansyňyz doly yzyna berilýär ýa-da indiki maşyna geçirilýär. Maşyn utulýança size gatnaşyp berýäris. Maşyn utulmasa, sizden hiç zat almaýarys."]
 ];
 const HOW_FAQ = [
   ["Kartdaky baha maşynyň bahasymy?",
-   "Ýok. Ol auksionyň <b>başlanýan</b> bahasy. Oýun başlanda gatnaşyjylar bahany ýokary çykarýar — soňky baha köplenç birnäçe esse ýokary bolýar. Mysal: Toyota Corolla 2025 auksionda $100-den başlap, $5 400-e satyldy. Käbir maşynda satyjynyň iň pes bahasy hem bolýar — şondan aşak satylmaýar."],
-  ["Jemi näçä düşýär?",
-   "Maşynyň bahasy şulardan ybarat:<br>• auksionda utulan baha<br>• 5% VAT — maşyn BAE-den çykanda yzyna gaýtarylýar<br>• biziň hyzmatymyz — $300<br>• ýol kireýi Dubaý → Türkmenistan — takmynan $1 200–1 300<br>• bejergi — gerek bolsa<br>Auksionyň özi goşmaça ýygym almaýar. Anyk hasaby saýlan maşynyňyz boýunça WhatsApp-da edip berýäris."],
-  ["Biziň hyzmatymyz näçe?",
-   "<b>$300</b> — maşynyň bahasyna garamazdan. Içine girýär: maşyny saýlamak we barlamak, size näçä düşjegini hasaplamak, auksionda siziň adyňyzdan oýnamak, resminamalar, maşyn gelýänçä habar bermek. Gizlin töleg ýok."],
-  ["Depozit näme üçin gerek?",
-   "Auksion utulan maşyn üçin depozit we 3 günüň içinde doly töleg talap edýär. Şonuň üçin oýundan öň çägiň 20%-ini goýýarsyňyz. Utulsa — bahanyň içine girýär. Utulmasa — doly yzyna berilýär."],
-  ["Maşyn näçe günde gelýär?", "Auksionda utulandan soň <b>3–4 hepdede</b> Türkmenistana gelýär."],
-  ["Zeperli maşyny kim bejerýär?", "Öz islegiňize görä: isleseňiz biz bejerip berýäris, isleseňiz öz ussaňyza bejerdip bilersiňiz."],
-  ["Maşynyň suratlaryny görüp bolýarmy?", "Bizde bar suratlaryny WhatsApp-da ugradýarys."],
-  ["Auksiona özüm gatnaşyp bilýärinmi?", "Bu auksionlaryň köpüsi jiwoý — ýerinde bolmaly. Şonuň üçin biz siziň adyňyzdan gatnaşýarys."],
+   "Ýok. Ol auksionyň <b>başlanýan</b> bahasy. Oýunda baha ýokarlanýar — soňky baha köplenç birnäçe esse ýokary bolýar. Mysal: Toyota Corolla 2025 auksionda $100-den başlap, $5 400-e satyldy."],
+  ["Maşyn näçe günde gelýär?", "Maşyn ilki ussahanada bejerilýär — wagty maşynyň ýagdaýyna bagly. Ýola düşenden soň adatça <b>3–4 hepdede</b> Türkmenistana gelýär."],
+  ["Auksiona özüm gatnaşyp bilýärinmi?", "Bu auksionlar jiwoý — zalda bolmaly. BAE-de däl bolsaňyz, biz siziň adyňyzdan gatnaşýarys."],
   ["Kredit barmy?", "Ýok, töleg doly edilýär."],
   ["Auksion sagatlary nähili görkezilýär?", "Her maşynda Dubaý we Türkmenistan wagty ýazylýar (TM wagty Dubaýdan 1 sagat öňde). «Häzir barýar» — auksion başlady diýmek."]
 ];
 function HOWTO_HTML() {
-  return '<div class="ibox" id="howto"><h3>Auksion nähili işleýär?</h3>' +
-    '<p class="howi">Bu ýerdäki maşynlar Dubaý we Şarjadaky auksionlarda satylýar. Biz siziň adyňyzdan auksiona gatnaşýarys.</p>' +
-    HOW_STEPS.map((s, i) => '<div class="step"><b>' + (i + 1) + '</b><div>' + s[0] + '<span>' + s[1] + '</span></div></div>').join("") +
-    '<h3 style="margin-top:16px">Köp berilýän soraglar</h3>' +
+  return '<div class="ibox" id="howto">' +
+    '<h3 class="hh">' + UAE_FLAG + 'Birleşen Arap Emirliklerinde auksion nähili işleýär?</h3>' +
+    '<ol class="howl">' + HOW_A.map(t => '<li>' + t + '</li>').join("") + '</ol>' +
+    '<div class="hsub">💡 Mysal: maşyn $10 000-a utuldy</div>' +
+    '<table class="htab"><tr><th></th><th>Dollar</th><th>AED</th></tr>' +
+    '<tr><td>Utulan baha</td><td>$10 000</td><td>36 700</td></tr>' +
+    '<tr><td>+ 5% VAT</td><td>$500</td><td>1 835</td></tr>' +
+    '<tr class="tot"><td>Auksiona jemi</td><td>$10 500</td><td>38 535</td></tr>' +
+    '<tr><td>Derrew (20%)</td><td>$2 000</td><td>7 340</td></tr>' +
+    '<tr><td>3 günüň içinde galany</td><td>$8 500</td><td>31 195</td></tr></table>' +
+    '<div class="hsub">VAT yzyna nähili gaýtarylýar?</div>' +
+    '<p class="hp">Auksion "5% VAT tölendi" diýen inwoýs berýär. Şol inwoýsy maşyny Türkmenistana alyp gidýän ýük kompaniýasyna berýäris. Maşyn BAE-den çykyp, <b>çykyş resminamasy (exit paper)</b> taýýar bolanda, kompaniýa ol puly auksiondan özi alýar. Siz bolsa ony iki usulda alyp bilýärsiňiz:</p>' +
+    '<ul class="hul"><li><b>Nagt</b> — kompaniýa 500 $-y size göni gaýtarýar.</li><li><b>Ýol kireýinden aýyrmak</b> — mysal: ýol kireýi $1 200 bolsa, siz <b>$700</b> töleýärsiňiz ($1 200 − $500).</li></ul>' +
+    '<p class="hp">Diýmek, VAT ahyrsoňy siziň çykdajyňyz bolmaýar.</p></div>' +
+
+    '<div class="ibox"><h3>🤝 Siz BAE-de däl bolsaňyz, biz siziň ýeriňize gatnaşýarys</h3>' +
+    '<p class="howi">Bu auksionlar jiwoý geçýär — gatnaşmak üçin zalda bolmaly. Türkmenistandan ýa başga ýurtdan bolsaňyz, biz siziň adyňyzdan gatnaşýarys we maşyny size ugradýarys.</p>' +
+    HOW_B.map((s, i) => '<div class="step"><b>' + (i + 1) + '</b><div>' + s[0] + '<span>' + s[1] + '</span></div></div>').join("") +
+    '<div class="hsub">💰 Biziň hyzmatymyz: $300</div>' +
+    '<p class="hp">Maşynyň bahasyna garamazdan, hemişe <b>$300</b>. Içine girýär: maşyny saýlamak we barlamak, maşynyň hakyky surat we wideolaryny ugratmak, size näçä düşjegini hasaplamak, auksionda siziň adyňyzdan oýnamak, bejerişi gurnamak, resminamalar we maşyn gelýänçä habar bermek. Gizlin töleg ýok.</p>' +
+    '<div class="hsub">🧾 Maşyn size jemi näçä düşýär?</div>' +
+    '<ul class="hul plus"><li>Auksionda utulan baha</li><li>Ussa we zapças — maşynyň ýagdaýyna görä</li><li>Biziň hyzmatymyz — $300</li><li>Ýol kireýi Dubaý → Türkmenistan — $1 200–1 300 (VAT şundan aýrylýar)</li><li>Gümrük</li></ul>' +
+    '<p class="hp">Gümrük maşynyň ýaşyna, motorynyň göwrümine we bahasyna görä hasaplanýar. Gibridlere ýeňillik bar.</p>' +
+    '<p class="hp">Zeperli maşyny siziň islegiňize görä — isleseňiz biz bejerip berýäris, isleseňiz öz ussaňyza bejerdip bilersiňiz.</p></div>' +
+
+    '<div class="ibox"><h3>Köp berilýän soraglar</h3>' +
     HOW_FAQ.map(q => '<details class="faq"><summary>' + q[0] + '</summary><div>' + q[1] + '</div></details>').join("") +
     '</div>';
 }
@@ -955,7 +997,7 @@ let howOpen = false;
 function openHowOv() {
   const el = $("#howOv");
   el.innerHTML = '<div class="ovbar"><div class="in"><button class="icobtn" id="hBack" aria-label="Yza">' + ic("back") + '</button><b>Auksion nähili işleýär?</b></div></div>' +
-    '<div style="max-width:760px;margin:0 auto;padding:2px max(16px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px))">' + HOWTO_HTML().replace('<h3>Auksion nähili işleýär?</h3>', '') + '</div>';
+    '<div style="max-width:760px;margin:0 auto;padding:2px max(16px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px))">' + HOWTO_HTML() + '</div>';
   el.hidden = false; el.scrollTop = 0; howOpen = true;
   const f = el.querySelector("details"); if (f) f.open = true;
   try { history.pushState({ov:1, how:1}, ""); } catch (e) {}
