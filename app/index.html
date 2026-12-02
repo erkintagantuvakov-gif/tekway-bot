@@ -193,7 +193,10 @@ main{padding-top:16px;padding-bottom:28px}
 .acx{height:32px;padding:0 6px;font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:underline}
 
 /* ---------- cards ---------- */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+@media (max-width:699px){.wrap{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}}
+.meta .loc{display:inline-flex;align-items:center;gap:2px;margin-left:8px}
+.meta .loc .i{width:12px;height:12px;opacity:.8}
 @media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;
   cursor:pointer;min-width:0;transition:transform .15s ease,border-color .15s}
@@ -590,7 +593,7 @@ function normBrand(b, m) {
 function locOf(r, full) {
   r = String(r || "").trim(); if (!r) return "";
   let m = r.match(/^IND(?:USTRIAL)?(?: AREA)?\s*(\d+)$/i);
-  if (m) return full ? "Senagat zolagy " + m[1] + ", Şarja" : "Senagat zolagy " + m[1];
+  if (m) return full ? "IND " + m[1] + ", Şarja" : "IND " + m[1];   /* 02.12 Erkin: "IND 12" görnüşi galsyn */
   const MAP = {"sajaa":"Şarja", "souq al haraj":"Şarja", "al quoz":"Dubaý", "al aweer":"Dubaý", "ras al khor":"Dubaý"};
   const em = MAP[r.toLowerCase()];
   return full && em ? r + ", " + em : r;
@@ -759,7 +762,7 @@ function card(it) {
   } else {
     foot = '<div class="when">' + ic("pin") + '<span>' + esc(it.loc) + '</span></div>';
   }
-  const meta = it.src === "auc" ? it.y + (it.branch ? " · " + esc(locOf(it.branch)) : "") : it.y + " · " + nf(it.km) + " km";
+  const meta = it.src === "auc" ? it.y + (it.branch ? '<span class="loc">' + ic("pin") + esc(locOf(it.branch)) + '</span>' : "") : it.y + " · " + nf(it.km) + " km";
   const tag = it.src === "mkt" ? (it.status === "Satyldy" ? '<span class="tagtl sold">SATYLDY</span>' : it.demo ? '<span class="tagtl">NUSGA</span>' : "") : "";
   const cs = "";
   const past = it.src === "auc" && isStale();
@@ -1086,7 +1089,7 @@ function openDetail(id) {
     const s = status(it.time);
     mid += '<div class="cdown"><div class="ic st-' + s.c + '">' + ic("clock") + '</div><div><b>' + fmtDate(DB.date) + ', ' + esc(it.time) + '</b>' +
       '<span class="pill st-' + s.c + '" data-t="' + esc(it.time) + '" style="display:inline-block;margin-top:4px">' + s.txt + '</span></div></div>' +
-      '<div class="spec">' + row("Auksion", it.auc) + row("Ýeri", locOf(it.branch, true)) + row("Ýyl", it.y) + row("Sene", fmtDate(DB.date)) +
+      '<div class="spec">' + row("Auksion", it.auc) + row("Ýeri", "📍 " + locOf(it.branch, true)) + row("Ýyl", it.y) + row("Sene", fmtDate(DB.date)) +
       row("Sagat", it.time + " Dubaý · " + tmTime(it.time) + " TM") + row("Kod", it.code) + '</div>' +
       '<div class="warn">' + ic("alert") + '<div>' + (isStale() ? '<b>Bu auksion gutardy.</b> ' : '') + 'Baha auksionyň <b>başlangyç</b> bahasy — maşynyň satylýan bahasy däl. Oýunda baha ýokarlanýar.</div></div>' +
       '<button class="howbtn" id="dHow"><span class="hi">' + ic("gavel") + '</span><span class="ht"><b>Auksion nähili işleýär?</b>' +
