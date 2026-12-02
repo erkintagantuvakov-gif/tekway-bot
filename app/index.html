@@ -262,7 +262,14 @@ main{padding-top:16px;padding-bottom:28px}
 .faq[open] summary::after{content:"−"}
 .faq div{color:var(--muted);font-size:13.5px;line-height:1.55;padding:0 0 14px}
 .faq div b{color:var(--fg)}
-.hlink{display:block;margin-top:6px;color:var(--accent-txt);font-weight:700;font-size:13px;padding:0;text-align:left}
+.howbtn{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:14px 14px;border-radius:16px;text-align:left;
+  background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1.5px solid color-mix(in srgb,var(--accent) 55%,var(--line))}
+.howbtn .hi{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:#06121e;flex:0 0 auto}
+.howbtn .hi .i{width:22px;height:22px}
+.howbtn .ht{flex:1;min-width:0}
+.howbtn .ht b{display:block;font:800 16px var(--display);color:var(--fg)}
+.howbtn .ht small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.howbtn .ha .i{width:20px;height:20px;color:var(--accent-txt)}
 .lrow{display:flex;align-items:center;gap:12px;width:100%;padding:13px 0;border-top:1px solid var(--line);font-weight:600;font-size:14.5px;text-decoration:none}
 .lrow:first-of-type{border-top:0}
 .lrow span{margin-left:auto;color:var(--muted);font-weight:600;font-size:13px}
@@ -474,6 +481,7 @@ main{padding-top:16px;padding-bottom:28px}
 <nav class="tabbar"><div class="in" id="tabbar"></div></nav>
 
 <div class="ov" id="detail" hidden></div>
+<div class="ov" id="howOv" hidden style="z-index:45"></div>
 <div class="ov" id="filter" hidden></div>
 
 <!-- icons -->
@@ -942,6 +950,22 @@ function HOWTO_HTML() {
     HOW_FAQ.map(q => '<details class="faq"><summary>' + q[0] + '</summary><div>' + q[1] + '</div></details>').join("") +
     '</div>';
 }
+/* 02.12: maşyn sahypasyndan açylanda - maşyny ýapmaýar, üstünde açylýar; "Yza" basanda şol maşyna gaýdýar */
+let howOpen = false;
+function openHowOv() {
+  const el = $("#howOv");
+  el.innerHTML = '<div class="ovbar"><div class="in"><button class="icobtn" id="hBack" aria-label="Yza">' + ic("back") + '</button><b>Auksion nähili işleýär?</b></div></div>' +
+    '<div style="max-width:760px;margin:0 auto;padding:2px max(16px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px))">' + HOWTO_HTML().replace('<h3>Auksion nähili işleýär?</h3>', '') + '</div>';
+  el.hidden = false; el.scrollTop = 0; howOpen = true;
+  const f = el.querySelector("details"); if (f) f.open = true;
+  try { history.pushState({ov:1, how:1}, ""); } catch (e) {}
+  $("#hBack").onclick = closeHowOv;
+}
+function hideHowOv() { $("#howOv").hidden = true; howOpen = false; }
+function closeHowOv() {
+  try { if (history.state && history.state.how) { history.back(); return; } } catch (e) {}
+  hideHowOv();
+}
 function goHowto() {
   if (ovOpen) closeOv();
   S.tab = "info"; render();
@@ -995,8 +1019,8 @@ function closeOv() {
   try { if (history.state && history.state.ov) { history.back(); return; } } catch (e) {}
   hideOv();
 }
-addEventListener("popstate", () => { if (ovOpen) hideOv(); });
-addEventListener("keydown", e => { if (e.key === "Escape" && ovOpen) closeOv(); });
+addEventListener("popstate", () => { if (howOpen) { hideHowOv(); return; } if (ovOpen) hideOv(); });
+addEventListener("keydown", e => { if (e.key === "Escape") { if (howOpen) closeHowOv(); else if (ovOpen) closeOv(); } });
 
 function waText(it) {
   /* 01.12: ssylka ÝOKARDA - WhatsApp suratly kartoçkany derrew ýüklesin; gysga, AED birinji */
@@ -1022,8 +1046,9 @@ function openDetail(id) {
       '<span class="pill st-' + s.c + '" data-t="' + esc(it.time) + '" style="display:inline-block;margin-top:4px">' + s.txt + '</span></div></div>' +
       '<div class="spec">' + row("Auksion", it.auc) + row("Ýeri", locOf(it.branch, true)) + row("Ýyl", it.y) + row("Sene", fmtDate(DB.date)) +
       row("Sagat", it.time + " Dubaý · " + tmTime(it.time) + " TM") + row("Kod", it.code) + '</div>' +
-      '<div class="warn">' + ic("alert") + '<div>' + (isStale() ? '<b>Bu auksion gutardy.</b> ' : '') + 'Baha auksionyň <b>başlangyç</b> bahasy — maşynyň satylýan bahasy däl. Oýunda baha ýokarlanýar.' +
-      '<button class="hlink" id="dHow">Auksion nähili işleýär? ›</button></div></div>';
+      '<div class="warn">' + ic("alert") + '<div>' + (isStale() ? '<b>Bu auksion gutardy.</b> ' : '') + 'Baha auksionyň <b>başlangyç</b> bahasy — maşynyň satylýan bahasy däl. Oýunda baha ýokarlanýar.</div></div>' +
+      '<button class="howbtn" id="dHow"><span class="hi">' + ic("gavel") + '</span><span class="ht"><b>Auksion nähili işleýär?</b>' +
+      '<small>Depozit, jemi baha, näçe günde gelýär</small></span><span class="ha">' + ic("chev") + '</span></button>';
   } else {
     mid += '<div class="spec">' + row("Ýagdaýy", it.status) + row("Motor", it.engine ? it.engine + " L" : "") + row("Ýyl", it.y) + row("Geçen ýoly", nf(it.km) + " km") +
       row("Reňki", it.color) + row("Ýeri", it.loc) + row("Kod", it.code) + '</div>' +
@@ -1050,7 +1075,7 @@ function openDetail(id) {
   const img = $("#dImg"); img.onerror = () => { const t = thumbOf(it); if (img.src !== t) img.src = t; };
   d.querySelectorAll("[data-pi]").forEach(p => p.onclick = () => { img.src = it.photos[+p.dataset.pi]; });
   $("#dBack").onclick = closeOv;
-  if ($("#dHow")) $("#dHow").onclick = goHowto;
+  if ($("#dHow")) $("#dHow").onclick = openHowOv;
   $("#dFav").onclick = () => toggleFav(it.id);
   $("#dShare").onclick = async () => {
     const url = it.src === "auc" ? carUrl(it) : SITE + "/#c=" + encodeURIComponent(it.code);
