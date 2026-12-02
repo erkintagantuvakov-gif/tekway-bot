@@ -286,6 +286,8 @@ main{padding-top:16px;padding-bottom:28px}
   background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1.5px solid color-mix(in srgb,var(--accent) 55%,var(--line))}
 .howbtn .hi{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:#06121e;flex:0 0 auto}
 .howbtn .hi .i{width:22px;height:22px}
+.howbtn .hi{animation:hpulse 1.8s ease-in-out .6s 3}
+@keyframes hpulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
 .howbtn .ht{flex:1;min-width:0}
 .howbtn .ht b{display:block;font:800 16px var(--display);color:var(--fg)}
 .howbtn .ht small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
@@ -601,7 +603,7 @@ function locOf(r, full) {
 const shortAuc = a => { let x = String(a || "").replace(/\s+(Cars?\s+)?Auctions?$/i, ""); if (x === x.toUpperCase()) x = x.toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase()); return x; };
 function fromAuc(c) {
   const [b, m] = normBrand(c.b, c.m), aed = +c.p || 0;
-  return {id:"a:" + c.k, src:"auc", code:c.k, b, m, y:+c.y || 0, aed, usd:aed / DB.rate, img:c.th ? c.th + "?w=720" : c.th, pk:c.pk || "",
+  return {id:"a:" + c.k, src:"auc", code:c.k, b, m, y:+c.y || 0, aed, usd:aed / DB.rate, img:c.tw || (c.th ? c.th + "?w=720" : c.th), pk:c.pk || "",
     full:DB.repo && c.i ? DB.repo + c.i : "", auc:c.a, short:shortAuc(c.a), branch:c.r, time:c.t, page:c.g};
 }
 const PH = "data:image/svg+xml," + encodeURIComponent(
@@ -1091,9 +1093,7 @@ function openDetail(id) {
       '<span class="pill st-' + s.c + '" data-t="' + esc(it.time) + '" style="display:inline-block;margin-top:4px">' + s.txt + '</span></div></div>' +
       '<div class="spec">' + row("Auksion", it.auc) + row("Ýeri", "📍 " + locOf(it.branch, true)) + row("Ýyl", it.y) + row("Sene", fmtDate(DB.date)) +
       row("Sagat", it.time + " Dubaý · " + tmTime(it.time) + " TM") + row("Kod", it.code) + '</div>' +
-      '<div class="warn">' + ic("alert") + '<div>' + (isStale() ? '<b>Bu auksion gutardy.</b> ' : '') + 'Baha auksionyň <b>başlangyç</b> bahasy — maşynyň satylýan bahasy däl. Oýunda baha ýokarlanýar.</div></div>' +
-      '<button class="howbtn" id="dHow"><span class="hi">' + ic("gavel") + '</span><span class="ht"><b>Auksion nähili işleýär?</b>' +
-      '<small>Depozit, jemi baha, näçe günde gelýär</small></span><span class="ha">' + ic("chev") + '</span></button>';
+      '<div class="warn">' + ic("alert") + '<div>' + (isStale() ? '<b>Bu auksion gutardy.</b> ' : '') + 'Baha auksionyň <b>başlangyç</b> bahasy — maşynyň satylýan bahasy däl. Oýunda baha ýokarlanýar.</div></div>';
   } else {
     mid += '<div class="spec">' + row("Ýagdaýy", it.status) + row("Motor", it.engine ? it.engine + " L" : "") + row("Ýyl", it.y) + row("Geçen ýoly", nf(it.km) + " km") +
       row("Reňki", it.color) + row("Ýeri", it.loc) + row("Kod", it.code) + '</div>' +
@@ -1113,6 +1113,9 @@ function openDetail(id) {
     '<div class="pricebox"><div class="lbl">' + (it.src === "auc" ? "Başlangyç baha" : "Bahasy") + '</div>' +
       (it.usd ? '<div class="big">$' + nf(it.usd) + '</div><div class="aed">' + nf(it.aed) + ' AED</div>'
               : '<div class="big" style="color:var(--good);font-size:24px">Başlangyç baha ýok</div><div class="aed">Auksion 0 AED-den başlaýar</div>') + '</div>' +
+    /* 02.12 (Erkin): düwme ýokarda - ekrany süýşürmezden görünsin */
+    (it.src === "auc" ? '<button class="howbtn" id="dHow"><span class="hi">' + ic("gavel") + '</span><span class="ht"><b>Auksion nähili işleýär?</b>' +
+      '<small>Jemi näçä düşýär, depozit, näçe günde gelýär</small></span><span class="ha">' + ic("chev") + '</span></button>' : '') +
     mid + '</div></div>' +
     '<div class="dbar"><div class="in"><button class="sq' + (fav ? " on" : "") + '" id="dFav" data-fav="' + esc(it.id) + '" aria-label="Halanlaryma goş">' + ic("heart") + '</button>' +
     '<a class="sq" href="tel:+' + WA + '" aria-label="Jaň et" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit">' + ic("phone") + '</a>' +
