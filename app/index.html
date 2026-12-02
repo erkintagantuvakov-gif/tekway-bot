@@ -212,6 +212,16 @@ main{padding-top:16px;padding-bottom:28px}
 .stale span{display:block;color:var(--muted);font-size:13px;margin-top:3px}
 .card:active{transform:scale(.985)}
 .ph{position:relative;aspect-ratio:4/3;background:var(--img);overflow:hidden}
+.camb{position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:8px;
+  background:rgba(10,10,12,.75);color:#fff;font:700 11px var(--display)}
+.camb .i{width:13px;height:13px}
+.gal{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 16px 0}
+.gal::-webkit-scrollbar{display:none}
+.gal img,.gal a{width:88px;height:66px;object-fit:cover;border-radius:10px;flex:0 0 auto;cursor:pointer;border:2px solid transparent}
+.gal img.on{border-color:var(--accent)}
+.gal a{display:grid;place-items:center;align-content:center;gap:2px;background:var(--surface);border:1px solid var(--line);
+  color:var(--fg);text-decoration:none;font:800 15px var(--display);text-align:center}
+.gal a small{font:600 10px system-ui;color:var(--muted);line-height:1.15}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .favb{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
   background:rgba(10,10,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff}
@@ -528,6 +538,7 @@ main{padding-top:16px;padding-bottom:28px}
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.3"/></symbol>
   <symbol id="i-gavel" viewBox="0 0 24 24"><path d="m14 6 4 4M11 9l4 4M12.5 7.5l-6 6 4 4 6-6"/><path d="M4 20h9"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
   <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4.5h13L20 9.5"/><path d="M4 9.5h16a0 0 0 0 1 0 0 2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 9.5z"/><path d="M5.5 12.5v7h13v-7"/></symbol>
 </svg>
 
@@ -604,7 +615,8 @@ const shortAuc = a => { let x = String(a || "").replace(/\s+(Cars?\s+)?Auctions?
 function fromAuc(c) {
   const [b, m] = normBrand(c.b, c.m), aed = +c.p || 0;
   return {id:"a:" + c.k, src:"auc", code:c.k, b, m, y:+c.y || 0, aed, usd:aed / DB.rate, img:c.tw || (c.th ? c.th + "?w=720" : c.th), pk:c.pk || "",
-    full:DB.repo && c.i ? DB.repo + c.i : "", auc:c.a, short:shortAuc(c.a), branch:c.r, time:c.t, page:c.g};
+    full:DB.repo && c.i ? DB.repo + c.i : "", auc:c.a, short:shortAuc(c.a), branch:c.r, time:c.t, page:c.g,
+    x:Array.isArray(c.x) ? c.x : [], xn:+c.xn || 0};
 }
 const PH = "data:image/svg+xml," + encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='#16161D'/>" +
@@ -771,7 +783,8 @@ function card(it) {
   return '<article class="card' + (past ? " past" : "") + '" data-id="' + esc(it.id) + '" tabindex="0" role="button" aria-label="' + esc(it.y + " " + it.b + " " + it.m) + '">' +
     '<div class="ph"><img loading="lazy" decoding="async" data-pk="' + esc(it.pk || "") + '" data-code="' + esc(it.code) + '" src="' + thumbOf(it) + '" alt="">' + tag + cs + (past ? '<span class="pastb">Gutardy</span>' : "") +
     '<button class="favb' + (fav ? " on" : "") + '" data-fav="' + esc(it.id) + '" aria-label="Halanlaryma goş">' + ic("heart") + '</button>' +
-    (it.src === "auc" ? '<span class="ab">' + esc(it.short) + '</span>' : "") + '</div>' +
+    (it.src === "auc" ? '<span class="ab">' + esc(it.short) + '</span>' : "") +
+    (it.xn > 1 ? '<span class="camb">' + ic("cam") + it.xn + '</span>' : "") + '</div>' +
     '<div class="cb"><div class="meta">' + meta + '</div><div class="ctl">' + esc(it.b + " " + it.m) + '</div>' +
     (it.usd ? '<div class="prc">$' + nf(it.usd) + '<small>' + nf(it.aed) + ' AED' + (it.src === "auc" ? " · başlangyç" : "") + '</small></div>'
             : '<div class="prc" style="font-size:15px;color:var(--good)">Başlangyç baha ýok<small>0 AED-den başlaýar</small></div>') +
@@ -1069,6 +1082,12 @@ function closeOv() {
 addEventListener("popstate", () => { if (howOpen) { hideHowOv(); return; } if (ovOpen) hideOv(); });
 addEventListener("keydown", e => { if (e.key === "Escape") { if (howOpen) closeHowOv(); else if (ovOpen) closeOv(); } });
 
+/* 02.12: auksion maşyny - serwer arkaly (/wa/kod): VIN-iň soňky 6 belgisi habara goşulýar, VIN açyk maglumatda ýok */
+function waHref(it, extra) {
+  const t = waText(it) + (extra ? "\n\n" + extra : "");
+  return it.src === "auc" ? "/wa/" + encodeURIComponent(it.code) + "?t=" + encodeURIComponent(t)
+                          : "https://wa.me/" + WA + "?text=" + encodeURIComponent(t);
+}
 function waText(it) {
   /* 01.12: ssylka ÝOKARDA - WhatsApp suratly kartoçkany derrew ýüklesin; gysga, AED birinji */
   if (it.src === "auc") {
@@ -1084,6 +1103,9 @@ function waText(it) {
 }
 function openDetail(id) {
   const it = findItem(id); if (!it) return;
+  /* 02.12: goşmaça suratlar (auksion saýty / katalog) - galanlary WhatsApp arkaly */
+  const gal = it.src === "auc" ? (it.x.length ? [it.full || thumbOf(it)].concat(it.x) : []) : (it.photos || []);
+  const more = it.src === "auc" ? Math.max(0, it.xn - gal.length) : 0;
   const row = (k, val) => val ? '<div><span>' + k + '</span><b>' + esc(val) + '</b></div>' : "";
   const fav = FAV.has(it.id);
   let mid = "";
@@ -1105,7 +1127,8 @@ function openDetail(id) {
     '<div class="ovbar"><div class="in"><button class="icobtn" id="dBack" aria-label="Yza">' + ic("back") + '</button><b>' + esc(it.code) + '</b>' +
     '<button class="icobtn sp" id="dShare" aria-label="Paýlaş">' + ic("share") + '</button></div></div>' +
     '<div class="dwrap"><div class="dimg"><img id="dImg" src="' + esc(it.full || thumbOf(it)) + '" alt="' + esc(it.b + " " + it.m) + '"></div>' +
-    (it.photos && it.photos.length > 1 ? '<div class="rail" style="padding:10px 16px 0;margin:0">' + it.photos.map((p, i) => '<img data-pi="' + i + '" src="' + p + '" style="width:84px;height:63px;object-fit:cover;border-radius:9px;flex:0 0 auto;cursor:pointer" alt="">').join("") + '</div>' : "") +
+    (gal.length > 1 ? '<div class="gal">' + gal.map((p, i) => '<img data-pi="' + i + '"' + (i ? ' loading="lazy"' : ' class="on"') + ' src="' + esc(p) + '" alt="">').join("") +
+      (more > 0 ? '<a href="' + waHref(it, "Ähli suratlaryny we wideosyny ugradyň 🙏") + '" target="_blank" rel="noopener">+' + more + '<small>surat<br>WhatsApp</small></a>' : "") + '</div>' : "") +
     '<div class="dbody"><div class="badges">' +
       (it.src === "auc" ? '<span class="bdg2 acc">' + ic("gavel") + 'Dubaý auksion</span><span class="bdg2">' + esc(it.short) + '</span>'
                         : '<span class="bdg2 acc">' + ic("store") + 'Dubaý bazary</span>' + (it.status === "Satyldy" ? '<span class="bdg2" style="color:#FF5A64">Satyldy</span>' : "")) +
@@ -1119,9 +1142,10 @@ function openDetail(id) {
     mid + '</div></div>' +
     '<div class="dbar"><div class="in"><button class="sq' + (fav ? " on" : "") + '" id="dFav" data-fav="' + esc(it.id) + '" aria-label="Halanlaryma goş">' + ic("heart") + '</button>' +
     '<a class="sq" href="tel:+' + WA + '" aria-label="Jaň et" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit">' + ic("phone") + '</a>' +
-    '<a class="cta" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(waText(it)) + '">' + ic("chat") + 'WhatsApp-da sora</a></div></div>';
+    '<a class="cta" target="_blank" rel="noopener" href="' + waHref(it) + '">' + ic("chat") + 'WhatsApp-da sora</a></div></div>';
   const img = $("#dImg"); img.onerror = () => { const t = thumbOf(it); if (img.src !== t) img.src = t; };
-  d.querySelectorAll("[data-pi]").forEach(p => p.onclick = () => { img.src = it.photos[+p.dataset.pi]; });
+  d.querySelectorAll("[data-pi]").forEach(p => p.onclick = () => {
+    img.src = gal[+p.dataset.pi]; d.querySelectorAll(".gal img").forEach(q => q.classList.toggle("on", q === p)); });
   $("#dBack").onclick = closeOv;
   if ($("#dHow")) $("#dHow").onclick = openHowOv;
   $("#dFav").onclick = () => toggleFav(it.id);
