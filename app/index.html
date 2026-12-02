@@ -1045,8 +1045,11 @@ function renderInfo() {
       (isStandalone() ? "" : '<button class="lrow" id="instRow"><div class="ic">' + ic("add") + '</div>Telefonyň ekranyna goş<span>›</span></button>') + '</div>' +
     '<div class="ibox"><h3>Sazlamalar</h3>' +
     '<button class="lrow" id="themeT"><div class="ic">' + ic("moon") + '</div>Tema<span>' + (light ? "Ýagty" : "Garaňky") + '</span></button>' +
-    '<div class="lrow"><div class="ic">' + ic("clock") + '</div>Maglumat<span>' + fmtDate(DB.date) + ' · ' + ITEMS.auc.length + ' maşyn</span></div></div>';
-  /* 01.12: Admin setiri müşderiden gizlendi — admin diňe ssylka bilen: /#admin */
+    '<div class="lrow"><div class="ic">' + ic("clock") + '</div>Maglumat<span>' + fmtDate(DB.date) + ' · ' + ITEMS.auc.length + ' maşyn</span></div></div>' +
+    /* 02.12 (Erkin): programmanyň içinden giriş - parol serwerde barlanýar, müşderä zyýany ýok */
+    '<button id="admIn" style="display:block;margin:22px auto 6px;padding:8px 14px;color:var(--muted);font-size:12.5px;font-weight:600">' +
+      (getTok() ? "🔒 Admin paneli" : "🔒 Işgärler üçin giriş") + '</button>';
+  $("#admIn").onclick = () => { location.hash = "#admin"; };
   if ($("#instRow")) $("#instRow").onclick = doInstall;
   $("#shareRow").onclick = shareApp;
   $("#themeT").onclick = () => {
@@ -1489,6 +1492,11 @@ async function shareApp() {
   catch (e) { prompt("Ssylkany göçüriň:", SITE + "/"); }
 }
 $("#appShare").onclick = shareApp;
+/* 02.12: logony 2 sekunt basyp saklasaň - admin paneli */
+(() => { const lg = document.querySelector(".top0 .logo, .top0 svg"); if (!lg) return; let t = 0;
+  const st = () => { t = setTimeout(() => { location.hash = "#admin"; }, 2000); }, sp = () => clearTimeout(t);
+  lg.addEventListener("pointerdown", st); ["pointerup", "pointerleave", "pointercancel"].forEach(e => lg.addEventListener(e, sp));
+  lg.addEventListener("contextmenu", e => e.preventDefault()); })();
 function initInstall() {
   const b = $("#instBtn"); if (!b) return;
   b.hidden = isStandalone();
