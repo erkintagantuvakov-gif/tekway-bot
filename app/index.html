@@ -66,6 +66,30 @@ a{color:inherit}
 .inst:not([hidden]) + .hshare{margin-left:8px}
 .hshare + .tmeta{margin-left:10px}
 .inst:not([hidden]) + .tmeta{margin-left:0}
+.isheet{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,0);display:grid;place-items:end center;transition:background .25s}
+.isheet.on{background:rgba(0,0,0,.62)}
+.isheet .ibox{position:relative;width:min(100%,460px);background:var(--surface);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:10px 18px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -12px 40px rgba(0,0,0,.35)}
+.isheet.on .ibox{transform:none}
+.isheet .igrab{width:38px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.isheet .ix{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:15px;background:color-mix(in srgb,var(--text) 7%,transparent)}
+.isheet .ihead{display:flex;gap:13px;align-items:center;padding-right:34px}
+.isheet .ihead img{width:58px;height:58px;border-radius:14px;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.isheet h3{font:800 18.5px/1.25 var(--display)}
+.isheet .ihead p,.isheet .isub{color:var(--muted);font-size:13.5px;margin-top:4px;line-height:1.45}
+.isheet .iben{list-style:none;display:grid;gap:10px;margin:16px 0 18px;font-size:15px;line-height:1.35}
+.isheet .iben li{display:flex;gap:10px;align-items:center}
+.isheet .iben span{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.isheet .iben svg{width:14px;height:14px}
+.isheet .iben b{font-weight:800}
+.isheet .ibtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font:800 16.5px var(--display);text-decoration:none;margin-top:8px}
+.isheet .ibtn svg{width:21px;height:21px}
+.isheet .ibtn.ghost{background:none;color:var(--muted);height:44px;font-size:15px;font-weight:700}
+.isheet .isteps{display:grid;gap:10px;margin:14px 0 10px}
+.isheet .istep{display:flex;gap:11px;align-items:center;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--text) 5%,transparent);font-size:14.5px;line-height:1.4}
+.isheet .istep i{flex:none;width:22px;font:800 15px var(--display);font-style:normal;color:var(--muted);text-align:center}
+.isheet .istep .iic{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent-txt)}
+.isheet .istep .iic svg{width:22px;height:22px}
+.isheet .istep b{color:var(--accent-txt);font-weight:800}
 .ihelp{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:grid;place-items:end center;padding:16px}
 .ihelp .box{width:min(100%,440px);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 18px 16px;margin-bottom:env(safe-area-inset-bottom,0px)}
 .ihelp h3{font:800 18px var(--display);margin-bottom:10px;display:flex;align-items:center;gap:10px}
@@ -1643,6 +1667,7 @@ function renderStats() {
     '<div class="stats">' + stat("Şu gün adam", t.uv, "telefon sany") + stat("Soňky 7 gün", (STATS && STATS.week_uv) || 0, "dürli adam") +
     stat("Maşyn açyldy", t.views, "şu gün") + stat("WhatsApp basyldy", t.wa, "şu gün") + '</div>' +
     '<div style="color:var(--muted);font-size:13px;margin:10px 2px">Şu gün: programma ' + t.opens + ' gezek açyldy · ekrana goýlan programmadan ' + t.pwa + ' adam · dil: TM ' + ((t.lang || {}).tm || 0) + ' / RU ' + ((t.lang || {}).ru || 0) +
+    ' · «Ekrana goş» penjiresi: çykdy ' + ((t.inst || {}).is || 0) + ', basyldy ' + ((t.inst || {}).iy || 0) + ', goşuldy ' + ((t.inst || {}).ii || 0) + ' (diňe Android sanalýar), TikTok/Insta içinde ' + ((t.inst || {}).ib || 0) +
     (us.length ? ' · giren ulanyjylar: ' + us.map(u => esc(u[0])).join(", ") : '') + '</div>' +
     top("Şu gün iň köp seredilen maşynlar", t.topv || []) + top("Şu gün WhatsApp basylan maşynlar", t.topw || []) +
     '<h3 style="font:800 16px var(--display);margin:18px 0 8px">Günler boýunça</h3><table class="htab" style="width:100%"><tr><th>Gün</th><th>Adam</th><th>Açyldy</th><th>Maşyn</th><th>WhatsApp</th></tr>' +
@@ -1831,21 +1856,81 @@ const isStandalone = () => matchMedia("(display-mode: standalone)").matches || n
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 let instEvt = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); instEvt = e; });
-addEventListener("appinstalled", () => { instEvt = null; const b = $("#instBtn"); if (b) b.hidden = true; toast("TEK Auto ekrana goşuldy ✓"); });
-function installHelp() {
-  const ios = isIOS();
-  const steps = ios
-    ? ['Aşakdaky <b>Paýlaş</b> düwmesine basyň (inedördül, ýokary strelkaly).',
-       'Sanawy aşak süýşüriň we <b>«На экран «Домой»» / «Add to Home Screen»</b> saýlaň.',
-       'Ýokarda <b>«Добавить» / «Add»</b> basyň — TEK nyşany ekranyňyzda peýda bolar.']
-    : ['Brauzeriň ýokarky burçundaky <b>⋮</b> (üç nokat) menýusyna basyň.',
-       '<b>«Добавить на главный экран»</b> ýa-da <b>«Установить приложение»</b> saýlaň.',
-       '<b>«Добавить» / «Установить»</b> basyň — TEK nyşany ekranyňyzda peýda bolar.'];
-  const w = document.createElement("div"); w.className = "ihelp";
-  w.innerHTML = '<div class="box"><h3><img src="icon-192.png" alt="">Ekrana goşmak</h3><ol>' +
-    steps.map(x => '<li>' + x + '</li>').join("") + '</ol><button class="ok">Düşnükli</button></div>';
-  w.onclick = e => { if (e.target === w || e.target.classList.contains("ok")) w.remove(); };
+addEventListener("appinstalled", () => { instEvt = null; instSave({n:99, t:Date.now()}); ev("ii"); const sh = document.querySelector(".isheet"); if (sh) sh.remove(); const b = $("#instBtn"); if (b) b.hidden = true; toast("TEK Auto ekrana goşuldy ✓"); });
+/* ===== 03.12: "EKRANA GOŞ" PENJIRESI - ilkinji girişde özi çykýar. Android: bir basyş. iPhone: suratly 3 ädim.
+   TikTok/Instagram içinde: "brauzerde açyň". "Soň" basylsa 3 günden ýene, jemi 3 gezek. ===== */
+const L = (tm, ru) => LANG === "ru" ? ru : tm;
+const isInApp = () => /FBAN|FBAV|FB_IAB|Instagram|musical_ly|Bytedance|TikTok|trill|Line\/|Snapchat|; wv\)/i.test(navigator.userAgent);
+const isAndroid = () => /android/i.test(navigator.userAgent);
+const INST_MAX = 3, INST_GAP = 3 * 864e5;
+function instSt() { try { return JSON.parse(localStorage.getItem("tek-inst") || "{}") || {}; } catch (e) { return {}; } }
+function instSave(o) { try { localStorage.setItem("tek-inst", JSON.stringify(o)); } catch (e) {} }
+function instDue() { const s = instSt(); return !isStandalone() && (s.n || 0) < INST_MAX && Date.now() - (s.t || 0) > INST_GAP; }
+const I_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+const I_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+const I_DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+const I_DOTSH = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+const I_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const I_GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.800 0 18M12 3c-3 3.2-3 14.800 0 18"/></svg>';
+function instSteps() {
+  if (isInApp()) return {t: L("Brauzerde açyň", "Откройте в браузере"),
+    s: L("Bu ýerden ekrana goşup bolmaýar. Ilki saýty telefonyňyzyň brauzerinde açyň:", "Отсюда добавить на экран нельзя. Сначала откройте сайт в браузере телефона:"),
+    r: [[I_DOTSH, L("Ýokarky burçda <b>•••</b> ýa-da <b>⋮</b> basyň", "Нажмите <b>•••</b> или <b>⋮</b> в верхнем углу")],
+        [I_GLOBE, L("<b>«Открыть в браузере»</b> / «Open in browser» saýlaň", "Выберите <b>«Открыть в браузере»</b> / «Open in browser»")],
+        [I_PLUS, L("Brauzerde açylanda <b>«Ekrana goş»</b> basyň", "В браузере нажмите <b>«На экран»</b>")]], inapp: 1};
+  if (isIOS()) return {t: L("iPhone-da 3 ädim", "3 шага на iPhone"), s: "",
+    r: [[I_SHARE, L("<b>Paýlaş</b> nyşanyna basyň — ekranyň aşagynda ýa ýokarsynda. Görünmese, ilki <b>•••</b> basyň.", "Нажмите значок <b>«Поделиться»</b> — внизу или вверху экрана. Если его нет, сначала нажмите <b>•••</b>.")],
+        [I_PLUS, L("Sanawy aşak süýşüriň, <b>«На экран «Домой»»</b> (Add to Home Screen) saýlaň", "Прокрутите список вниз и выберите <b>«На экран «Домой»»</b> (Add to Home Screen)")],
+        [I_OK, L("Ýokarda <b>«Добавить»</b> (Add) basyň — taýýar", "Вверху нажмите <b>«Добавить»</b> (Add) — готово")]]};
+  return {t: L("Ekrana goşmak — 3 ädim", "Добавить на экран — 3 шага"), s: "",
+    r: [[I_DOTS, L("Brauzeriň ýokarky burçunda <b>⋮</b> (üç nokat) basyň", "Нажмите <b>⋮</b> (три точки) в верхнем углу браузера")],
+        [I_PLUS, L("<b>«Добавить на главный экран»</b> ýa-da <b>«Установить приложение»</b> saýlaň", "Выберите <b>«Добавить на главный экран»</b> или <b>«Установить приложение»</b>")],
+        [I_OK, L("<b>«Установить»</b> / «Добавить» basyň — taýýar", "Нажмите <b>«Установить»</b> / «Добавить» — готово")]]};
+}
+function instSheet(mode) { /* mode: "auto" (özi çykdy) | "ask" (düwme basyldy) */
+  if (document.querySelector(".isheet")) return;
+  const w = document.createElement("div"); w.className = "isheet"; w.setAttribute("data-ni", "");
+  let done = false;
+  const close = later => { if (done) return; done = true;
+    if (later && mode === "auto") { const s = instSt(); instSave({n:(s.n || 0) + 1, t:Date.now()}); }
+    w.classList.remove("on"); setTimeout(() => w.remove(), 260); };
+  const steps = () => { const S = instSteps();
+    w.querySelector(".ibody").innerHTML = '<h3>' + S.t + '</h3>' + (S.s ? '<p class="isub">' + S.s + '</p>' : '') +
+      '<div class="isteps">' + S.r.map((r, i) => '<div class="istep"><i>' + (i + 1) + '</i><span class="iic">' + r[0] + '</span><div>' + r[1] + '</div></div>').join("") + '</div>' +
+      (S.inapp ? (isAndroid() ? '<a class="ibtn" id="iOpen" href="intent://tekautomarket.com/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Ftekautomarket.com%2F;end">' + L("Chrome-da aç", "Открыть в Chrome") + '</a>' : '') +
+        '<button class="ibtn' + (isAndroid() ? ' ghost' : '') + '" id="iCopy">' + L("Ssylkany göçür", "Скопировать ссылку") + '</button>' : '') +
+      '<button class="ibtn ' + (S.inapp ? 'ghost' : '') + '" id="iDone">' + L("Düşnükli", "Понятно") + '</button>';
+    const c = w.querySelector("#iCopy"); if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(SITE + "/"); c.textContent = L("Göçürildi ✓ — brauzere goýuň", "Скопировано ✓ — вставьте в браузер"); } catch (e) { prompt(L("Ssylkany göçüriň:", "Скопируйте ссылку:"), SITE + "/"); } };
+    w.querySelector("#iDone").onclick = () => close(true);
+    ev(S.inapp ? "ib" : "iy"); };
+  w.innerHTML = '<div class="ibox"><div class="igrab"></div><button class="ix" aria-label="x">✕</button><div class="ibody">' +
+    '<div class="ihead"><img src="icon-192.png" alt=""><div><h3>' + L("TEK Auto-ny telefonyňyza goşuň", "Добавьте TEK Auto на телефон") + '</h3>' +
+    '<p>' + L("Mugt · ýer tutmaýar · 5 sekunt", "Бесплатно · не занимает место · 5 секунд") + '</p></div></div>' +
+    '<ul class="iben">' + [L("Ekrandan <b>bir basyşda</b> açylýar", "Открывается <b>одним нажатием</b> с экрана"),
+      L("Her gün <b>täze auksion maşynlary</b>", "Каждый день <b>новые машины с аукционов</b>"),
+      L("<b>Halan maşynlaryňyz</b> ýitmeýär", "<b>Избранные машины</b> не теряются")].map(x => '<li><span>' + I_OK + '</span><div>' + x + '</div></li>').join("") + '</ul>' +
+    '<button class="ibtn" id="iGo">' + I_PLUS + L("Ekrana goş", "Добавить на экран") + '</button>' +
+    '<button class="ibtn ghost" id="iLater">' + L("Soň", "Позже") + '</button></div></div>';
   document.body.appendChild(w);
+  w.onclick = e => { if (e.target === w) close(true); };
+  w.querySelector(".ix").onclick = () => close(true);
+  w.querySelector("#iLater").onclick = () => close(true);
+  w.querySelector("#iGo").onclick = async () => {
+    if (instEvt && !isInApp()) { ev("iy"); const e = instEvt; instEvt = null; e.prompt(); let r = null; try { r = await e.userChoice; } catch (x) {}
+      close(!(r && r.outcome === "accepted")); return; }
+    steps(); };
+  requestAnimationFrame(() => w.classList.add("on"));
+  if (mode === "auto") ev("is"); else if (!instEvt || isInApp()) steps();
+}
+function installHelp() { instSheet("ask"); }
+function instAuto() {
+  if (!instDue()) return;
+  let tries = 0;
+  const go = () => { if (!instDue() || document.querySelector(".isheet")) return;
+    const busy = (history.state && history.state.ov) || location.hash.indexOf("admin") > 0 || S.tab !== "cars" || document.querySelector(".ihelp");
+    if (busy) { if (++tries < 30) setTimeout(go, 4000); return; }
+    instSheet("auto"); };
+  setTimeout(go, 3500);
 }
 async function doInstall() {
   if (instEvt) {
@@ -1889,7 +1974,7 @@ Promise.all([fetch("data.json").then(r => r.json()), loadMkt(), loadVins()]).the
   $("#mDate").textContent = fmtDate(d.date);
   $("#mSum").textContent = new Set(ITEMS.auc.map(x => x.auc)).size + " auksion · " + ITEMS.auc.length + " maşyn";
   render();
-  ev("open");
+  ev("open"); instAuto();
   initInstall();
   openFromLink();
   setInterval(tickTimers, 30000);

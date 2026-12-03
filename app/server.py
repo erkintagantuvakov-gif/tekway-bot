@@ -339,6 +339,8 @@ def s_ev(e, did="", code="", pwa=False, lang="", user=None):
                     v["lab"][code] = "%s %s %s" % (c.get("y", ""), c.get("b", ""), c.get("m", ""))
         elif e == "wag":
             v["wag"] += 1
+        elif e in ("is", "iy", "ii", "ib"):
+            v["inst"][e] = v["inst"].get(e, 0) + 1
         _sday["dirty"] = True
 
 
@@ -364,7 +366,7 @@ def s_ozet():
         top = lambda d: sorted(([k, n, v.get("lab", {}).get(k, k)] for k, n in d.items()), key=lambda x: -x[1])[:10]
         days.append({"d": f[:8], "uv": len(ids), "pwa": sum(1 for x in ids.values() if x == 2), "opens": v.get("opens", 0),
                      "views": sum(v.get("views", {}).values()), "wa": sum(v.get("wa", {}).values()) + v.get("wag", 0),
-                     "lang": v.get("lang", {}), "users": v.get("users", {}),
+                     "lang": v.get("lang", {}), "users": v.get("users", {}), "inst": v.get("inst", {}),
                      "topv": top(v.get("views", {})) if f[:8] == cur else [], "topw": top(v.get("wa", {})) if f[:8] == cur else []})
     return {"days": days[::-1], "week_uv": len(week)}
 
