@@ -536,6 +536,7 @@ main{padding-top:16px;padding-bottom:28px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.2-4 4.3-6 8-6s6.8 2 8 6"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></symbol>
   <symbol id="i-car" viewBox="0 0 24 24"><path d="M3.5 17v-4.2l1.9-5A2 2 0 0 1 7.3 6.5h9.4a2 2 0 0 1 1.9 1.3l1.9 5V17"/><path d="M2.5 13h19v4h-19z"/><path d="M5.5 17v2M18.5 17v2"/><circle cx="7" cy="15" r=".6"/><circle cx="17" cy="15" r=".6"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1.4-4.4A8.5 8.5 0 1 1 20.5 11.5z"/></symbol>
@@ -761,7 +762,7 @@ function renderSeg() {
   });
 }
 function renderTabbar() {
-  const t = [["cars", "car", "Maşynlar"], ["fav", "heart", "Halanlarym"], ["info", "chat", "Habarlaşmak"]];
+  const t = [["cars", "car", "Maşynlar"], ["fav", "heart", "Halanlarym"], ["info", "chat", "Habarlaşmak"], ["me", "user", "Profil"]];
   $("#tabbar").innerHTML = t.map(([k, i, l]) =>
     '<button data-tab="' + k + '" class="' + (S.tab === k ? "on" : "") + '">' + ic(i) + l +
     (k === "fav" && FAV.size ? '<span class="bdg">' + FAV.size + '</span>' : "") + '</button>').join("");
@@ -772,7 +773,7 @@ function renderHeader() {
   $("#hTools").hidden = !cars;
   $("#hLogo").style.display = cars ? "" : "none";
   $("#hTitle").hidden = cars;
-  $("#hTitle").textContent = S.tab === "fav" ? "Halanlarym" : "Habarlaşmak";
+  $("#hTitle").textContent = S.tab === "fav" ? "Halanlarym" : S.tab === "me" ? "Profil" : "Habarlaşmak";
   $("#hMeta").hidden = !cars;
   const fc = fCount(S.F);
   $("#fCnt").hidden = !fc; $("#fCnt").textContent = fc;
@@ -1041,38 +1042,51 @@ function closeHowOv() {
   try { if (history.state && history.state.how) { history.back(); return; } } catch (e) {}
   hideHowOv();
 }
-function goHowto() {
-  if (ovOpen) closeOv();
-  S.tab = "info"; render();
-  setTimeout(() => { const el = $("#howto"); if (el) { el.scrollIntoView({block:"start", behavior:"smooth"}); const f = el.querySelector("details"); if (f) f.open = true; } }, 250);
-}
+function goHowto() { openHowOv(); }
 
-/* ---------- info tab ---------- */
+/* ---------- info tab (03.12: diňe habarlaşmak - gysga) ---------- */
 function renderInfo() {
-  const light = document.documentElement.dataset.theme === "light";
   $("#view").innerHTML =
-    '<div class="ibox ilogo"><svg viewBox="0 0 784 488" aria-hidden="true"><use href="#tekLogo"/></svg>' +
-    '<p>Dubaý we Şarja auksionlaryndan we bazaryndan maşyn saýlamak üçin.</p></div>' +
-    HOWTO_HTML() +
-    '<div class="ibox"><h3>Habarlaşmak</h3>' +
-    '<a class="lrow" target="_blank" rel="noopener" href="https://wa.me/' + WA + '"><div class="ic">' + ic("chat") + '</div>WhatsApp<span>+' + WA + '</span></a>' +
+    '<div class="ibox ilogo" style="padding:20px 18px"><svg viewBox="0 0 784 488" aria-hidden="true" style="max-width:190px"><use href="#tekLogo"/></svg>' +
+    '<p>Maşyn saýlamakda, bahasyny hasaplamakda we auksiona gatnaşmakda kömek edýäris. Ýazyň — jogap bereris.</p></div>' +
+    '<a class="cta" style="display:flex;justify-content:center;margin:0 0 12px;height:56px;font-size:17px" target="_blank" rel="noopener" href="https://wa.me/' + WA + '">' + ic("chat") + 'WhatsApp-da ýazmak</a>' +
+    '<div class="ibox"><a class="lrow" target="_blank" rel="noopener" href="https://wa.me/' + WA + '"><div class="ic">' + ic("chat") + '</div>WhatsApp<span>+' + WA + '</span></a>' +
     '<a class="lrow" href="tel:+' + WA + '"><div class="ic">' + ic("phone") + '</div>Jaň etmek<span>+' + WA + '</span></a></div>' +
+    '<button class="howbtn" id="iHow" style="margin-top:4px"><span class="hi">' + ic("gavel") + '</span><span class="ht"><b>Auksion nähili işleýär?</b>' +
+      '<small>Jemi näçä düşýär, depozit, näçe günde gelýär, köp soralýan soraglar</small></span><span class="ha">' + ic("chev") + '</span></button>';
+  $("#iHow").onclick = openHowOv;
+}
+/* ---------- profil tab (03.12) ---------- */
+function renderMe() {
+  const light = document.documentElement.dataset.theme === "light", me = getTok() ? (getMe() || {name:"Admin", role:"admin"}) : null;
+  const ini = me ? String(me.name || me.login || "A").trim().charAt(0).toUpperCase() : "";
+  $("#view").innerHTML =
+    (me
+      ? '<div class="ibox" style="display:flex;gap:14px;align-items:center"><div style="width:56px;height:56px;border-radius:50%;background:var(--accent);color:#06121f;display:grid;place-items:center;font:800 24px var(--display);flex:0 0 auto">' + esc(ini) + '</div>' +
+        '<div><b style="font:800 18px var(--display)">' + esc(me.name || me.login || "") + '</b><div style="color:var(--muted);font-size:13px;margin-top:2px">' + esc(ROLE_TK[me.role] || "") + (me.login ? ' · ' + esc(me.login) : '') + '</div></div></div>' +
+        '<div class="ibox">' +
+        '<button class="lrow" id="pPanel"><div class="ic">' + ic(isAdm() ? "sliders" : "user") + '</div>' + (isAdm() ? "Admin paneli" : "Şahsy kabinet") + '<span>›</span></button>' +
+        (VINS ? '<button class="lrow" id="pVin"><div class="ic">🔒</div>Auksion VIN-leri<span>' + Object.keys(VINS).length + ' ›</span></button>' : '') +
+        '<button class="lrow" id="pOut"><div class="ic">' + ic("x") + '</div>Çykmak<span></span></button></div>'
+      : '<div class="ibox" style="text-align:center;padding:24px 18px"><div style="width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;color:var(--accent-txt)">' + ic("user") + '</div>' +
+        '<h3 style="margin:0 0 6px">Hasabyňyza giriň</h3><p style="color:var(--muted);font-size:13.5px;margin:0 0 14px">Maşynlaryňyzyň ýagdaýyny şahsy kabinetde görüň. Hasaby TEK açýar.</p>' +
+        '<button class="abtn" id="pIn" style="width:100%">Girmek</button></div>') +
     '<div class="ibox"><h3>Programma</h3><button class="lrow" id="shareRow"><div class="ic">' + ic("share") + '</div>Programmany paýlaş<span>›</span></button>' +
       (isStandalone() ? "" : '<button class="lrow" id="instRow"><div class="ic">' + ic("add") + '</div>Telefonyň ekranyna goş<span>›</span></button>') + '</div>' +
     '<div class="ibox"><h3>Sazlamalar</h3>' +
     '<button class="lrow" id="themeT"><div class="ic">' + ic("moon") + '</div>Tema<span>' + (light ? "Ýagty" : "Garaňky") + '</span></button>' +
-    '<div class="lrow"><div class="ic">' + ic("clock") + '</div>Maglumat<span>' + fmtDate(DB.date) + ' · ' + ITEMS.auc.length + ' maşyn</span></div></div>' +
-    /* 02.12 (Erkin): programmanyň içinden giriş - parol serwerde barlanýar, müşderä zyýany ýok */
-    '<button id="admIn" style="display:block;margin:22px auto 6px;padding:8px 14px;color:var(--muted);font-size:12.5px;font-weight:600">' +
-      (getTok() ? "👤 " + esc((getMe() || {}).name || "Admin") + (isAdm() ? " · Admin paneli" : " · Şahsy kabinet") : "🔒 Giriş / Şahsy kabinet") + '</button>';
-  $("#admIn").onclick = () => { location.hash = "#admin"; };
+    '<div class="lrow"><div class="ic">' + ic("clock") + '</div>Maglumat<span>' + fmtDate(DB.date) + ' · ' + ITEMS.auc.length + ' maşyn</span></div></div>';
+  if ($("#pIn")) $("#pIn").onclick = () => { location.hash = "#admin"; };
+  if ($("#pPanel")) $("#pPanel").onclick = () => { location.hash = "#admin"; };
+  if ($("#pVin")) $("#pVin").onclick = () => { openAdmin(); ADM = "vin"; renderAdmin(); };
+  if ($("#pOut")) $("#pOut").onclick = () => { setTok(""); VINS = null; renderMe(); toast("Çykdyňyz"); };
   if ($("#instRow")) $("#instRow").onclick = doInstall;
   $("#shareRow").onclick = shareApp;
   $("#themeT").onclick = () => {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("tek-theme", next); } catch (e) {}
-    renderInfo();
+    renderMe();
   };
 }
 
@@ -1080,7 +1094,7 @@ function render() {
   if (ADM) return renderAdmin();
   $("#view").className = "wrap"; $("#view").style.padding = "";
   renderSeg(); renderTabbar(); renderHeader();
-  if (S.tab === "cars") renderCars(); else if (S.tab === "fav") renderFav(); else renderInfo();
+  if (S.tab === "cars") renderCars(); else if (S.tab === "fav") renderFav(); else if (S.tab === "me") renderMe(); else renderInfo();
 }
 
 /* ---------- overlays (detail + filter) ---------- */

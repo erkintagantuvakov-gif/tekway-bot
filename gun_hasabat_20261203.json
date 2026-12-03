@@ -95,5 +95,18 @@
       "tanalmady (marka/yyl tapylmady)": 1
     },
     "time": "09:39"
+  },
+  {
+    "pdf": "PUSH_20261203_profil.pdf",
+    "auction": "PUSH_20261203_profil",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "10:09"
   }
 ]
