@@ -508,7 +508,8 @@ class H(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def _ip(self):
-        return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+        # X-Real-IP-ni Railway özi goýýar (X-Forwarded-For-yň başyny ulanyjy galplaşdyryp biler)
+        return (self.headers.get("X-Real-IP") or (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[-1]).strip()
 
     def do_POST(self):
         path = self.path.split("?")[0]

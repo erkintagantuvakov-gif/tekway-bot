@@ -108,5 +108,18 @@
       "tanalmady (marka/yyl tapylmady)": 1
     },
     "time": "10:09"
+  },
+  {
+    "pdf": "PUSH_20261203_audit.pdf",
+    "auction": "PUSH_20261203_audit",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "10:40"
   }
 ]

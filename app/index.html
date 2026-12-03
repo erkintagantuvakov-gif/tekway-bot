@@ -194,7 +194,8 @@ main{padding-top:16px;padding-bottom:28px}
 
 /* ---------- cards ---------- */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
-@media (max-width:699px){.wrap{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}}
+@media (max-width:699px){.wrap{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}.wrap .rail{margin-inline:-10px;padding-inline:10px;scroll-padding-inline:10px}}
+html,body{overflow-x:clip}
 .meta .loc{display:inline-flex;align-items:center;gap:2px;margin-left:8px}
 .meta .loc .i{width:12px;height:12px;opacity:.8}
 @media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}}
