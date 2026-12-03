@@ -275,6 +275,116 @@ def m_clean(r, old):
     return rec
 
 
+# ===== 03.12: WOÇER GÖZEGÇILIGI - woçer (Windows) her 5 minutda /api/hb çagyrýar; dymsa Erkine Telegram habary =====
+HB = os.path.join("/data" if os.path.isdir("/data") else os.path.join(ROOT, "_market"), "hb.json")
+HB_MIN = 45
+TG_ADMIN = os.environ.get("TEK_TG_ADMIN", "8997411258")
+
+
+def hb_oka():
+    try:
+        return json.load(open(HB))
+    except Exception:
+        return {}
+
+
+def hb_sakla(d):
+    try:
+        os.makedirs(os.path.dirname(HB), exist_ok=True)
+        json.dump(d, open(HB, "w"))
+    except Exception:
+        pass
+
+
+def hb_yaz():
+    d = hb_oka()
+    was = d.get("alert")
+    ilkinji = not d.get("t")
+    d.update({"t": time.time(), "alert": 0})
+    hb_sakla(d)
+    if ilkinji:
+        tg("✅ Woçer gözegçiligi işe başlady. Woçer %d minut dymsa, şu ýere habar geler." % HB_MIN)
+    if was:
+        tg("✅ Woçer ýene işleýär.")
+
+
+def tg(text):
+    tok = os.environ.get("BOT_TOKEN", "")
+    if not tok:
+        return False
+    try:
+        import urllib.request, urllib.parse
+        data = urllib.parse.urlencode({"chat_id": TG_ADMIN, "text": text}).encode()
+        urllib.request.urlopen("https://api.telegram.org/bot%s/sendMessage" % tok, data=data, timeout=15).read()
+        return True
+    except Exception:
+        return False
+
+
+def tg_fayl(name, blob, caption):
+    tok = os.environ.get("BOT_TOKEN", "")
+    if not tok:
+        return False
+    try:
+        import urllib.request
+        bd = "----tek" + secrets.token_hex(8)
+        parts = []
+        for k, v in (("chat_id", TG_ADMIN), ("caption", caption)):
+            parts.append(("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n" % (bd, k, v)).encode("utf-8"))
+        parts.append(("--%s\r\nContent-Disposition: form-data; name=\"document\"; filename=\"%s\"\r\n"
+                      "Content-Type: application/zip\r\n\r\n" % (bd, name)).encode("utf-8") + blob + b"\r\n")
+        parts.append(("--%s--\r\n" % bd).encode())
+        req = urllib.request.Request("https://api.telegram.org/bot%s/sendDocument" % tok, data=b"".join(parts),
+                                     headers={"Content-Type": "multipart/form-data; boundary=" + bd})
+        urllib.request.urlopen(req, timeout=30).read()
+        return True
+    except Exception:
+        return False
+
+
+def atiyaclyk(d, today):
+    """Günde bir gezek (04:00 Dubaý): ulanyjylar + Dubaý bazary üýtgän bolsa Erkine Telegram-a zip iberýär."""
+    import io, zipfile
+    fl = [f for f in (UJSON, MJSON) if os.path.isfile(f)]
+    if not fl:
+        return
+    h = hashlib.sha256(b"".join(open(f, "rb").read() for f in fl)).hexdigest()
+    if d.get("bkh") == h:
+        return
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in fl:
+            z.write(f, os.path.basename(f))
+    if tg_fayl("tek_atiyaclyk_%s.zip" % today, buf.getvalue(), "🗄 TEK ätiýaçlyk nusga %s (ulanyjylar + Dubaý bazary). Saklap goýuň." % today):
+        d = hb_oka(); d["bkh"] = h; hb_sakla(d)
+
+
+def gozegci():
+    while True:
+        time.sleep(300)
+        try:
+            d = hb_oka()
+            now = time.time()
+            if d.get("t") and not d.get("alert") and now - d["t"] > HB_MIN * 60:
+                if tg("⚠️ Woçer %d minut bäri jogap bermeýär. Kompýuteri barlaň: açykmy, internet barmy, "
+                      "WATCHER_GAYTADAN.bat basyň. Woçer işlemese programma täze maşynlar gelmeýär." % int((now - d["t"]) / 60)):
+                    d["alert"] = 1
+                    hb_sakla(d)
+            # sagat 03:00–03:59 (Dubaý): şu günki kataloglar serwere gelmedik bolsa
+            dub = time.gmtime(now + 4 * 3600)
+            today = time.strftime("%Y%m%d", dub)
+            if dub.tm_hour == 3 and d.get("nodata") != today:
+                cur = json.load(open(os.path.join(ROOT, "data.json"), encoding="utf-8")).get("date", "")
+                if cur and cur < today:
+                    if tg("⚠️ Sagat 03:00 — şu günki kataloglar programma gelmedi (soňky sene: %s). Woçeri barlaň." % cur):
+                        d = hb_oka(); d["nodata"] = today; hb_sakla(d)
+            if dub.tm_hour == 4 and d.get("bkd") != today:
+                d = hb_oka(); d["bkd"] = today; hb_sakla(d)
+                atiyaclyk(d, today)
+        except Exception:
+            pass
+
+
 # 03.12: auksion maşynlarynyň ÄHLI suratlary - çeşmeden alyp Railway diskinde keşlenýär (/p/<kod>/<i>)
 PCACHE = "/data/pcache" if os.path.isdir("/data") else os.path.join(ROOT, "_market", "pcache")
 _plock = {}
@@ -399,6 +509,29 @@ class H(http.server.SimpleHTTPRequestHandler):
                     self.end_headers()
                     self.wfile.write(body)
                     return
+        # 03.12: uly kart suraty öz serwerimizden (öň GitHub raw-dan gelýärdi - TM-de haýal bolup biler)
+        if path.startswith("/ci/"):
+            from urllib.parse import unquote
+            base = os.path.normpath(os.path.join(ROOT, "..", "car_images"))
+            fp = os.path.normpath(os.path.join(base, unquote(path[4:])))
+            if not fp.startswith(base + os.sep) or not fp.lower().endswith((".jpg", ".jpeg")) or not os.path.isfile(fp):
+                self.send_error(404, "Not found")
+                return
+            body = open(fp, "rb").read()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == "/api/hb":
+            k = _vkey()
+            q = self.path.split("?", 1)[1] if "?" in self.path else ""
+            if not k or not hmac.compare_digest(q, "k=" + hmac.new(k, b"tek-hb", hashlib.sha256).hexdigest()[:24]):
+                self.send_error(404, "Not found")
+                return
+            hb_yaz()
+            return self._json(200, {"ok": 1})
         if path == "/api/market":
             return self._json(200, {"cars": m_public()})
         if path == "/api/me":
@@ -644,7 +777,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         self.send_header("Content-Security-Policy", CSP)
         if p.startswith("/api/"):
             self.send_header("Cache-Control", "no-store")
-        elif p.startswith("/p/"):
+        elif p.startswith(("/p/", "/ci/")):
             self.send_header("Cache-Control", "public, max-age=86400")
         elif p.startswith("/m/"):
             self.send_header("Cache-Control", "public, max-age=604800, immutable")
@@ -668,5 +801,6 @@ class H(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+threading.Thread(target=gozegci, daemon=True).start()
 print("TEK Auto Market serwer, port", PORT)
 http.server.ThreadingHTTPServer(("", PORT), H).serve_forever()

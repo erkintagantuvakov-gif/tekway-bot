@@ -633,7 +633,7 @@ const shortAuc = a => { let x = String(a || "").replace(/\s+(Cars?\s+)?Auctions?
 function fromAuc(c) {
   const [b, m] = normBrand(c.b, c.m), aed = +c.p || 0;
   return {id:"a:" + c.k, src:"auc", code:c.k, b, m, y:+c.y || 0, aed, usd:aed / DB.rate, img:c.tw || (c.th ? c.th + "?w=720" : c.th), pk:c.pk || "",
-    full:DB.repo && c.i ? DB.repo + c.i : "", auc:c.a, short:shortAuc(c.a), branch:c.r, time:c.t, page:c.g,
+    full:c.i ? "/ci/" + String(c.i).replace(/^car_images\//, "").split("/").map(encodeURIComponent).join("/") : "", auc:c.a, short:shortAuc(c.a), branch:c.r, time:c.t, page:c.g,
     x:Array.isArray(c.x) ? c.x : [], xn:+c.xn || 0, xp:+c.xp || 0};
 }
 const PH = "data:image/svg+xml," + encodeURIComponent(
