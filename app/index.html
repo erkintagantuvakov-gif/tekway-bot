@@ -1064,7 +1064,7 @@ function renderInfo() {
     '<div class="lrow"><div class="ic">' + ic("clock") + '</div>Maglumat<span>' + fmtDate(DB.date) + ' · ' + ITEMS.auc.length + ' maşyn</span></div></div>' +
     /* 02.12 (Erkin): programmanyň içinden giriş - parol serwerde barlanýar, müşderä zyýany ýok */
     '<button id="admIn" style="display:block;margin:22px auto 6px;padding:8px 14px;color:var(--muted);font-size:12.5px;font-weight:600">' +
-      (getTok() ? "🔒 Admin paneli" : "🔒 Işgärler üçin giriş") + '</button>';
+      (getTok() ? "👤 " + esc((getMe() || {}).name || "Admin") + (isAdm() ? " · Admin paneli" : " · Şahsy kabinet") : "🔒 Giriş / Şahsy kabinet") + '</button>';
   $("#admIn").onclick = () => { location.hash = "#admin"; };
   if ($("#instRow")) $("#instRow").onclick = doInstall;
   $("#shareRow").onclick = shareApp;
@@ -1156,7 +1156,8 @@ function closeLb(silent) {
 let VINS = null;
 function loadVins() {
   if (!getTok()) { VINS = null; return Promise.resolve(); }
-  return fetch("/api/admin/vin", {headers:{"X-Tek-Token":getTok()}}).then(r => r.status === 401 ? (setTok(""), null) : r.json())
+  fetch("/api/me", {headers:{"X-Tek-Token":getTok()}}).then(r => r.status === 401 ? (setTok(""), null) : r.json()).then(j => { if (j && j.user) setMe(j.user); }).catch(() => {});
+  return fetch("/api/vin", {headers:{"X-Tek-Token":getTok()}}).then(r => r.status === 401 ? (setTok(""), null) : r.status === 403 ? null : r.json())
     .then(j => { VINS = j && j.cars ? j.cars : null; }).catch(() => {});
 }
 function vinBox(it, v) {
@@ -1310,14 +1311,19 @@ const LOCS = ["Dubaý, Al Aweer", "Dubaý, Ras Al Khor", "Şarja, Souq Al Haraj"
 const COLORS = ["Ak", "Gara", "Kümüş", "Çal", "Gök", "Gyzyl", "Goňur", "Bej", "Ýaşyl", "Başga"];
 const BRANDS = ["Toyota", "Lexus", "Hyundai", "Kia", "Nissan", "Honda", "Mercedes-Benz", "BMW", "Genesis", "Chevrolet", "Ford", "Mazda", "Mitsubishi", "Volkswagen", "Audi", "Infiniti", "Başga"];
 const getTok = () => { try { return localStorage.getItem("tek-at") || ""; } catch (e) { return ""; } };
-const setTok = t => { try { t ? localStorage.setItem("tek-at", t) : localStorage.removeItem("tek-at"); } catch (e) {} };
+const setTok = t => { try { t ? localStorage.setItem("tek-at", t) : (localStorage.removeItem("tek-at"), localStorage.removeItem("tek-me")); } catch (e) {} };
+/* 03.12: ulanyjy (admin / işgär / müşderi) */
+const getMe = () => { try { return JSON.parse(localStorage.getItem("tek-me") || "null"); } catch (e) { return null; } };
+const setMe = u => { try { u ? localStorage.setItem("tek-me", JSON.stringify(u)) : localStorage.removeItem("tek-me"); } catch (e) {} };
+const isAdm = () => { const m = getMe(); return !!getTok() && (!m || m.role === "admin"); };
+const ROLE_TK = {admin:"Admin", isgar:"Işgär", musderi:"Müşderi"};
 const phUrl = f => /^(data:|\/|https?:)/.test(f) ? f : "/m/" + f;
 async function api(path, body, raw) {
   const o = {method: body === undefined ? "GET" : "POST", headers: {"X-Tek-Token": getTok()}};
   if (body !== undefined) { if (raw) { o.body = body; o.headers["Content-Type"] = "application/octet-stream"; } else { o.body = JSON.stringify(body); o.headers["Content-Type"] = "application/json"; } }
   const r = await fetch(path, o);
   let j = {}; try { j = await r.json(); } catch (e) {}
-  if (r.status === 401 && path !== "/api/admin/login") { setTok(""); ADM = "login"; renderAdmin(); throw new Error("giriş"); }
+  if (r.status === 401 && path !== "/api/login") { setTok(""); ADM = "login"; renderAdmin(); throw new Error("giriş"); }
   if (!r.ok) throw new Error(j.err || ("Ýalňyşlyk " + r.status));
   return j;
 }
@@ -1326,9 +1332,9 @@ async function loadAdmList() { const j = await api("/api/admin/market"); ADMLIST
 function openAdmin() {
   $(".top0").hidden = true; $("#hTools").hidden = true; $(".tabbar").hidden = true;
   document.body.style.paddingBottom = "0";
-  ADM = getTok() ? "dash" : "login";
-  if (ADM === "dash") loadAdmList().then(renderAdmin).catch(() => {}); else renderAdmin();
-  if (ADM === "dash") $("#view").innerHTML = admBar("Admin paneli", false) + '<div class="adm" style="color:var(--muted)">Ýüklenýär…</div>';
+  ADM = !getTok() ? "login" : isAdm() ? "dash" : "cab";
+  if (ADM === "dash") { $("#view").innerHTML = admBar("Admin paneli", false) + '<div class="adm" style="color:var(--muted)">Ýüklenýär…</div>'; loadAdmList().then(renderAdmin).catch(() => {}); }
+  else renderAdmin();
 }
 function closeAdmin() {
   ADM = null; $(".top0").hidden = false; $(".tabbar").hidden = false; document.body.style.paddingBottom = "";
@@ -1341,19 +1347,30 @@ const admBar = (title, back) => '<div class="ovbar"><div class="in"><button clas
 function renderAdmin() {
   const v = $("#view"); v.className = ""; v.style.padding = "0";
   if (ADM === "login") {
-    v.innerHTML = admBar("Admin", false) + '<div class="pin"><svg viewBox="0 0 784 488"><use href="#tekLogo"/></svg><h2>Admin paneli</h2><p>Paroly ýazyň</p>' +
-      '<input class="inp" id="pinIn" type="password" autocomplete="current-password"><button class="abtn" id="pinGo" style="width:100%">Girmek</button><div id="pinErr" style="color:#FF5A64;font-size:13px;margin-top:10px;min-height:18px"></div></div>';
+    v.innerHTML = admBar("Giriş", false) + '<div class="pin"><svg viewBox="0 0 784 488"><use href="#tekLogo"/></svg><h2>Giriş</h2><p>TEK beren login we parolyňyz</p>' +
+      '<input class="inp" id="lgIn" autocomplete="username" autocapitalize="none" placeholder="Login" style="margin-bottom:10px">' +
+      '<input class="inp" id="pinIn" type="password" autocomplete="current-password" placeholder="Parol"><button class="abtn" id="pinGo" style="width:100%">Girmek</button>' +
+      '<div id="pinErr" style="color:#FF5A64;font-size:13px;margin-top:10px;min-height:18px"></div>' +
+      '<p style="font-size:12.5px;color:var(--muted);margin-top:14px">Hasap ýokmy? TEK bilen habarlaşyň — hasaby biz açýarys.</p></div>';
     const go = async () => {
       $("#pinErr").textContent = "";
-      try { const j = await api("/api/admin/login", {p: $("#pinIn").value}); setTok(j.t); await Promise.all([loadAdmList(), loadVins()]); ADM = "dash"; renderAdmin(); }
-      catch (e) { $("#pinErr").textContent = e.message; $("#pinIn").value = ""; }
+      try {
+        const j = await api("/api/login", {login: $("#lgIn").value.trim(), p: $("#pinIn").value}); setTok(j.t); setMe(j.user);
+        await loadVins();
+        if (j.user.role === "admin") { await loadAdmList(); ADM = "dash"; } else ADM = "cab";
+        renderAdmin();
+      } catch (e) { $("#pinErr").textContent = e.message; $("#pinIn").value = ""; }
     };
+    $("#lgIn").onkeydown = e => { if (e.key === "Enter") $("#pinIn").focus(); };
     $("#pinGo").onclick = go; $("#pinIn").onkeydown = e => { if (e.key === "Enter") go(); };
-    $("#aBack").onclick = closeAdmin; setTimeout(() => $("#pinIn").focus(), 50);
+    $("#aBack").onclick = closeAdmin; setTimeout(() => $("#lgIn").focus(), 50);
     return;
   }
   if (ADM === "form") return renderForm();
   if (ADM === "vin") return renderVinList();
+  if (ADM === "cab") return renderCab();
+  if (ADM === "users") return renderUsers();
+  if (ADM === "uform") return renderUForm();
   /* ---- dashboard ---- */
   const list = ADMLIST;
   const onSale = list.filter(x => x.status !== "Satyldy"), sold = list.filter(x => x.status === "Satyldy");
@@ -1363,7 +1380,8 @@ function renderAdmin() {
     (ADMPERS ? "" : '<div class="warn" style="margin-bottom:14px">' + ic("alert") + '<div><b>Serwer diski birikdirilmedi.</b> Goşulan maşynlar täze deploýda pozulyp biler. Pawele aýdyň.</div></div>') +
     '<div class="stats">' + stat("Şu günki auksion", ITEMS.auc.length, fmtDate(DB.date) + " · awtomat") + stat("Halanlar", FAV.size, "şu enjamda ♡ basylan") +
     stat("Dubaý bazary", onSale.length, "satuwda") + stat("Satyldy", sold.length, soldWk + " sany şu hepde") + '</div>' +
-    '<div class="arow2"><button class="abtn" id="aVin" style="flex:1">🔒 Auksion VIN-leri' + (VINS ? ' (' + Object.keys(VINS).length + ')' : '') + '</button></div>' +
+    '<div class="arow2"><button class="abtn" id="aVin" style="flex:1">🔒 Auksion VIN-leri' + (VINS ? ' (' + Object.keys(VINS).length + ')' : '') + '</button>' +
+    '<button class="abtn ghost" id="aUsr">👥 Ulanyjylar</button></div>' +
     '<h3 style="font:800 17px var(--display);margin:18px 0 10px">Dubaý bazary</h3>' +
     '<div class="arow2"><button class="abtn" id="aAdd">' + ic("car") + 'Maşyn goş</button><button class="abtn ghost" id="aExp">' + ic("share") + 'Ätiýaçlyk (JSON)</button>' +
     '<button class="abtn ghost" id="aOut">Çykmak</button></div>' +
@@ -1389,6 +1407,7 @@ function renderAdmin() {
   $("#aExp").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(list, null, 1)], {type:"application/json"})); a.download = "tek_dubay_bazary_" + new Date().toISOString().slice(0, 10) + ".json"; a.click(); };
   $("#aOut").onclick = () => { setTok(""); VINS = null; closeAdmin(); };
   $("#aVin").onclick = async () => { if (!VINS) await loadVins(); ADM = "vin"; renderAdmin(); };
+  $("#aUsr").onclick = async () => { try { USERS = (await api("/api/admin/users")).users || []; ADM = "users"; renderAdmin(); } catch (e) { toast(e.message); } };
   $("#aBack").onclick = closeAdmin;
 }
 
@@ -1404,9 +1423,62 @@ function renderVinList() {
       '<span style="display:block;font-family:ui-monospace,monospace;color:var(--fg)">' + esc(r.x.v || "—") + '</span><span style="display:block">' + esc(r.k + " · " + r.it.short + (r.it.page ? " · sah. " + r.it.page : "")) + '</span></div>' +
       '<button class="abtn ghost sm" data-open="' + esc(r.k) + '">Aç</button></div>').join("") +
     (rows.length ? "" : '<div class="empty">VIN entek ýok — West, Marhaba we Gulf Cars kataloglary işlenende goşulýar.</div>') + '</div></div>';
-  $("#aBack").onclick = () => { ADM = "dash"; renderAdmin(); };
+  $("#aBack").onclick = () => { ADM = isAdm() ? "dash" : "cab"; renderAdmin(); };
   $("#vQ").oninput = () => { const q = $("#vQ").value.toLowerCase().trim(); $("#vL").querySelectorAll("[data-k]").forEach(el => el.style.display = !q || el.dataset.s.includes(q) ? "" : "none"); };
   $("#vL").querySelectorAll("[data-open]").forEach(b => b.onclick = () => { const k = b.dataset.open; closeAdmin(); setTimeout(() => openDetail("a:" + k), 60); });
+}
+
+/* 03.12: şahsy kabinet (müşderi / işgär) */
+function renderCab() {
+  const v = $("#view"), me = getMe() || {};
+  v.innerHTML = admBar("Şahsy kabinet", false) + '<div class="adm">' +
+    '<div class="ibox" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Salam, ' + esc(me.name || me.login || "") + '!</h3>' +
+    '<div style="color:var(--muted);font-size:13px">' + esc(ROLE_TK[me.role] || "") + ' · login: ' + esc(me.login || "") + '</div></div>' +
+    (VINS ? '<div class="arow2"><button class="abtn" id="cVin" style="flex:1">🔒 Auksion VIN-leri (' + Object.keys(VINS).length + ')</button></div>' : '') +
+    '<div class="ibox" style="margin-top:14px"><h3>Maşynlarym</h3><div style="color:var(--muted);font-size:14px;line-height:1.5">' +
+    'Satyn alan maşynlaryňyzyň haýsy tapgyrdadygy (auksion, töleg, ussahana, ýolda, gümrük) şu ýerde görüner. Bu bölüm ýakynda açylýar.</div></div>' +
+    '<div class="arow2" style="margin-top:14px"><button class="abtn ghost" id="cHome">' + ic("car") + 'Maşynlara geç</button><button class="abtn ghost" id="cOut">Çykmak</button></div></div>';
+  $("#aBack").onclick = closeAdmin; $("#cHome").onclick = closeAdmin;
+  $("#cOut").onclick = () => { setTok(""); VINS = null; closeAdmin(); };
+  if ($("#cVin")) $("#cVin").onclick = () => { ADM = "vin"; renderAdmin(); };
+}
+/* 03.12: ulanyjylar (diňe admin) */
+let USERS = [], UF = null;
+function renderUsers() {
+  const v = $("#view");
+  v.innerHTML = admBar("Ulanyjylar · " + USERS.length, true) + '<div class="adm">' +
+    '<div class="arow2"><button class="abtn" id="uAdd">+ Täze ulanyjy</button></div>' +
+    '<div class="lst">' + USERS.map(u => '<div class="li' + (u.active ? '' : ' sold') + '"><div class="n" style="margin-left:4px"><b>' + esc(u.name || u.login) + '</b>' +
+      '<span>' + esc(ROLE_TK[u.role] || u.role) + ' · ' + esc(u.login) + (u.phone ? ' · ' + esc(u.phone) : '') + (u.vin ? ' · 🔒 VIN' : '') + (u.active ? '' : ' · ýapyk') + '</span></div>' +
+      '<button class="abtn ghost sm" data-ue="' + esc(u.id) + '">Düzet</button></div>').join("") + '</div>' +
+    (USERS.length ? '' : '<div class="empty">Entek ulanyjy ýok. «Täze ulanyjy» basyp müşderi ýa-da işgär goşuň.</div>') + '</div>';
+  $("#aBack").onclick = () => { ADM = "dash"; renderAdmin(); };
+  $("#uAdd").onclick = () => { UF = {login:"", name:"", phone:"", role:"musderi", vin:false, active:true, note:"", isNew:true}; ADM = "uform"; renderAdmin(); };
+  v.querySelectorAll("[data-ue]").forEach(b => b.onclick = () => { UF = Object.assign({}, USERS.find(u => u.id === b.dataset.ue)); ADM = "uform"; renderAdmin(); });
+}
+function renderUForm() {
+  const v = $("#view"), x = UF;
+  const fld = (l, h) => '<div class="fld"><label>' + l + '</label>' + h + '</div>';
+  const inp = (id, val, ph, extra) => '<input class="inp" id="' + id + '" value="' + esc(val || "") + '" placeholder="' + ph + '" ' + (extra || "") + '>';
+  const chk = (id, on, t) => '<label style="display:flex;gap:10px;align-items:center;margin:10px 0;font-weight:600"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + ' style="width:20px;height:20px">' + t + '</label>';
+  v.innerHTML = admBar(x.isNew ? "Täze ulanyjy" : (x.name || x.login), true) + '<div class="adm">' +
+    '<div class="f2">' + fld("Ady", inp("uN", x.name, "Merdan")) + fld("Telefon", inp("uP", x.phone, "+993 6…", 'inputmode="tel"')) + '</div>' +
+    '<div class="f2">' + fld("Login", inp("uL", x.login, "merdan", 'autocapitalize="none"')) + fld(x.isNew ? "Parol" : "Täze parol (boş = üýtgemez)", inp("uW", "", "azyndan 6 belgi", 'autocomplete="new-password"')) + '</div>' +
+    fld("Roly", '<select class="inp" id="uR">' + ["musderi", "isgar", "admin"].map(r => '<option value="' + r + '"' + (x.role === r ? ' selected' : '') + '>' + ROLE_TK[r] + '</option>').join("") + '</select>') +
+    chk("uV", x.vin, "🔒 Auksion VIN-lerini görüp bilýär") + chk("uA", x.active !== false, "Hasap açyk (aýyrsaňyz girip bilmez)") +
+    fld("Bellik (diňe admin görýär)", '<textarea class="inp" id="uT">' + esc(x.note || "") + '</textarea>') +
+    '<div class="arow2"><button class="abtn" id="uS" style="flex:1">' + ic("check") + 'Ýatda sakla</button>' + (x.isNew ? '' : '<button class="abtn danger" id="uD">Poz</button>') + '</div>' +
+    '<div style="font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.5">Login we paroly müşderä özüňiz iberiň. Müşderi «Habarlaşmak → Giriş» arkaly girýär.</div></div>';
+  $("#aBack").onclick = () => { ADM = "users"; renderAdmin(); };
+  $("#uS").onclick = async () => {
+    const g = id => $("#" + id).value.trim();
+    const body = {id:x.id || "", name:g("uN"), phone:g("uP"), login:g("uL"), p:$("#uW").value, role:$("#uR").value, vin:$("#uV").checked, active:$("#uA").checked, note:g("uT")};
+    try { await api("/api/admin/user", body); USERS = (await api("/api/admin/users")).users || []; toast("Ýatda saklandy"); ADM = "users"; renderAdmin(); } catch (e) { toast(e.message); }
+  };
+  const d = $("#uD"); if (d) d.onclick = async () => {
+    if (!d.dataset.c) { d.dataset.c = "1"; d.textContent = "Hakykatdanam poz?"; return; }
+    try { await api("/api/admin/user_del", {id:x.id}); USERS = (await api("/api/admin/users")).users || []; ADM = "users"; renderAdmin(); } catch (e) { toast(e.message); }
+  };
 }
 
 function renderForm() {

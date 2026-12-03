@@ -177,20 +177,84 @@ def _akey():
     return hashlib.sha256(("tek-adm|" + pw).encode()).digest() if len(pw) >= 6 else b""
 
 
-def tok_make():
-    exp = str(int(time.time()) + 30 * 86400)
-    sig = hmac.new(_akey(), exp.encode(), hashlib.sha256).hexdigest()[:32]
-    return exp + "." + sig
+# ===== 03.12: ULANYJY HASAPLARY (Erkin rugsat berýär; özbaşdak hasap açmak ýok) =====
+# rollar: admin (doly), isgar (işgär), musderi (şahsy kabinet). VIN: admin ýa-da "vin": true.
+UJSON = os.path.join("/data" if os.path.isdir("/data") else os.path.join(ROOT, "_market"), "users.json")
+_ulock = threading.Lock()
+SUPER = {"id": "0", "login": "admin", "name": "Admin", "role": "admin", "vin": True, "active": True, "tv": 0}
+ROLES = ("admin", "isgar", "musderi")
+LOGIN_RE = re.compile(r"^[A-Za-z0-9._@+-]{3,40}$")
+
+
+def u_load():
+    try:
+        return json.load(open(UJSON, encoding="utf-8"))
+    except Exception:
+        return []
+
+
+def u_save(lst):
+    os.makedirs(os.path.dirname(UJSON), exist_ok=True)
+    tmp = UJSON + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(lst, f, ensure_ascii=False)
+    os.replace(tmp, UJSON)
+
+
+def pw_hash(p):
+    salt = secrets.token_bytes(16)
+    return "pbkdf2$%s$%s" % (salt.hex(), hashlib.pbkdf2_hmac("sha256", p.encode(), salt, 200000).hex())
+
+
+def pw_ok(p, stored):
+    try:
+        _, salt, h = stored.split("$")
+        return hmac.compare_digest(hashlib.pbkdf2_hmac("sha256", str(p).encode(), bytes.fromhex(salt), 200000).hex(), h)
+    except Exception:
+        return False
+
+
+def u_pub(u):
+    return {k: u.get(k) for k in ("id", "login", "name", "phone", "role", "vin", "active", "created", "note")}
+
+
+def tok_make(u=None):
+    u = u or SUPER
+    msg = "%s.%s.%s" % (u["id"], int(u.get("tv") or 0), int(time.time()) + 30 * 86400)
+    return msg + "." + hmac.new(_akey(), msg.encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def tok_user(t):
+    k = _akey()
+    if not k or not t:
+        return None
+    try:
+        parts = t.split(".")
+        if len(parts) == 2:                       # köne admin tokeni (02.12)
+            uid, tv, (exp, sig) = "0", "0", parts
+            msg = exp
+        else:
+            uid, tv, exp, sig = parts
+            msg = "%s.%s.%s" % (uid, tv, exp)
+        if int(exp) < time.time() or not hmac.compare_digest(sig, hmac.new(k, msg.encode(), hashlib.sha256).hexdigest()[:32]):
+            return None
+    except Exception:
+        return None
+    if uid == "0":
+        return SUPER
+    u = next((x for x in u_load() if x.get("id") == uid), None)
+    if not u or not u.get("active") or str(int(u.get("tv") or 0)) != tv:
+        return None
+    return u
 
 
 def tok_ok(t):
-    k = _akey()
-    try:
-        exp, sig = (t or "").split(".", 1)
-        return bool(k) and int(exp) > time.time() and hmac.compare_digest(
-            sig, hmac.new(k, exp.encode(), hashlib.sha256).hexdigest()[:32])
-    except Exception:
-        return False
+    u = tok_user(t)
+    return bool(u) and u.get("role") == "admin"
+
+
+def can_vin(u):
+    return bool(u) and (u.get("role") == "admin" or bool(u.get("vin")))
 
 
 def m_clean(r, old):
@@ -337,9 +401,21 @@ class H(http.server.SimpleHTTPRequestHandler):
                     return
         if path == "/api/market":
             return self._json(200, {"cars": m_public()})
-        if path == "/api/admin/vin":
+        if path == "/api/me":
+            u = tok_user(self.headers.get("X-Tek-Token"))
+            if not u:
+                return self._json(401, {"err": "giriş gerek"})
+            return self._json(200, {"user": u_pub(u)})
+        if path == "/api/admin/users":
             if not tok_ok(self.headers.get("X-Tek-Token")):
                 return self._json(401, {"err": "giriş gerek"})
+            return self._json(200, {"users": [u_pub(x) for x in u_load()]})
+        if path in ("/api/admin/vin", "/api/vin"):
+            u = tok_user(self.headers.get("X-Tek-Token"))
+            if not u:
+                return self._json(401, {"err": "giriş gerek"})
+            if not can_vin(u):
+                return self._json(403, {"err": "VIN rugsady ýok"})
             g = gizlin()
             cars = {k: {"v": v.get("v", ""), "l": v.get("l", ""), "u": v.get("u", ""), "n": v.get("n", 0)}
                     for k, v in (g.get("cars") or {}).items()}
@@ -443,28 +519,70 @@ class H(http.server.SimpleHTTPRequestHandler):
         if n > 4 * 1024 * 1024:
             return self._json(413, {"err": "faýl uly"})
         raw = self.rfile.read(n) if n else b""
-        if path == "/api/admin/login":
+        if path in ("/api/admin/login", "/api/login"):
             ip = self._ip()
             now = time.time()
             fl = [t for t in _fails.get(ip, []) if now - t < 900]
             if len(fl) >= 6:
                 return self._json(429, {"err": "Köp synanyşyk. 15 minutdan soň gaýtadan."})
             try:
-                pw = json.loads(raw or b"{}").get("p", "")
+                jb = json.loads(raw or b"{}")
             except Exception:
-                pw = ""
+                jb = {}
+            pw, lg = str(jb.get("p", "")), str(jb.get("login", "")).strip().lower()
             real = os.environ.get("TEK_ADMIN_PASS", "")
-            if len(real) >= 6 and hmac.compare_digest(str(pw).encode(), real.encode()):
+            user = None
+            if lg in ("", "admin") and len(real) >= 6 and hmac.compare_digest(pw.encode(), real.encode()):
+                user = SUPER
+            elif lg:
+                c = next((x for x in u_load() if str(x.get("login", "")).lower() == lg and x.get("active")), None)
+                if c and pw_ok(pw, c.get("ph", "")):
+                    user = c
+            if user:
                 _fails.pop(ip, None)
-                return self._json(200, {"t": tok_make(), "persistent": m_persistent()})
+                return self._json(200, {"t": tok_make(user), "user": u_pub(user), "persistent": m_persistent()})
             fl.append(now)
             _fails[ip] = fl
             time.sleep(1)
-            return self._json(401, {"err": "Parol nädogry"})
+            return self._json(401, {"err": "Login ýa-da parol nädogry"})
         if not path.startswith("/api/admin/"):
             return self._json(404, {"err": "ýok"})
         if not tok_ok(self.headers.get("X-Tek-Token")):
             return self._json(401, {"err": "giriş gerek"})
+        if path in ("/api/admin/user", "/api/admin/user_del"):
+            try:
+                b = json.loads(raw or b"{}")
+            except Exception:
+                return self._json(400, {"err": "nädogry maglumat"})
+            with _ulock:
+                lst = u_load()
+                old = next((x for x in lst if x.get("id") == str(b.get("id") or "")), None)
+                if path == "/api/admin/user_del":
+                    if not old:
+                        return self._json(404, {"err": "tapylmady"})
+                    lst.remove(old)
+                    u_save(lst)
+                    return self._json(200, {"ok": 1})
+                lg = str(b.get("login", "")).strip()
+                if not LOGIN_RE.match(lg) or lg.lower() == "admin":
+                    return self._json(400, {"err": "Login 3–40 harp/san bolmaly (boşluksyz)"})
+                if any(str(x.get("login", "")).lower() == lg.lower() for x in lst if x is not old):
+                    return self._json(400, {"err": "Bu login eýýäm bar"})
+                role = b.get("role") if b.get("role") in ROLES else "musderi"
+                p = str(b.get("p") or "")
+                if (not old or p) and len(p) < 6:
+                    return self._json(400, {"err": "Parol azyndan 6 belgi"})
+                rec = old or {"id": secrets.token_hex(6), "created": int(time.time() * 1000), "tv": 0}
+                rec.update({"login": lg, "name": str(b.get("name") or "")[:60], "phone": str(b.get("phone") or "")[:30],
+                            "role": role, "vin": bool(b.get("vin")) or role == "admin", "active": b.get("active", True) is not False,
+                            "note": str(b.get("note") or "")[:300]})
+                if p:
+                    rec["ph"] = pw_hash(p)
+                    rec["tv"] = int(rec.get("tv") or 0) + (1 if old else 0)   # parol üýtgese köne girişler ýapylýar
+                if not old:
+                    lst.append(rec)
+                u_save(lst)
+                return self._json(200, {"ok": 1, "user": u_pub(rec)})
         if path == "/api/admin/photo":
             if not (raw[:3] == b"\xff\xd8\xff" or (raw[:4] == b"RIFF" and raw[8:12] == b"WEBP")):
                 return self._json(400, {"err": "diňe JPG/WebP"})
