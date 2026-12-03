@@ -56,5 +56,18 @@
       "tanalmady (marka/yyl tapylmady)": 1
     },
     "time": "02:33"
+  },
+  {
+    "pdf": "PUSH_20261203_hemme_surat.pdf",
+    "auction": "PUSH_20261203_hemme_surat",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "09:11"
   }
 ]

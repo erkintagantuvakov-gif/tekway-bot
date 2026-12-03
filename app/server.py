@@ -211,6 +211,73 @@ def m_clean(r, old):
     return rec
 
 
+# 03.12: auksion maşynlarynyň ÄHLI suratlary - çeşmeden alyp Railway diskinde keşlenýär (/p/<kod>/<i>)
+PCACHE = "/data/pcache" if os.path.isdir("/data") else os.path.join(ROOT, "_market", "pcache")
+_plock = {}
+_plock_g = threading.Lock()
+
+
+def _pcache_arassala(keep):
+    try:
+        for d in os.listdir(PCACHE):
+            if d not in keep:
+                p = os.path.join(PCACHE, d)
+                for f in os.listdir(p):
+                    try:
+                        os.remove(os.path.join(p, f))
+                    except Exception:
+                        pass
+                try:
+                    os.rmdir(p)
+                except Exception:
+                    pass
+    except Exception:
+        pass
+
+
+def proksi_surat(code, i):
+    g = gizlin()
+    v = (g.get("cars") or {}).get(code) or {}
+    ph = v.get("ph") or []
+    if not (0 <= i < len(ph)):
+        return None
+    day = re.sub(r"[^0-9]", "", str(g.get("date", ""))) or "x"
+    d = os.path.join(PCACHE, day)
+    fn = os.path.join(d, "%s-%d.jpg" % (code, i))
+    if os.path.isfile(fn):
+        return open(fn, "rb").read()
+    with _plock_g:
+        lk = _plock.setdefault(fn, threading.Lock())
+    with lk:
+        if os.path.isfile(fn):
+            return open(fn, "rb").read()
+        import urllib.request
+        req = urllib.request.Request(ph[i], headers={"User-Agent": "Mozilla/5.0 TEK-Auto-Market"})
+        raw = urllib.request.urlopen(req, timeout=20).read(10 * 1024 * 1024)
+        body = raw
+        try:
+            from PIL import Image
+            import io
+            im = Image.open(io.BytesIO(raw)).convert("RGB")
+            im.thumbnail((1280, 1280))
+            buf = io.BytesIO()
+            im.save(buf, "JPEG", quality=78, optimize=True, progressive=True)
+            body = buf.getvalue()
+        except Exception:
+            if raw[:3] != b"\xff\xd8\xff":
+                return None
+        if not os.path.isdir(d):
+            os.makedirs(d, exist_ok=True)
+            # täze gün - öňki 1 günden köne keşi poz
+            keep = sorted(os.listdir(PCACHE))[-2:]
+            _pcache_arassala(set(keep) | {day})
+        tmp = fn + ".tmp"
+        with open(tmp, "wb") as f:
+            f.write(body)
+        os.replace(tmp, fn)
+        return body
+
+
 def m_next_code(lst):
     n = 0
     for x in lst:
@@ -270,6 +337,28 @@ class H(http.server.SimpleHTTPRequestHandler):
                     return
         if path == "/api/market":
             return self._json(200, {"cars": m_public()})
+        if path == "/api/admin/vin":
+            if not tok_ok(self.headers.get("X-Tek-Token")):
+                return self._json(401, {"err": "giriş gerek"})
+            g = gizlin()
+            cars = {k: {"v": v.get("v", ""), "l": v.get("l", ""), "u": v.get("u", ""), "n": v.get("n", 0)}
+                    for k, v in (g.get("cars") or {}).items()}
+            return self._json(200, {"date": g.get("date", ""), "cars": cars})
+        m = re.match(r"^/p/([A-Za-z0-9_-]{3,24})/(\d{1,2})\.jpg$", path)
+        if m:
+            try:
+                body = proksi_surat(m.group(1), int(m.group(2)))
+            except Exception:
+                body = None
+            if not body:
+                self.send_error(404, "Not found")
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if path == "/api/admin/market":
             if not tok_ok(self.headers.get("X-Tek-Token")):
                 return self._json(401, {"err": "giriş gerek"})
@@ -436,6 +525,8 @@ class H(http.server.SimpleHTTPRequestHandler):
         self.send_header("Content-Security-Policy", CSP)
         if p.startswith("/api/"):
             self.send_header("Cache-Control", "no-store")
+        elif p.startswith("/p/"):
+            self.send_header("Cache-Control", "public, max-age=86400")
         elif p.startswith("/m/"):
             self.send_header("Cache-Control", "public, max-age=604800, immutable")
         elif p.startswith("/x/"):
