@@ -275,6 +275,100 @@ def m_clean(r, old):
     return rec
 
 
+# ===== 03.12: STATISTIKA - öz serwerimizde ýönekeý sanaýjy (daşky hyzmat ýok) =====
+SDIR = os.path.join("/data" if os.path.isdir("/data") else os.path.join(ROOT, "_market"), "stats")
+_slock = threading.Lock()
+_sday = {"d": None, "v": None, "dirty": False}
+ID_RE = re.compile(r"^[a-z0-9]{8,24}$")
+
+
+def _dub_day(t=None):
+    return time.strftime("%Y%m%d", time.gmtime((t or time.time()) + 4 * 3600))
+
+
+def _s_bos():
+    return {"ids": {}, "opens": 0, "views": {}, "wa": {}, "wag": 0, "lab": {}, "lang": {}, "users": {}}
+
+
+def _s_get():
+    """Şu günüň (Dubaý) ýazgysy; _slock içinde çagyrmaly."""
+    day = _dub_day()
+    if _sday["d"] != day:
+        _s_flush()
+        try:
+            v = json.load(open(os.path.join(SDIR, day + ".json"), encoding="utf-8"))
+        except Exception:
+            v = _s_bos()
+        for k, dv in _s_bos().items():
+            v.setdefault(k, dv)
+        _sday.update({"d": day, "v": v, "dirty": False})
+    return _sday["v"]
+
+
+def _s_flush():
+    if _sday["v"] is None or not _sday["dirty"]:
+        return
+    try:
+        os.makedirs(SDIR, exist_ok=True)
+        fn = os.path.join(SDIR, _sday["d"] + ".json")
+        with open(fn + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(_sday["v"], f, ensure_ascii=False)
+        os.replace(fn + ".tmp", fn)
+        _sday["dirty"] = False
+    except Exception:
+        pass
+
+
+def s_ev(e, did="", code="", pwa=False, lang="", user=None):
+    with _slock:
+        v = _s_get()
+        if e == "open":
+            v["opens"] += 1
+            if ID_RE.match(did or "") and len(v["ids"]) < 100000:
+                v["ids"][did] = 2 if pwa else max(1, v["ids"].get(did, 0))
+            if lang in ("tm", "ru", "en"):
+                v["lang"][lang] = v["lang"].get(lang, 0) + 1
+            if user and user.get("id") != "0":
+                v["users"][user.get("login", "?")] = int(time.time())
+        elif e in ("view", "wa") and re.match(r"^[A-Za-z0-9_-]{3,24}$", code or "") and len(v[e if e == "wa" else "views"]) < 5000:
+            d = v["wa"] if e == "wa" else v["views"]
+            d[code] = d.get(code, 0) + 1
+            if code not in v["lab"]:
+                c = cars_by_code().get(code)
+                if c:
+                    v["lab"][code] = "%s %s %s" % (c.get("y", ""), c.get("b", ""), c.get("m", ""))
+        elif e == "wag":
+            v["wag"] += 1
+        _sday["dirty"] = True
+
+
+def s_ozet():
+    with _slock:
+        _s_get()
+        _s_flush()
+        cur = _sday["d"]
+    days = []
+    try:
+        fl = sorted(f for f in os.listdir(SDIR) if re.match(r"^\d{8}\.json$", f))[-14:]
+    except Exception:
+        fl = []
+    week = set()
+    for f in fl:
+        try:
+            v = json.load(open(os.path.join(SDIR, f), encoding="utf-8"))
+        except Exception:
+            continue
+        ids = v.get("ids", {})
+        if f >= sorted(fl)[-7:][0]:
+            week |= set(ids)
+        top = lambda d: sorted(([k, n, v.get("lab", {}).get(k, k)] for k, n in d.items()), key=lambda x: -x[1])[:10]
+        days.append({"d": f[:8], "uv": len(ids), "pwa": sum(1 for x in ids.values() if x == 2), "opens": v.get("opens", 0),
+                     "views": sum(v.get("views", {}).values()), "wa": sum(v.get("wa", {}).values()) + v.get("wag", 0),
+                     "lang": v.get("lang", {}), "users": v.get("users", {}),
+                     "topv": top(v.get("views", {})) if f[:8] == cur else [], "topw": top(v.get("wa", {})) if f[:8] == cur else []})
+    return {"days": days[::-1], "week_uv": len(week)}
+
+
 # ===== 03.12: WOÇER GÖZEGÇILIGI - woçer (Windows) her 5 minutda /api/hb çagyrýar; dymsa Erkine Telegram habary =====
 HB = os.path.join("/data" if os.path.isdir("/data") else os.path.join(ROOT, "_market"), "hb.json")
 HB_MIN = 45
@@ -539,6 +633,10 @@ class H(http.server.SimpleHTTPRequestHandler):
             if not u:
                 return self._json(401, {"err": "giriş gerek"})
             return self._json(200, {"user": u_pub(u)})
+        if path == "/api/admin/stats":
+            if not tok_ok(self.headers.get("X-Tek-Token")):
+                return self._json(401, {"err": "giriş gerek"})
+            return self._json(200, s_ozet())
         if path == "/api/admin/users":
             if not tok_ok(self.headers.get("X-Tek-Token")):
                 return self._json(401, {"err": "giriş gerek"})
@@ -592,6 +690,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             from urllib.parse import parse_qs, quote
             q = parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
             txt = (q.get("t") or [""])[0][:1500]
+            s_ev("wa", code=m.group(1))
             v = gizlin().get("cars", {}).get(m.group(1)) or {}
             vin = (v.get("v") or "").replace("*", "")
             if len(vin) >= 6:
@@ -679,6 +778,14 @@ class H(http.server.SimpleHTTPRequestHandler):
             _fails[ip] = fl
             time.sleep(1)
             return self._json(401, {"err": "Login ýa-da parol nädogry"})
+        if path == "/api/ev":
+            try:
+                b = json.loads(raw[:600] or b"{}")
+                s_ev(str(b.get("e", "")), str(b.get("id", "")), str(b.get("k", "")), bool(b.get("s")), str(b.get("l", "")),
+                     tok_user(self.headers.get("X-Tek-Token")) if self.headers.get("X-Tek-Token") else None)
+            except Exception:
+                pass
+            return self._json(200, {"ok": 1})
         if not path.startswith("/api/admin/"):
             return self._json(404, {"err": "ýok"})
         if not tok_ok(self.headers.get("X-Tek-Token")):
@@ -801,6 +908,14 @@ class H(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+def _s_flusher():
+    while True:
+        time.sleep(30)
+        with _slock:
+            _s_flush()
+
+
+threading.Thread(target=_s_flusher, daemon=True).start()
 threading.Thread(target=gozegci, daemon=True).start()
 print("TEK Auto Market serwer, port", PORT)
 http.server.ThreadingHTTPServer(("", PORT), H).serve_forever()

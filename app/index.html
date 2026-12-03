@@ -502,6 +502,7 @@ html,body{overflow-x:clip}
       <svg class="logo" id="hLogo" viewBox="0 0 784 488" role="img" aria-label="TEK Auto Market"><use href="#tekLogo"/></svg>
       <div class="ttl-tab" id="hTitle" hidden></div>
       <button class="inst" id="instBtn" hidden><svg class="i"><use href="#i-add"/></svg>Ekrana goş</button>
+      <button class="hshare" id="langBtn" data-ni aria-label="Dil / Язык" style="font:800 12.5px var(--display);width:auto;padding:0 11px"></button>
       <button class="hshare" id="appShare" aria-label="Programmany paýlaş"><svg class="i"><use href="#i-share"/></svg></button>
       <div class="tmeta" id="hMeta"><b id="mDate">—</b><span id="mSum">ýüklenýär…</span></div>
     </div>
@@ -606,6 +607,109 @@ function mBase(b, m) {
   return w;
 }
 const mb = it => it._mb != null ? it._mb : (it._mb = mBase(it.b, it.m));
+/* ===== 03.12: DIL (tm / ru) + STATISTIKA ===== */
+let LANG = "tm"; try { LANG = localStorage.getItem("tek-lang") === "ru" ? "ru" : "tm"; } catch (e) {}
+document.documentElement.lang = LANG === "ru" ? "ru" : "tk";
+function setLang(l) { try { localStorage.setItem("tek-lang", l); } catch (e) {} location.reload(); }
+let DID = ""; try { DID = localStorage.getItem("tek-id") || ""; if (!DID) { DID = (Math.random().toString(36).slice(2) + Date.now().toString(36)).slice(0, 18); localStorage.setItem("tek-id", DID); } } catch (e) {}
+function ev(e, k) {
+  try {
+    const st = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    const h = {"Content-Type":"application/json"}; let t = ""; try { t = localStorage.getItem("tek-at") || ""; } catch (x) {}
+    if (t) h["X-Tek-Token"] = t;
+    fetch("/api/ev", {method:"POST", headers:h, keepalive:true, body:JSON.stringify({e, k:k || "", id:DID, s:st, l:LANG})}).catch(() => {});
+  } catch (x) {}
+}
+/* ===== 03.12: RUS DILI. Usul: sahypa türkmençe gurulýar, soň ekrandaky ýazgylar sözlük boýunça rusça çalşylýar.
+   Täze ýazgy goşulsa we sözlükde ýok bolsa - türkmençe galýar (programma bozulmaýar). Admin bölümi terjime edilmeýär. ===== */
+const RU = {
+"Ekrana goş":"На экран","Dubaý auksion":"Аукцион Дубай","Dubaý bazary":"Рынок Дубая","Ýakynda":"Скоро","Süzgüç":"Фильтр",
+"Şu günki auksionlar":"Аукционы сегодня","Düýnki auksionlar":"Вчерашние аукционы","Hemmesi":"Все","Çalt gözleg":"Быстрый поиск","maşyn":"авто",
+"Başlangyç baha ýok":"Без стартовой цены","0 AED-den başlaýar":"торги с 0 AED","Auksion 0 AED-den başlaýar":"Торги начинаются с 0 AED",
+"Maşynlar":"Машины","Halanlarym":"Избранное","Habarlaşmak":"Контакты","Profil":"Профиль",
+"Programmany paýlaş":"Поделиться приложением","Marka, model ýa kod…":"Марка, модель или код…","Arassala":"Сбросить","Çepe":"Влево","Saga":"Вправо",
+"Tertip":"Сортировка","Görnüşi üýtget":"Изменить вид","Halanlaryma goş":"В избранное","Ýokary":"Наверх",
+"Täzeden köne":"Сначала новые","Köneden täze":"Сначала старые","Arzandan gymmada":"Сначала дешёвые","Gymmatdan arzana":"Сначала дорогие",
+"Hemmesini aýyr":"Сбросить всё","Hiç zat tapylmady":"Ничего не найдено","Başga söz ýazyň ýa süzgüji aýyryň.":"Измените запрос или сбросьте фильтр.",
+"Süzgüji arassala":"Сбросить фильтр","Auksion":"Аукцион","Ýyl":"Год","2022 we täze":"2022 и новее","Marka":"Марка",
+"Markany saýlaň — aşagynda modelleri çykar. Model saýlamasaňyz, ähli modeller görkezilýär.":"Выберите марку — ниже появятся модели. Если модель не выбрана, показываются все модели.",
+"Ýap":"Закрыть","Marka ýa model gözle":"Поиск марки или модели","Şundan":"От","Şuňa çenli":"До","Maşyn ýok":"Нет машин",
+"Baha":"Цена","10 müňe çenli":"до 10 тыс.","10–20 müň":"10–20 тыс.","20–40 müň":"20–40 тыс.","40 müňden ýokary":"от 40 тыс.","Iň az $":"Мин. $","Iň köp $":"Макс. $",
+"Dubaýda we Şarjada satuwdaky taýýar maşynlar şu ýerde bolar — bahasy kesgitli, auksionsyz. Häzirlikçe «Dubaý auksion» bölümine serediň.":"Здесь появятся готовые машины в продаже в Дубае и Шардже — с фиксированной ценой, без аукциона. Пока смотрите раздел «Аукцион Дубай».",
+"Dubaý auksiona geç":"Перейти к аукциону","Taýýar maşynlar":"Готовые машины","DUBAÝ BAZARY":"РЫНОК ДУБАЯ",
+"Dubaýda we Şarjada satuwdaky maşynlar · bahasy kesgitli":"Машины в продаже в Дубае и Шардже · цена фиксированная",
+"Başlangyç baha":"Стартовая цена","Bahasy":"Цена","Auksion nähili işleýär?":"Как работает аукцион?",
+"Jemi näçä düşýär, depozit, näçe günde gelýär":"Сколько стоит в итоге, депозит, сроки доставки",
+"Jemi näçä düşýär, depozit, näçe günde gelýär, köp soralýan soraglar":"Сколько стоит в итоге, депозит, сроки доставки, частые вопросы",
+"Ýeri":"Место","Sene":"Дата","Sagat":"Время","Kod":"Код","Ýagdaýy":"Статус","Motor":"Двигатель","Geçen ýoly":"Пробег","Reňki":"Цвет","Bellik":"Примечание",
+"Satuwda":"В продаже","Satyldy":"Продано","SATYLDY":"ПРОДАНО",
+"Baha auksionyň":"Это","başlangyç":"стартовая","bahasy — maşynyň satylýan bahasy däl. Oýunda baha ýokarlanýar.":"цена аукциона — не цена продажи. На торгах цена растёт.",
+"Bu auksion gutardy.":"Этот аукцион завершён.",
+"WhatsApp-da sora":"Спросить в WhatsApp","Yza":"Назад","Paýlaş":"Поделиться","Öňki":"Назад","Indiki":"Вперёд","Jaň et":"Позвонить",
+"Gutardy":"Завершён","Dowam edýär":"Идёт","Auksion dowam edýär":"Аукцион идёт",
+"maşyn saklandy":"авто в избранном","Halan maşynyňyz ýok":"В избранном пусто","Kartdaky ♡ düwmesine basyň — maşyn şu ýerde saklanar.":"Нажмите ♡ на карточке — машина сохранится здесь.","Maşynlara geç":"К машинам",
+"Maşyn saýlamakda, bahasyny hasaplamakda we auksiona gatnaşmakda kömek edýäris. Ýazyň — jogap bereris.":"Поможем выбрать машину, рассчитать стоимость и участвовать в аукционе. Напишите — ответим.",
+"WhatsApp-da ýazmak":"Написать в WhatsApp","Jaň etmek":"Позвонить",
+"Hasabyňyza giriň":"Войдите в аккаунт","Maşynlaryňyzyň ýagdaýyny şahsy kabinetde görüň. Hasaby TEK açýar.":"Следите за своими машинами в личном кабинете. Аккаунт открывает TEK.",
+"Girmek":"Войти","Programma":"Приложение","Telefonyň ekranyna goş":"Добавить на экран телефона","Sazlamalar":"Настройки","Tema":"Тема","Garaňky":"Тёмная","Ýagty":"Светлая","Maglumat":"Данные",
+"Giriş":"Вход","TEK beren login we parolyňyz":"Логин и пароль, которые выдал TEK","Hasap ýokmy? TEK bilen habarlaşyň — hasaby biz açýarys.":"Нет аккаунта? Свяжитесь с TEK — аккаунт открываем мы.",
+"Parol":"Пароль","Login ýa-da parol nädogry":"Неверный логин или пароль","Köp synanyşyk. 15 minutdan soň gaýtadan.":"Слишком много попыток. Повторите через 15 минут.",
+"Şahsy kabinet":"Личный кабинет","Maşynlarym":"Мои машины","Çykmak":"Выйти","Auksion VIN-leri":"VIN с аукционов","Admin paneli":"Админ-панель",
+"Satyn alan maşynlaryňyzyň haýsy tapgyrdadygy (auksion, töleg, ussahana, ýolda, gümrük) şu ýerde görüner. Bu bölüm ýakynda açylýar.":"Здесь будет виден этап ваших купленных машин (аукцион, оплата, мастерская, в пути, таможня). Раздел скоро откроется.",
+"Ssylka göçürildi — islän ýeriňize goýuň":"Ссылка скопирована — вставьте куда нужно","TEK Auto ekrana goşuldy ✓":"TEK Auto добавлен на экран ✓","VIN göçürildi":"VIN скопирован","Çykdyňyz":"Вы вышли",
+"Bu maşynyň auksiony geçdi ýa-da sanawda ýok. Şu günki maşynlar görkezilýär.":"Аукцион этой машины прошёл или её нет в списке. Показаны машины на сегодня.",
+"Ekrana goşmak":"Добавить на экран","Düşnükli":"Понятно",
+"Aşakdaky":"Нажмите кнопку","Paýlaş":"Поделиться","düwmesine basyň (inedördül, ýokary strelkaly).":"внизу (квадрат со стрелкой вверх).",
+"Sanawy aşak süýşüriň we":"Прокрутите список вниз:","saýlaň.":"— выберите.","Ýokarda":"Вверху:","basyň — TEK nyşany ekranyňyzda peýda bolar.":"— нажмите, и значок TEK появится на экране.",
+"Brauzeriň ýokarky burçundaky":"Нажмите меню","(üç nokat) menýusyna basyň.":"(три точки) в углу браузера.","ýa-da":"или",
+"Diňe admin":"Только админ","VIN ýok":"VIN нет","VIN göçür":"Копировать VIN","Auksion saýty ↗":"Сайт аукциона ↗",
+"Maglumat ýüklenmedi":"Данные не загрузились","Maglumat açylmady":"Не удалось открыть данные","Interneti barlap, sahypany täzeden açyň.":"Проверьте интернет и откройте страницу заново.",
+"Dubaý, Al Aweer":"Дубай, Al Aweer","Dubaý, Ras Al Khor":"Дубай, Ras Al Khor","Şarja, Souq Al Haraj":"Шарджа, Souq Al Haraj","Şarja, Sajaa":"Шарджа, Sajaa",
+"Ak":"Белый","Gara":"Чёрный","Kümüş":"Серебристый","Çal":"Серый","Gök":"Синий","Gyzyl":"Красный","Goňur":"Коричневый","Bej":"Бежевый","Ýaşyl":"Зелёный","Başga":"Другой"
+};
+const ROLE_RU = {"Müşderi":"Клиент", "Işgär":"Сотрудник", "Admin":"Админ"};
+const RU_RE = [
+  [/^(\d+) auksion · (\d+) maşyn$/, "$1 аукц. · $2 авто"], [/^(\d+) auksion · (\d+) şahamça$/, "$1 аукц. · $2 филиалов"], [/^(\d+) auksion$/, "$1 аукц."],
+  [/^(\d+) maşyn$/, "$1 авто"], [/^maşyn \/ (\d+)$/, "авто / $1"], [/^(\d\d\.\d\d\.\d{4}) · (\d+) maşyn$/, "$1 · $2 авто"],
+  [/^([\d,]+) AED · başlangyç$/, "$1 AED · старт"],
+  [/^(\d\d:\d\d) · (.+)$/, (m, a, b) => a + " · " + trK(b)],
+  [/^(\d+) sag (\d+) min galdy$/, "осталось $1 ч $2 мин"], [/^(\d+) sag (\d+) min$/, "$1 ч $2 мин"],
+  [/^(\d+) min galdy$/, "осталось $1 мин"], [/^(\d+) min$/, "$1 мин"], [/^(\d+) gün galdy$/, "осталось $1 дн."], [/^(\d+) gün$/, "$1 дн."],
+  [/^Ýene görkez \((\d+)\)$/, "Показать ещё ($1)"], [/^(\d+) maşyny görkez$/, "Показать $1 авто"],
+  [/^(\d\d:\d\d) Dubaý · (\d\d:\d\d) TM$/, "$1 Дубай · $2 Туркм."],
+  [/^(📍 )?(.+), Şarja$/, "$1$2, Шарджа"], [/^(📍 )?(.+), Dubaý$/, "$1$2, Дубай"],
+  [/^Salam, (.+)!$/, "Здравствуйте, $1!"],
+  [/^(Müşderi|Işgär|Admin) · (login: )?(.+)$/, (m, r, l, n) => ROLE_RU[r] + " · " + (l ? "логин: " : "") + n],
+  [/^🔒 Auksion VIN-leri \((\d+)\)$/, "🔒 VIN с аукционов ($1)"], [/^(\d+) ›$/, "$1 ›"],
+  [/^(\d+) halan maşynyň auksiony geçdi — sanawdan aýryldy\.$/, "Аукцион $1 избранных машин прошёл — они убраны из списка."],
+  [/^Şu günki \((\d\d\.\d\d)\) maşynlar irden goşulýar\.$/, "Машины на сегодня ($1) добавятся утром."],
+  [/^Aşakdakylar \S+ \((\d\d\.\d\d)\) auksionlar — olar eýýäm gutardy\.$/, "Ниже — аукционы за $1, они уже завершились."],
+  [/^Auksionlar · (\d\d\.\d\d)$/, "Аукционы · $1"], [/^· (.+) · sah\. (\d+)$/, "· $1 · стр. $2"]
+];
+function trK(k) {
+  const r = RU[k]; if (r !== undefined) return r;
+  for (const [re, rp] of RU_RE) if (re.test(k)) return k.replace(re, rp);
+  return k;
+}
+function trS(s) { const k = s.trim(); if (!k) return s; const r = trK(k); return r === k ? s : s.replace(k, r); }
+function trEl(root) {
+  if (LANG !== "ru" || !root) return;
+  if (root.nodeType === 3) { const p = root.parentElement; if (p && !p.closest("[data-ni],script,style")) { const t = trS(root.nodeValue); if (t !== root.nodeValue) root.nodeValue = t; } return; }
+  if (root.nodeType !== 1 || root.closest("[data-ni]")) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; const L = [];
+  while ((n = w.nextNode())) L.push(n);
+  L.forEach(n => { const p = n.parentElement; if (!p || p.closest("[data-ni],script,style")) return; const t = trS(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; });
+  const at = el => ["placeholder", "aria-label"].forEach(a => { const v = el.getAttribute && el.getAttribute(a); if (v) { const t = trK(v); if (t !== v) el.setAttribute(a, t); } });
+  at(root); root.querySelectorAll("[placeholder],[aria-label]").forEach(el => { if (!el.closest("[data-ni]")) at(el); });
+}
+if (LANG === "ru") {
+  const mo = new MutationObserver(recs => {
+    for (const r of recs) { if (r.type === "characterData") trEl(r.target); else r.addedNodes.forEach(trEl); }
+    mo.takeRecords();
+  });
+  const start = () => { trEl(document.body); mo.observe(document.body, {childList:true, subtree:true, characterData:true}); };
+  document.body ? start() : addEventListener("DOMContentLoaded", start);
+}
 const S = {src:"auc", tab:"cars", q:"", sort:"y-", layout:"grid", F:emptyF(), shown:PAGE};
 let FAV = new Set();
 try { FAV = new Set(JSON.parse(localStorage.getItem("tek-fav") || "[]")); } catch (e) {}
@@ -997,7 +1101,62 @@ const HOW_FAQ = [
   ["Kredit ýa-da bölüp tölemek barmy?", "Biz maşyn alyp satar däl. Biz <b>siziň adyňyzdan auksiona gatnaşýarys</b> we munuň üçin <b>$300 hyzmat hakyny</b> alýarys. Maşynyň bahasy auksiona doly tölenýär, şonuň üçin kredit ýa-da bölüp töläp bolmaýar."],
   ["Auksion sagatlary nähili görkezilýär?", "Her maşynda auksionyň senesi we sagady Dubaý we Türkmenistan wagty bilen ýazylýar (TM wagty Dubaýdan 1 sagat öňde). Auksiona näçe wagt galandygy hem görkezilýär:<br><b>«5 sag 20 min galdy»</b> → <b>«Auksion dowam edýär»</b> (auksion başlady) → gije 00:00-dan soň <b>«Gutardy»</b>."]
 ];
+/* 03.12: "Auksion nähili işleýär" - rusça nusgasy (türkmençesi üýtgese, şuny hem üýtgetmeli) */
+const HOW_A_RU = [
+  "Продавец выставляет машину на аукцион и назначает <b>стартовую цену</b>.",
+  "Аукцион проходит в назначенный день и час <b>в зале, вживую</b>. Машины выходят по одной, по <b>номеру лота</b>.",
+  "Участники повышают цену. Машину выигрывает тот, кто <b>предложил больше всех</b>.",
+  "<b>Green light (зелёный свет) и Red light (красный свет).</b> У каждой машины есть минимальная цена продавца.<br>🔴 <b>Red light</b> — цена ещё не дошла до минимальной. Если торги закончатся так, машина <b>не продаётся</b>.<br>🟢 <b>Green light</b> — цена достаточная. Машина <b>обязательно продаётся</b> тому, кто дал больше всех.",
+  "Вход на аукцион <b>бесплатный</b> — до торгов ничего платить не нужно.",
+  "Сразу после выигрыша нужно оплатить <b>20%</b> от цены, остальное — <b>в течение 3 дней</b>. При желании можно оплатить всё сразу.",
+  "К выигранной цене добавляется <b>5% VAT (налог)</b>."
+];
+const HOW_B_RU = [
+  ["Вы вносите аванс", "<b>20%</b> от цены машины, которую хотите купить, в день аукциона <b>до полудня</b>. Пример: для машины за $10 000 аванс — $2 000. <b>Вся работа начинается после поступления аванса.</b>"],
+  ["Выберите машину", "Нажмите на понравившуюся машину в приложении и на кнопку «Спросить в WhatsApp»."],
+  ["Примерно считаем стоимость и согласуем лимит", "Мы говорим, во сколько примерно обойдётся машина, максимальную цену назначаете вы. Точные расходы становятся известны после того, как машина попадёт в мастерскую."],
+  ["Проверяем машину", "Проверяем машину на месте: повреждения, состояние и документы. Отправляем вам реальные фото и видео машины."],
+  ["Торгуемся на аукционе", "От вашего имени, до согласованной цены."],
+  ["Результат", "✅ <b>Выиграли</b> — аванс входит в цену, остальное нужно оплатить в течение 3 дней. Машина ремонтируется в мастерской (срок зависит от состояния), затем отправляется в Туркменистан.<br>❌ <b>Не выиграли</b> — аванс полностью возвращается или переносится на следующую машину. Мы участвуем за вас, пока машина не будет выиграна. Если машина не выиграна, мы ничего с вас не берём."]
+];
+const HOW_FAQ_RU = [
+  ["Цена на фото — это цена машины?",
+   "Нет. Это цена, с которой <b>начинаются</b> торги. На торгах цена растёт, итоговая цена обычно намного выше. Пример: Toyota Corolla 2024 стартовала <b>с $4 000</b> и была продана <b>за $9 500</b>."],
+  ["За сколько дней приходит машина?", "Сначала машина ремонтируется в мастерской, срок зависит от её состояния. <b>После передачи транспортной компании — 3–4 недели</b> до Туркменистана."],
+  ["Могу ли я участвовать в аукционе сам?", "Большинство этих аукционов проходит в зале, <b>вживую</b>, в некоторых можно участвовать онлайн. Но чтобы оплатить машину за 3 дня, забрать её с аукциона, отремонтировать и отправить в Туркменистан, всё равно нужен человек в ОАЭ. Всё это мы делаем за вас."],
+  ["Есть ли кредит или рассрочка?", "Мы не перепродаём машины. Мы <b>участвуем в аукционе от вашего имени</b> и берём за это <b>$300 за услугу</b>. Цена машины полностью оплачивается аукциону, поэтому кредит или рассрочка невозможны."],
+  ["Как показывается время аукциона?", "У каждой машины указаны дата и время аукциона по Дубаю и по Туркменистану (время ТМ на 1 час впереди Дубая). Также показано, сколько осталось до аукциона:<br><b>«осталось 5 ч 20 мин»</b> → <b>«Аукцион идёт»</b> (аукцион начался) → после 00:00 <b>«Завершён»</b>."]
+];
+function HOWTO_RU() {
+  return '<div data-ni><div class="ibox" id="howto">' +
+    '<h3 class="hh">' + UAE_FLAG + 'Как работает аукцион в Объединённых Арабских Эмиратах?</h3>' +
+    '<ol class="howl">' + HOW_A_RU.map(t => '<li>' + t + '</li>').join("") + '</ol>' +
+    '<div class="hsub">💡 Пример: машина выиграна за $10 000</div>' +
+    '<table class="htab"><tr><th></th><th>Доллар</th><th>AED</th></tr>' +
+    '<tr><td>Выигранная цена</td><td>$10 000</td><td>36 700</td></tr>' +
+    '<tr><td>+ 5% VAT</td><td>$500</td><td>1 835</td></tr>' +
+    '<tr class="tot"><td>Итого аукциону</td><td>$10 500</td><td>38 535</td></tr>' +
+    '<tr><td>Сразу (20%)</td><td>$2 000</td><td>7 340</td></tr>' +
+    '<tr><td>Остальное за 3 дня</td><td>$8 500</td><td>31 195</td></tr></table>' +
+    '<div class="hsub">Как возвращается VAT?</div>' +
+    '<p class="hp">Аукцион выдаёт инвойс «5% VAT оплачен». Этот инвойс мы передаём транспортной компании, которая везёт машину в Туркменистан. Когда машина выезжает из ОАЭ и готов <b>документ о выезде (exit paper)</b>, компания сама получает эти деньги от аукциона. Вы можете получить их двумя способами:</p>' +
+    '<ul class="hul"><li><b>Наличными</b> — компания возвращает вам $500 напрямую.</li><li><b>Вычет из стоимости доставки</b> — пример: если доставка стоит $1 200, вы платите <b>$700</b> ($1 200 − $500).</li></ul>' +
+    '<p class="hp">То есть VAT в итоге не становится вашим расходом.</p></div>' +
+    '<div class="ibox"><h3>🤝 Если вы не в ОАЭ, мы участвуем вместо вас</h3>' +
+    '<p class="howi">Эти аукционы проходят вживую — для участия нужно быть в зале. Если вы в Туркменистане или другой стране, мы участвуем от вашего имени и отправляем машину вам.</p>' +
+    HOW_B_RU.map((s, i) => '<div class="step"><b>' + (i + 1) + '</b><div>' + s[0] + '<span>' + s[1] + '</span></div></div>').join("") +
+    '<div class="hsub">💰 Наша услуга: $300</div>' +
+    '<p class="hp">Независимо от цены машины — всегда <b>$300</b>. Входит: подбор и проверка машины, отправка реальных фото и видео, примерный расчёт итоговой стоимости, участие в аукционе от вашего имени, организация ремонта, документы и информирование до прибытия машины. Скрытых платежей нет.</p>' +
+    '<div class="hsub">🧾 Во сколько машина обходится в итоге?</div>' +
+    '<ul class="hul plus"><li>Цена, выигранная на аукционе</li><li>Мастер и запчасти — по состоянию машины</li><li>Наша услуга — $300</li><li>Доставка Дубай → Туркменистан — $1 200–1 300 (VAT вычитается отсюда)</li><li>Таможня</li></ul>' +
+    '<p class="hp">Таможня рассчитывается по году машины и объёму двигателя. Для гибридов есть льгота.</p>' +
+    '<p class="hp">Повреждённую машину — по вашему желанию: можем отремонтировать мы, или отремонтируете у своего мастера.</p></div>' +
+    '<div class="ibox"><h3>Частые вопросы</h3>' +
+    HOW_FAQ_RU.map(q => '<details class="faq"><summary>' + q[0] + '</summary><div>' + q[1] + '</div></details>').join("") +
+    '</div></div>';
+}
 function HOWTO_HTML() {
+  if (LANG === "ru") return HOWTO_RU();
   return '<div class="ibox" id="howto">' +
     '<h3 class="hh">' + UAE_FLAG + 'Birleşen Arap Emirliklerinde auksion nähili işleýär?</h3>' +
     '<ol class="howl">' + HOW_A.map(t => '<li>' + t + '</li>').join("") + '</ol>' +
@@ -1075,8 +1234,10 @@ function renderMe() {
     '<div class="ibox"><h3>Programma</h3><button class="lrow" id="shareRow"><div class="ic">' + ic("share") + '</div>Programmany paýlaş<span>›</span></button>' +
       (isStandalone() ? "" : '<button class="lrow" id="instRow"><div class="ic">' + ic("add") + '</div>Telefonyň ekranyna goş<span>›</span></button>') + '</div>' +
     '<div class="ibox"><h3>Sazlamalar</h3>' +
+    '<button class="lrow" id="langT" data-ni><div class="ic">🌐</div>Dil / Язык<span>' + (LANG === "ru" ? "Русский" : "Türkmençe") + ' ›</span></button>' +
     '<button class="lrow" id="themeT"><div class="ic">' + ic("moon") + '</div>Tema<span>' + (light ? "Ýagty" : "Garaňky") + '</span></button>' +
     '<div class="lrow"><div class="ic">' + ic("clock") + '</div>Maglumat<span>' + fmtDate(DB.date) + ' · ' + ITEMS.auc.length + ' maşyn</span></div></div>';
+  $("#langT").onclick = () => setLang(LANG === "ru" ? "tm" : "ru");
   if ($("#pIn")) $("#pIn").onclick = () => { location.hash = "#admin"; };
   if ($("#pPanel")) $("#pPanel").onclick = () => { location.hash = "#admin"; };
   if ($("#pVin")) $("#pVin").onclick = () => { openAdmin(); ADM = "vin"; renderAdmin(); };
@@ -1093,7 +1254,7 @@ function renderMe() {
 
 function render() {
   if (ADM) return renderAdmin();
-  $("#view").className = "wrap"; $("#view").style.padding = "";
+  $("#view").className = "wrap"; $("#view").style.padding = ""; delete $("#view").dataset.ni;
   renderSeg(); renderTabbar(); renderHeader();
   if (S.tab === "cars") renderCars(); else if (S.tab === "fav") renderFav(); else if (S.tab === "me") renderMe(); else renderInfo();
 }
@@ -1122,6 +1283,16 @@ function waHref(it, extra) {
                           : "https://wa.me/" + WA + "?text=" + encodeURIComponent(t);
 }
 function waText(it) {
+  if (LANG === "ru") {
+    if (it.src === "auc") return "Здравствуйте! Интересует эта машина 👇\n" + carUrl(it) +
+      "\n\n🚗 " + it.y + " " + it.b + " " + it.m +
+      "\n🆔 " + it.code + " · " + it.auc + ", " + fmtDate(DB.date) + " " + it.time +
+      (it.usd ? "\n💰 Старт: " + nf(it.aed) + " AED (~" + nf(it.usd) + " $)" : "\n💰 Без стартовой цены");
+    return "Здравствуйте! Интересует эта машина с рынка Дубая 👇\n" + SITE + "/#c=" + encodeURIComponent(it.code) +
+      "\n\n🚗 " + it.y + " " + it.b + " " + it.m +
+      "\n🆔 " + it.code + (it.km ? " · " + nf(it.km) + " km" : "") + (it.loc ? " · " + it.loc : "") +
+      "\n💰 Цена: " + nf(it.usd) + " $";
+  }
   /* 01.12: ssylka ÝOKARDA - WhatsApp suratly kartoçkany derrew ýüklesin; gysga, AED birinji */
   if (it.src === "auc") {
     return "Salam! Şu maşyn bilen gyzyklanýaryn 👇\n" + carUrl(it) +
@@ -1184,6 +1355,7 @@ function vinBox(it, v) {
 }
 function openDetail(id) {
   const it = findItem(id); if (!it) return;
+  ev("view", it.code);
   /* 02.12: goşmaça suratlar (auksion saýty / katalog) - galanlary WhatsApp arkaly */
   const gal = it.src === "auc"
     ? [it.full || thumbOf(it)].concat(it.x, Array.from({length:it.xp}, (_, i) => "/p/" + encodeURIComponent(it.code) + "/" + i + ".jpg"))
@@ -1361,6 +1533,7 @@ const admBar = (title, back) => '<div class="ovbar"><div class="in"><button clas
 
 function renderAdmin() {
   const v = $("#view"); v.className = ""; v.style.padding = "0";
+  if (ADM === "login" || ADM === "cab") delete v.dataset.ni; else v.dataset.ni = "1";   /* admin bölümi terjime edilmeýär */
   if (ADM === "login") {
     v.innerHTML = admBar("Giriş", false) + '<div class="pin"><svg viewBox="0 0 784 488"><use href="#tekLogo"/></svg><h2>Giriş</h2><p>TEK beren login we parolyňyz</p>' +
       '<input class="inp" id="lgIn" autocomplete="username" autocapitalize="none" placeholder="Login" style="margin-bottom:10px">' +
@@ -1385,6 +1558,7 @@ function renderAdmin() {
   if (ADM === "vin") return renderVinList();
   if (ADM === "cab") return renderCab();
   if (ADM === "users") return renderUsers();
+  if (ADM === "stats") return renderStats();
   if (ADM === "uform") return renderUForm();
   /* ---- dashboard ---- */
   const list = ADMLIST;
@@ -1396,7 +1570,7 @@ function renderAdmin() {
     '<div class="stats">' + stat("Şu günki auksion", ITEMS.auc.length, fmtDate(DB.date) + " · awtomat") + stat("Halanlar", FAV.size, "şu enjamda ♡ basylan") +
     stat("Dubaý bazary", onSale.length, "satuwda") + stat("Satyldy", sold.length, soldWk + " sany şu hepde") + '</div>' +
     '<div class="arow2"><button class="abtn" id="aVin" style="flex:1">🔒 Auksion VIN-leri' + (VINS ? ' (' + Object.keys(VINS).length + ')' : '') + '</button>' +
-    '<button class="abtn ghost" id="aUsr">👥 Ulanyjylar</button></div>' +
+    '<button class="abtn ghost" id="aUsr">👥 Ulanyjylar</button><button class="abtn ghost" id="aSt">📊 Statistika</button></div>' +
     '<h3 style="font:800 17px var(--display);margin:18px 0 10px">Dubaý bazary</h3>' +
     '<div class="arow2"><button class="abtn" id="aAdd">' + ic("car") + 'Maşyn goş</button><button class="abtn ghost" id="aExp">' + ic("share") + 'Ätiýaçlyk (JSON)</button>' +
     '<button class="abtn ghost" id="aOut">Çykmak</button></div>' +
@@ -1422,6 +1596,7 @@ function renderAdmin() {
   $("#aExp").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(list, null, 1)], {type:"application/json"})); a.download = "tek_dubay_bazary_" + new Date().toISOString().slice(0, 10) + ".json"; a.click(); };
   $("#aOut").onclick = () => { setTok(""); VINS = null; closeAdmin(); };
   $("#aVin").onclick = async () => { if (!VINS) await loadVins(); ADM = "vin"; renderAdmin(); };
+  $("#aSt").onclick = async () => { try { STATS = await api("/api/admin/stats"); ADM = "stats"; renderAdmin(); } catch (e) { toast(e.message); } };
   $("#aUsr").onclick = async () => { try { USERS = (await api("/api/admin/users")).users || []; ADM = "users"; renderAdmin(); } catch (e) { toast(e.message); } };
   $("#aBack").onclick = closeAdmin;
 }
@@ -1456,6 +1631,24 @@ function renderCab() {
   $("#aBack").onclick = closeAdmin; $("#cHome").onclick = closeAdmin;
   $("#cOut").onclick = () => { setTok(""); VINS = null; closeAdmin(); };
   if ($("#cVin")) $("#cVin").onclick = () => { ADM = "vin"; renderAdmin(); };
+}
+/* 03.12: statistika (diňe admin) */
+let STATS = null;
+function renderStats() {
+  const v = $("#view"), D = (STATS && STATS.days) || [], t = D[0] || {uv:0, opens:0, views:0, wa:0, pwa:0, lang:{}, users:{}, topv:[], topw:[]};
+  const stat = (l, val, d) => '<div class="stat"><div class="l">' + l + '</div><div class="v">' + val + '</div><div class="d">' + d + '</div></div>';
+  const top = (title, L) => '<h3 style="font:800 16px var(--display);margin:18px 0 8px">' + title + '</h3>' + (L.length ? '<div class="lst">' + L.map(r => '<div class="li"><div class="n" style="margin-left:4px"><b>' + esc(r[2]) + '</b><span>' + esc(r[0]) + '</span></div><div class="p">' + r[1] + '</div></div>').join("") + '</div>' : '<div style="color:var(--muted);font-size:13px">Entek ýok</div>');
+  const us = Object.entries(t.users || {});
+  v.innerHTML = admBar("Statistika", true) + '<div class="adm">' +
+    '<div class="stats">' + stat("Şu gün adam", t.uv, "telefon sany") + stat("Soňky 7 gün", (STATS && STATS.week_uv) || 0, "dürli adam") +
+    stat("Maşyn açyldy", t.views, "şu gün") + stat("WhatsApp basyldy", t.wa, "şu gün") + '</div>' +
+    '<div style="color:var(--muted);font-size:13px;margin:10px 2px">Şu gün: programma ' + t.opens + ' gezek açyldy · ekrana goýlan programmadan ' + t.pwa + ' adam · dil: TM ' + ((t.lang || {}).tm || 0) + ' / RU ' + ((t.lang || {}).ru || 0) +
+    (us.length ? ' · giren ulanyjylar: ' + us.map(u => esc(u[0])).join(", ") : '') + '</div>' +
+    top("Şu gün iň köp seredilen maşynlar", t.topv || []) + top("Şu gün WhatsApp basylan maşynlar", t.topw || []) +
+    '<h3 style="font:800 16px var(--display);margin:18px 0 8px">Günler boýunça</h3><table class="htab" style="width:100%"><tr><th>Gün</th><th>Adam</th><th>Açyldy</th><th>Maşyn</th><th>WhatsApp</th></tr>' +
+    D.map(d => '<tr><td>' + fmtDate(d.d) + '</td><td>' + d.uv + '</td><td>' + d.opens + '</td><td>' + d.views + '</td><td>' + d.wa + '</td></tr>').join("") + '</table>' +
+    '<div style="color:var(--muted);font-size:12px;margin-top:12px;line-height:1.5">Sanaýjy 03.12.2026-dan başlap işleýär. «Adam» = dürli telefon/brauzer. Admin hökmünde öz girişiňiz hem sanalýar.</div></div>';
+  $("#aBack").onclick = () => { ADM = "dash"; renderAdmin(); };
 }
 /* 03.12: ulanyjylar (diňe admin) */
 let USERS = [], UF = null;
@@ -1664,12 +1857,16 @@ async function doInstall() {
 }
 /* 01.12: programmanyň özüni paýlaşmak */
 async function shareApp() {
-  const text = "TEK Auto Market — Dubaý auksionlaryndan we bazaryndan maşynlar, her gün täzelenýär 👇";
+  const text = LANG === "ru" ? "TEK Auto Market — машины с аукционов и рынка Дубая, обновляется каждый день 👇"
+    : "TEK Auto Market — Dubaý auksionlaryndan we bazaryndan maşynlar, her gün täzelenýär 👇";
   try { if (navigator.share) { await navigator.share({title:"TEK Auto Market", text, url:SITE + "/"}); return; } } catch (e) { return; }
   try { await navigator.clipboard.writeText(text + "\n" + SITE + "/"); toast("Ssylka göçürildi — islän ýeriňize goýuň"); }
   catch (e) { prompt("Ssylkany göçüriň:", SITE + "/"); }
 }
 $("#appShare").onclick = shareApp;
+$("#langBtn").textContent = LANG === "ru" ? "TM" : "RU";
+$("#langBtn").onclick = () => setLang(LANG === "ru" ? "tm" : "ru");
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="https://wa.me"]'); if (a) ev("wag"); }, true);
 /* 02.12: logony 2 sekunt basyp saklasaň - admin paneli */
 (() => { const lg = document.querySelector(".top0 .logo, .top0 svg"); if (!lg) return; let t = 0;
   const st = () => { t = setTimeout(() => { location.hash = "#admin"; }, 2000); }, sp = () => clearTimeout(t);
@@ -1692,6 +1889,7 @@ Promise.all([fetch("data.json").then(r => r.json()), loadMkt(), loadVins()]).the
   $("#mDate").textContent = fmtDate(d.date);
   $("#mSum").textContent = new Set(ITEMS.auc.map(x => x.auc)).size + " auksion · " + ITEMS.auc.length + " maşyn";
   render();
+  ev("open");
   initInstall();
   openFromLink();
   setInterval(tickTimers, 30000);
