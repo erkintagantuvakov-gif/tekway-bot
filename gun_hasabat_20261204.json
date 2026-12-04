@@ -148,5 +148,18 @@
       "tanalmady (marka/yyl tapylmady)": 10
     },
     "time": "07:23"
+  },
+  {
+    "pdf": "PUSH_20261204_marhaba_baha.pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "07:34"
   }
 ]
