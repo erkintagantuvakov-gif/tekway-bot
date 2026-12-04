@@ -124,5 +124,29 @@
       "tanalmady (marka/yyl tapylmady)": 4
     },
     "time": "01:48"
+  },
+  {
+    "pdf": "Friday 4th December 2026 Marhaba Auctions Presentation Al Sajaa Branch 4 Sharjah UAE_compressed (1).pdf",
+    "auction": "Marhaba Auctions (Sajaa)",
+    "pages": 164,
+    "kept": 154,
+    "rejected": 10,
+    "tanalmadyk": [
+      "p1: STARTING BID : AED 0 15,500 2021 KIA SPORTAGE",
+      "p2: STARTING BID : AED 0 15,500 2021 KIA SPORTAGE",
+      "p19: STARTING BID : AED 0 15,500 2021 KIA SPORTAGE",
+      "p44: STARTING BID : AED 0 15,500 2021 KIA SPORTAGE",
+      "p73: STARTING BID : AED 0 15,500 2021 KIA SPORTAGE",
+      "p98: STARTING BID : AED 0 15,500 2021 KIA SPORTAGE",
+      "p123: STARTING BID : AED 0 15,500 2021 KIA SPORTAGE",
+      "p148: STARTING BID : AED 0 15,500 2021 KIA SPORTAGE",
+      "p163: STARTING BID : AED 0 15,500 2021 KIA SPORTAGE",
+      "p164: STARTING BID : AED 0 15,500 2021 KIA SPORTAGE"
+    ],
+    "ocr_halas": 5,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 10
+    },
+    "time": "07:23"
   }
 ]
