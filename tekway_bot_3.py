@@ -56,6 +56,60 @@ PUBLIC_URL = os.environ.get("PUBLIC_URL", "").rstrip("/")
 WEB_PORT = int(os.environ.get("PORT", "8080"))
 CARS_DB_FILE = Path("cars_database.json")
 
+# 06.12.2026 (Pawel): GitHub-syz maglumat. Woçer bazany tekautomarket.com serwerine ýükleýär,
+# bot ony şol ýerden alýar (her 2 min). Live baza repo-dakydan köne däl bolsa - live ulanylýar.
+SITE_URL = os.environ.get("SITE_URL", "https://tekautomarket.com").rstrip("/")
+LIVE_DB_FILE = (Path("/data") if Path("/data").exists() else Path(".")) / "live_cars_database.json"
+_live_ok = [False]
+
+
+def _db_max_date(p):
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            return max((str(c.get("date") or "") for c in json.load(f)), default="")
+    except Exception:
+        return ""
+
+
+def _live_db_sync():
+    import hmac as _hm, urllib.request as _ur, gzip as _gz
+    et = ""
+    while True:
+        try:
+            k = _hm.new(os.environ.get("BOT_TOKEN", "").encode(), b"tek-live", hashlib.sha256).hexdigest()[:32]
+            rq = _ur.Request(SITE_URL + "/api/live_db", headers={"X-Tek-Bot": k, "If-None-Match": et,
+                                                                "User-Agent": "TEK-bot"})
+            try:
+                r = _ur.urlopen(rq, timeout=60)
+                body = r.read()
+                if r.headers.get("Content-Encoding") == "gzip":
+                    body = _gz.decompress(body)
+                d = json.loads(body.decode("utf-8"))
+                if isinstance(d, list) and d:
+                    tmp = LIVE_DB_FILE.with_suffix(".tmp")
+                    tmp.write_bytes(body)
+                    os.replace(tmp, LIVE_DB_FILE)
+                    et = r.headers.get("ETag") or ""
+            except Exception as e:
+                if "304" not in str(e):
+                    logger.warning(f"live_db: {e}")
+            if LIVE_DB_FILE.exists():
+                _live_ok[0] = _db_max_date(LIVE_DB_FILE) >= _db_max_date(CARS_DB_FILE)
+        except Exception as e:
+            logger.warning(f"live_db sync: {e}")
+        time.sleep(120)
+
+
+def _db_file():
+    return LIVE_DB_FILE if (_live_ok[0] and LIVE_DB_FILE.exists()) else CARS_DB_FILE
+
+
+def _ci_url(img):
+    img = (img or "").replace("\\", "/")
+    if img.startswith("car_images/"):
+        return SITE_URL + "/ci/" + quote(img[len("car_images/"):])
+    return ""
+
 # Alert fayllary - Railway Volume bar bolsa /data
 _DATA_DIR = Path("/data") if Path("/data").exists() else Path(".")
 ALERTS_FILE = _DATA_DIR / "yatlatmas.json"
@@ -1644,7 +1698,7 @@ def wa_text_for_car(car, lang=DEFAULT_LANG, uid=None):
     #   Işgär maşyny kod boýunça botdan tapyp bilýär.
     img = car.get("image_path", "")
     if img and not (car.get("telegram_file_id") or "").strip():
-        text += f"📸 https://raw.githubusercontent.com/erkintagantuvakov-gif/tekway-bot/main/{img}"
+        text += f"📸 {_ci_url(img)}"
 
     # 13.10.2026 (Erkin): yurt setiri habaryn IN SONUNDA, ayratyn setir.
     # 12.10-da ol kodyn asagyndady - Erkin halamady. Indi habar onki
@@ -1707,8 +1761,7 @@ def wa_ugrat_tekst(car, lang=DEFAULT_LANG):
 
     img = (car.get("image_path") or "").replace("\\", "/")
     if img and not (car.get("telegram_file_id") or "").strip():
-        t += ("\U0001F4F8 https://raw.githubusercontent.com/"
-              "erkintagantuvakov-gif/tekway-bot/main/" + img + "\n")
+        t += "\U0001F4F8 " + _ci_url(img) + "\n"
     t += "\nTEK AUTO MARKET · Dubaý auksionlary"
     return t
 
@@ -1809,14 +1862,15 @@ _cars_stamp = None
 
 def load_cars():
     global _cars_cache, _cars_stamp
-    if not CARS_DB_FILE.exists():
+    _f = _db_file()
+    if not _f.exists():
         return []
     try:
-        st = CARS_DB_FILE.stat()
-        stamp = (st.st_mtime_ns, st.st_size)
+        st = _f.stat()
+        stamp = (str(_f), st.st_mtime_ns, st.st_size)
         if _cars_cache is not None and _cars_stamp == stamp:
             return _cars_cache
-        with open(CARS_DB_FILE, "r", encoding="utf-8") as f:
+        with open(_f, "r", encoding="utf-8") as f:
             cars = ensure_codes(json.load(f))
         _cars_cache, _cars_stamp = cars, stamp
         return cars
@@ -2137,6 +2191,16 @@ async def send_car_with_photo(update_or_message, car, keyboard=None, lang=DEFAUL
             return
         except Exception as e:
             logger.error(f"Surat ugratmady: {e}")
+    # 06.12: surat botda ýok bolsa - serwerden (tekautomarket.com/ci/...) Telegram özi alýar
+    _u = _ci_url(image_path)
+    if _u:
+        try:
+            _m = await msg.reply_photo(photo=_u, caption=caption, parse_mode="Markdown", reply_markup=kb)
+            _fid_belle(car, _m)
+            _fid_yatda_sakla()
+            return
+        except Exception as e:
+            logger.error(f"Surat URL: {e}")
 
     await msg.reply_text(caption, parse_mode="Markdown", reply_markup=kb)
 
@@ -2219,6 +2283,16 @@ async def send_car_to_chat(bot, chat_id, car, lang=None):
             return
     except Exception as e:
         logger.error(f"Alert surat: {e}")
+    _u = _ci_url(image_path)
+    if _u:
+        try:
+            _m = await bot.send_photo(chat_id=chat_id, photo=_u, caption=caption,
+                                      parse_mode="Markdown", reply_markup=kb)
+            _fid_belle(car, _m)
+            _fid_yatda_sakla()
+            return
+        except Exception as e:
+            logger.error(f"Alert surat URL: {e}")
     await bot.send_message(chat_id=chat_id, text=caption, parse_mode="Markdown", reply_markup=kb)
 
 
@@ -5744,6 +5818,7 @@ def main():
     if not TOKEN:
         print("❌ BOT_TOKEN tapylmady!")
         return
+    threading.Thread(target=_live_db_sync, daemon=True).start()
     app = Application.builder().token(TOKEN).post_init(post_init).job_queue(None).build()
     # 19.11.2026 (Pawel): duzedilen habar / kanal yazgysy hic bir
     # handler-e barmasyn - olarda "update.message" None bolya.

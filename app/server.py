@@ -15,9 +15,9 @@ _cache = {"mt": None, "cars": {}}
 
 
 def cars_by_code():
-    p = os.path.join(ROOT, "data.json")
+    p = fs("data.json")
     try:
-        mt = os.path.getmtime(p)
+        mt = (p, os.path.getmtime(p))
         if _cache["mt"] != mt:
             d = json.load(open(p, encoding="utf-8"))
             _cache["cars"] = {c.get("k"): dict(c, _date=d.get("date", "")) for c in d.get("cars", [])}
@@ -70,12 +70,12 @@ def _vkey():
 
 
 def gizlin():
-    p = os.path.join(ROOT, ".v")
+    p = fs(".v")
     k = _vkey()
     if not k:
         return {}
     try:
-        mt = os.path.getmtime(p)
+        mt = (p, os.path.getmtime(p))
         if _vc["mt"] != mt:
             import tek_sifr
             _vc["d"] = json.loads(tek_sifr.ac(k, open(p).read().strip()).decode("utf-8"))
@@ -470,7 +470,7 @@ def gozegci():
             dub = time.gmtime(now + 4 * 3600)
             today = time.strftime("%Y%m%d", dub)
             if dub.tm_hour == 3 and d.get("nodata") != today:
-                cur = json.load(open(os.path.join(ROOT, "data.json"), encoding="utf-8")).get("date", "")
+                cur = _jdate(fs("data.json"))
                 if cur and cur < today:
                     if tg("⚠️ Sagat 03:00 — şu günki kataloglar programma gelmedi (soňky sene: %s). Woçeri barlaň." % cur):
                         d = hb_oka(); d["nodata"] = today; hb_sakla(d)
@@ -479,6 +479,148 @@ def gozegci():
                 atiyaclyk(d, today)
         except Exception:
             pass
+
+
+# ===== 06.12.2026 (Pawel): GitHub-syz maglumat - woçer data.json, .v, thumbs, car_images we
+# cars_database.json-y göni şu serwere ýükleýär (/api/up). Railway diskinde /data/live saklanýar.
+# Live data.json senesi repo-dakydan köne däl bolsa - live ulanylýar, ýogsa repo (deploý) nusgasy.
+LIVE = os.path.join("/data" if os.path.isdir("/data") else os.path.join(ROOT, "_market"), "live")
+LIVE_OK = re.compile(r"^(data\.json|\.v|cars_database\.json|thumbs/[A-Za-z0-9_.-]{3,60}\.(jpg|webp)"
+                     r"|car_images/\d{8}/[A-Za-z0-9_.()-]{1,160}\.(jpg|jpeg))$")
+_lv = {"t": 0.0, "use": False}
+_uplock = threading.Lock()
+
+
+def _jdate(p):
+    try:
+        with open(p, encoding="utf-8") as f:
+            return str(json.load(f).get("date", ""))
+    except Exception:
+        return ""
+
+
+def live_use():
+    now = time.time()
+    if now - _lv["t"] > 20:
+        ld = _jdate(os.path.join(LIVE, "data.json"))
+        rd = _jdate(os.path.join(ROOT, "data.json"))
+        _lv["use"] = bool(ld) and ld >= rd
+        _lv["t"] = now
+    return _lv["use"]
+
+
+def fs(rel):
+    """rel: 'data.json', '.v', 'thumbs/x.jpg', 'car_images/YYYYMMDD/x.jpg' -> doly ýol (live ýa repo)."""
+    rel = rel.lstrip("/")
+    if live_use():
+        lp = os.path.normpath(os.path.join(LIVE, rel))
+        if lp.startswith(LIVE + os.sep) and os.path.isfile(lp):
+            return lp
+    if rel.startswith("car_images/"):
+        return os.path.normpath(os.path.join(ROOT, "..", rel))
+    if rel == "cars_database.json":
+        return os.path.normpath(os.path.join(ROOT, "..", rel))
+    return os.path.normpath(os.path.join(ROOT, rel))
+
+
+def up_key(k):
+    v = _vkey()
+    return bool(v) and hmac.compare_digest(str(k or ""), hmac.new(v, b"tek-up", hashlib.sha256).hexdigest()[:32])
+
+
+def bot_key(k):
+    t = os.environ.get("BOT_TOKEN", "").encode()
+    return bool(t) and hmac.compare_digest(str(k or ""), hmac.new(t, b"tek-live", hashlib.sha256).hexdigest()[:32])
+
+
+def up_dogry(rel, body, force=False):
+    """Ýüklenen faýly barla. Ýalňyş bolsa sebäbini gaýtar."""
+    if rel in ("data.json", "cars_database.json"):
+        try:
+            d = json.loads(body.decode("utf-8"))
+        except Exception:
+            return "JSON däl"
+        cars = d.get("cars") if rel == "data.json" else d
+        if not isinstance(cars, list) or not cars:
+            return "baza boş"
+        if rel == "data.json" and not force:
+            cur_p = os.path.join(LIVE, rel)
+            cd = _jdate(cur_p)
+            nd = str(d.get("date", ""))
+            if cd and nd < cd:
+                return "köne sene %s < %s" % (nd, cd)
+            if cd and nd == cd:
+                try:
+                    n0 = len(json.load(open(cur_p, encoding="utf-8")).get("cars", []))
+                except Exception:
+                    n0 = 0
+                if n0 and len(cars) < n0 * 0.5:
+                    return "maşyn az: %d < %d/2" % (len(cars), n0)
+    elif rel.endswith((".jpg", ".jpeg")):
+        if body[:3] != b"\xff\xd8\xff":
+            return "jpg däl"
+    elif rel.endswith(".webp"):
+        if body[:4] != b"RIFF" or body[8:12] != b"WEBP":
+            return "webp däl"
+    return ""
+
+
+def live_arassala():
+    """Diskde diňe gerekli suratlar galsyn: car_images soňky 3 gün, thumbs - data.json-daky + 2 günden täze."""
+    try:
+        cid = os.path.join(LIVE, "car_images")
+        if os.path.isdir(cid):
+            days = sorted(x for x in os.listdir(cid) if re.match(r"^\d{8}$", x))
+            for x in days[:-3]:
+                dp = os.path.join(cid, x)
+                for f in os.listdir(dp):
+                    try:
+                        os.remove(os.path.join(dp, f))
+                    except Exception:
+                        pass
+                try:
+                    os.rmdir(dp)
+                except Exception:
+                    pass
+        td = os.path.join(LIVE, "thumbs")
+        if os.path.isdir(td):
+            try:
+                d = json.load(open(os.path.join(LIVE, "data.json"), encoding="utf-8"))
+            except Exception:
+                return
+            gerek = set()
+            for c in d.get("cars", []):
+                for kk in ("th", "tw"):
+                    if c.get(kk):
+                        gerek.add(os.path.basename(c[kk]))
+                for x in c.get("x") or []:
+                    gerek.add(os.path.basename(x))
+            now = time.time()
+            for f in os.listdir(td):
+                fp = os.path.join(td, f)
+                if f not in gerek and now - os.path.getmtime(fp) > 2 * 86400:
+                    try:
+                        os.remove(fp)
+                    except Exception:
+                        pass
+    except Exception:
+        pass
+
+
+def live_have(sub):
+    """Woçer üçin: diskde eýýäm bar faýllar (at: ölçeg) - diňe täzesini ibersin."""
+    if not re.match(r"^(thumbs|car_images/\d{8})$", sub or ""):
+        return {}
+    dp = os.path.join(LIVE, sub)
+    if not os.path.isdir(dp):
+        return {}
+    out = {}
+    for f in os.listdir(dp):
+        try:
+            out[f] = os.path.getsize(os.path.join(dp, f))
+        except Exception:
+            pass
+    return out
 
 
 # 03.12: auksion maşynlarynyň ÄHLI suratlary - çeşmeden alyp Railway diskinde keşlenýär (/p/<kod>/<i>)
@@ -573,6 +715,14 @@ class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=ROOT, **kw)
 
+    def translate_path(self, path):
+        p = path.split("?", 1)[0].split("#", 1)[0]
+        from urllib.parse import unquote
+        p = unquote(p)
+        if p == "/data.json" or re.match(r"^/thumbs/[A-Za-z0-9_.-]+$", p):
+            return fs(p)
+        return super().translate_path(path)
+
     def list_directory(self, path):
         # papkanyň içindäki faýl sanawyny görkezme
         self.send_error(404, "Not found")
@@ -594,8 +744,8 @@ class H(http.server.SimpleHTTPRequestHandler):
             fp = path if path != "/" else "/index.html"
             ext = os.path.splitext(fp)[1].lower()
             if ext in GZ_TYPES:
-                full = os.path.normpath(os.path.join(ROOT, fp.lstrip("/")))
-                if full.startswith(ROOT) and os.path.isfile(full):
+                full = fs(fp) if fp == "/data.json" else os.path.normpath(os.path.join(ROOT, fp.lstrip("/")))
+                if (full.startswith(ROOT) or full.startswith(LIVE)) and os.path.isfile(full):
                     body = gzip.compress(open(full, "rb").read(), 6)
                     self.send_response(200)
                     self.send_header("Content-Type", GZ_TYPES[ext])
@@ -608,9 +758,10 @@ class H(http.server.SimpleHTTPRequestHandler):
         # 03.12: uly kart suraty öz serwerimizden (öň GitHub raw-dan gelýärdi - TM-de haýal bolup biler)
         if path.startswith("/ci/"):
             from urllib.parse import unquote
-            base = os.path.normpath(os.path.join(ROOT, "..", "car_images"))
-            fp = os.path.normpath(os.path.join(base, unquote(path[4:])))
-            if not fp.startswith(base + os.sep) or not fp.lower().endswith((".jpg", ".jpeg")) or not os.path.isfile(fp):
+            rel = unquote(path[4:])
+            fp = fs("car_images/" + rel)
+            okb = (os.path.join(LIVE, "car_images") + os.sep, os.path.normpath(os.path.join(ROOT, "..", "car_images")) + os.sep)
+            if ".." in rel or not fp.startswith(okb) or not fp.lower().endswith((".jpg", ".jpeg")) or not os.path.isfile(fp):
                 self.send_error(404, "Not found")
                 return
             body = open(fp, "rb").read()
@@ -619,6 +770,47 @@ class H(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+            return
+        if path in ("/api/up_have", "/api/live_db", "/api/live_info"):
+            from urllib.parse import parse_qs
+            q = parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+            hk = self.headers.get("X-Tek-Up") or ""
+            if path == "/api/up_have":
+                if not up_key(hk):
+                    self.send_error(404, "Not found")
+                    return
+                return self._json(200, {"files": live_have((q.get("d") or [""])[0])})
+            if path == "/api/live_info":
+                if not up_key(hk):
+                    self.send_error(404, "Not found")
+                    return
+                lp = os.path.join(LIVE, "data.json")
+                return self._json(200, {"live_date": _jdate(lp), "repo_date": _jdate(os.path.join(ROOT, "data.json")),
+                                        "use_live": live_use(), "data": fs("data.json"),
+                                        "live_t": os.path.getmtime(lp) if os.path.isfile(lp) else 0})
+            # bot (worker) cars_database.json-y şu ýerden alýar
+            if not bot_key(self.headers.get("X-Tek-Bot")):
+                self.send_error(404, "Not found")
+                return
+            fp = fs("cars_database.json")
+            if not os.path.isfile(fp):
+                self.send_error(404, "Not found")
+                return
+            body = open(fp, "rb").read()
+            et = hashlib.sha1(body).hexdigest()[:20]
+            if self.headers.get("If-None-Match") == et:
+                self.send_response(304)
+                self.send_header("ETag", et)
+                self.end_headers()
+                return
+            gzb = gzip.compress(body, 6)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("ETag", et)
+            self.send_header("Content-Length", str(len(gzb)))
+            self.end_headers()
+            self.wfile.write(gzb)
             return
         if path == "/api/hb":
             k = _vkey()
@@ -751,6 +943,34 @@ class H(http.server.SimpleHTTPRequestHandler):
             n = int(self.headers.get("Content-Length") or 0)
         except Exception:
             n = 0
+        if path == "/api/up":
+            from urllib.parse import parse_qs, unquote
+            q = parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+            if not up_key(self.headers.get("X-Tek-Up")):
+                self.send_error(404, "Not found")
+                return
+            rel = unquote((q.get("f") or [""])[0])
+            if not LIVE_OK.match(rel) or ".." in rel:
+                return self._json(400, {"err": "ýol nädogry"})
+            if n <= 0 or n > 25 * 1024 * 1024:
+                return self._json(413, {"err": "ölçeg"})
+            body = self.rfile.read(n)
+            if len(body) != n:
+                return self._json(400, {"err": "doly gelmedi"})
+            with _uplock:
+                why = up_dogry(rel, body, (q.get("force") or [""])[0] == "1")
+                if why:
+                    return self._json(409, {"err": why})
+                dst = os.path.join(LIVE, rel)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                tmp = dst + ".tmp"
+                with open(tmp, "wb") as f:
+                    f.write(body)
+                os.replace(tmp, dst)
+                _lv["t"] = 0
+                if rel == "data.json":
+                    threading.Thread(target=live_arassala, daemon=True).start()
+            return self._json(200, {"ok": 1, "n": n})
         if n > 4 * 1024 * 1024:
             return self._json(413, {"err": "faýl uly"})
         raw = self.rfile.read(n) if n else b""
