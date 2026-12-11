@@ -128,5 +128,18 @@
       "tanalmady (marka/yyl tapylmady)": 5
     },
     "time": "14:43"
+  },
+  {
+    "pdf": "PUSH_20261211_aqvin2.pdf",
+    "auction": "PUSH_20261211_aqvin2",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "14:53"
   }
 ]
