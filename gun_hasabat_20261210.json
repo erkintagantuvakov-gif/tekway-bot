@@ -1,0 +1,84 @@
+[
+  {
+    "pdf": "PUSH_20261209_vin.pdf",
+    "auction": "PUSH_20261209_vin",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "00:05"
+  },
+  {
+    "pdf": "PUSH_09-12-2026_spes.pdf",
+    "auction": "PUSH_09-12-2026_spes",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "00:28"
+  },
+  {
+    "pdf": "Marhaba Auction Thursday 10th December 2026 - Main Branch Industrial Area 2 - Auction List (1).pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 220,
+    "kept": 214,
+    "rejected": 6,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 6
+    },
+    "time": "00:49"
+  },
+  {
+    "pdf": "WEST CARS AUCTION 10-DEC-2026.pdf",
+    "auction": "West Cars Auctions",
+    "pages": 149,
+    "kept": 146,
+    "rejected": 3,
+    "tanalmadyk": [
+      "p1: 10 DEC 26 06:00 PM THURSDAY AUCTION 146 CARS MORE THEN LIVE STREAMING 06-5267750 INDUSTRIAL AREA 2, SHARJAH-UAE WWW.WESTCARSAUCTIONS.COM GREEN LIGHT MAJORITY OF",
+      "p2: AUCTION DAYS & TIME THREE DAYS AUCTION IN A WEEK SATURDAYﻳﻮم اﻟﺴﺒﺖ TUESDAYﻳﻮم اﻟﺜﻼﺛﺎء THURSDAY 06:00 PM ﻳﻮم اﻟﺨﻤﻴﺲ",
+      "p3: CONTACT US 06-5267750 WHATSAPP 052-8231236 | 055-8558496 @WESTCARSAUCTIONS WESTCARSAUCTIONS@YAHOO.COM WWW.WESTCARSAUCTIONS.COM"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 3
+    },
+    "time": "00:50"
+  },
+  {
+    "pdf": "PUSH_10-12-2026_sahypa.pdf",
+    "auction": "PUSH_10-12-2026_sahypa",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "01:42"
+  },
+  {
+    "pdf": "PUSH_2026-12-10_vin_gocur.pdf",
+    "auction": "PUSH_2026-12-10_vin_gocur",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "11:30"
+  }
+]

@@ -1,0 +1,107 @@
+[
+  {
+    "pdf": "MONDAY AUCTION - IND. AREA 2 - 07 DEC 2026.pdf",
+    "auction": "Al Qaryah Auctions",
+    "pages": 73,
+    "kept": 70,
+    "rejected": 3,
+    "tanalmadyk": [
+      "p1: MONDAY AUCTION 70+ JOIN OUR 07-DEC-2026 PM",
+      "p2: 7دﻳﺴﻤﺒﺮ2026 اﻧﻀﻤﻮا إﻟﻰ ﺑﺜﻨﺎ اﻟﻤﺒﺎﺷﺮ 70 + ﻣﺰاد ﻳﻮم اﻻﺛﻨﻴﻦ PM"
+    ],
+    "ocr_halas": 1,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 3
+    },
+    "time": "00:49"
+  },
+  {
+    "pdf": "Monday Auction 7-December 2026 Marhaba Cars Auction Presentation Souq Branch.pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 176,
+    "kept": 76,
+    "rejected": 100,
+    "tanalmadyk": [
+      "p9: 2023 HYUNDAISANTA CRUZ SEL 37,500",
+      "p20: 2018 NISSANROGUE 15,500",
+      "p30: 2022 NISSANPATHFINDER 54,500",
+      "p44: 2022 NISSANARMADA 59,500",
+      "p46: 2024 NISSANROGUE 28,500",
+      "p51: 2025 BMWX7 XDRIVE40I 149,500",
+      "p60: 2007 LEXUSIS 250 6,500",
+      "p67: 2017 FORDF150 - Raptor 68,500",
+      "p69: 2021 FORDBRONCO SPORT BIG BEND 26,500",
+      "p74: 2020 HONDAACCORD 23,500"
+    ],
+    "ocr_halas": 3,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 100
+    },
+    "time": "00:54"
+  },
+  {
+    "pdf": "PUSH_20261207_souq84.pdf",
+    "auction": "PUSH_20261207_souq84",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "01:04"
+  },
+  {
+    "pdf": "PUSH_20261207_pdf_birinji.pdf",
+    "auction": "PUSH_20261207_pdf_birinji",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "08:43"
+  },
+  {
+    "pdf": "PUSH_20261207_2022_dumwe.pdf",
+    "auction": "PUSH_20261207_2022_dumwe",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "09:15"
+  },
+  {
+    "pdf": "Marhaba Auctions  Monday  7th December 2026 Ind.Area 12 Auction LIst.pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 93,
+    "kept": 92,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 3,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "15:44"
+  },
+  {
+    "pdf": "PUSH_20261207_ind12.pdf",
+    "auction": "PUSH_20261207_ind12",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "15:50"
+  }
+]

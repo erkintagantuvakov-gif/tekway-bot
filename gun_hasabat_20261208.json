@@ -1,0 +1,100 @@
+[
+  {
+    "pdf": "Marhaba Auction Tuesday 8th December 2026 - Main Branch Industrial Area 2 - Auction List_compressed.pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 246,
+    "kept": 239,
+    "rejected": 7,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 7
+    },
+    "time": "00:51"
+  },
+  {
+    "pdf": "08-12-2026 TUESDAY AUCTION.pdf",
+    "auction": "Al Buraq Cars Auction",
+    "pages": 58,
+    "kept": 54,
+    "rejected": 4,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4
+    },
+    "time": "01:02"
+  },
+  {
+    "pdf": "Tuesday - 08-12-2026 - GCA.pdf",
+    "auction": "Gulf Cars Auction",
+    "pages": 126,
+    "kept": 123,
+    "rejected": 3,
+    "tanalmadyk": [
+      "p1: 08 DECEMBER 2026 5:30 PM TUESDAY AUCTION",
+      "p2: 123",
+      "p3: @gulfcarsauction CONTACT US CONTACT US +971 568 900 900 +971 568 900 900 +971 558 800 800 +971 558 800 800 800 900 900 800 900 900 TOLL FREE TOLL FREE HOTLINE /"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 3
+    },
+    "time": "01:02"
+  },
+  {
+    "pdf": "08-DEC-2026 KHAT AL JAZEERA CARS AUCTION.pdf",
+    "auction": "KHAT AL JAZEERA CARS AUCTION",
+    "pages": 163,
+    "kept": 147,
+    "rejected": 16,
+    "tanalmadyk": [],
+    "ocr_halas": 3,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 16
+    },
+    "time": "01:06"
+  },
+  {
+    "pdf": "TUESDAY AUCTION CARS LIST 08-12-2026.pdf",
+    "auction": "Al Bashayera Auction",
+    "pages": 122,
+    "kept": 118,
+    "rejected": 4,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4
+    },
+    "time": "01:25"
+  },
+  {
+    "pdf": "TUESDAY SAJAA AUCTION - 08 DEC 2026.pdf",
+    "auction": "Al Qaryah Auctions",
+    "pages": 184,
+    "kept": 180,
+    "rejected": 4,
+    "tanalmadyk": [
+      "p96: 2023 FISKER INC OCEAN ONE - AWD AL SAJAA INDUSTRIAL SHARJAH AL SAJAA INDUSTRIAL SHARJAH AL SAJAA INDUSTRIAL SHARJAH STARTING BID STARTING BID 6,500 TUE-08 DEC 5"
+    ],
+    "ocr_halas": 1,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 3,
+      "marka bos (reklama sahypasy)": 1
+    },
+    "time": "01:34"
+  },
+  {
+    "pdf": "PUSH_20261208_duzedis.pdf",
+    "auction": "PUSH_20261208_duzedis",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "01:52"
+  }
+]
