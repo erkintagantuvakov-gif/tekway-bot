@@ -1,0 +1,78 @@
+[
+  {
+    "pdf": "Marhaba Auctions Saturday 12th December  2026 Ind.Area 12 Auction LIst (1).pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 88,
+    "kept": 88,
+    "rejected": 0,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {},
+    "time": "00:49"
+  },
+  {
+    "pdf": "Saturday Auction 12-December 2026 Marhaba Cars Auction Presentation Souq Branch (1).pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 154,
+    "kept": 137,
+    "rejected": 17,
+    "tanalmadyk": [
+      "p63: 218 LAND ROVER RANGE ROVER ( 0 )"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 17
+    },
+    "time": "00:51"
+  },
+  {
+    "pdf": "Fadak Cars Auction 12-12-2026 INDUSTRIAL AREA BRANCH.pdf",
+    "auction": "Fadak Cars Auction",
+    "pages": 84,
+    "kept": 80,
+    "rejected": 4,
+    "tanalmadyk": [
+      "p1: FIND US NOW YOU ARE ONE STEP AWAY FROM YOUR DREAM CAR AUCTION ON EVERY SATURDAY, SUNDAY, WEDNESDAY & FRIDAY.",
+      "p2: 4 Auction Days / اﻟﻤﺰاد أﻳﺎم Industrial Area 2 Branch ٢ اﻟﺼﻨﺎﻋﻴﺔ اﻟﻤﻨﻄﻘﺔ ﻓﺮع SATURDAY / اﻟﺴﺒﺖ WEDNESDAY / اﻷرﺑﻌﺎءSUNDAY / اﻷﺣﺪ Sajja Branch اﻟﺼﺠﻌﺔ ﻓﺮع https://m",
+      "p3: @FadakCarsAuction @FadakCarsAuction @FadakCarsAuction www.FadakAuctions.com NOW NOW FOLLOW US",
+      "p4: 12/DECEMBER/2026 SATURDAY AUCTION 06:00PM Industrial Area 2 Branch"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4
+    },
+    "time": "00:52"
+  },
+  {
+    "pdf": "WEST CARS AUCTION 12-DEC-2026.pdf",
+    "auction": "West Cars Auctions",
+    "pages": 148,
+    "kept": 145,
+    "rejected": 3,
+    "tanalmadyk": [
+      "p1: 12 DEC 26 06:00 PM SATURDAY AUCTION 145 CARS MORE THEN LIVE STREAMING 06-5267750 INDUSTRIAL AREA 2, SHARJAH-UAE WWW.WESTCARSAUCTIONS.COM GREEN LIGHT MAJORITY OF",
+      "p2: AUCTION DAYS & TIME THREE DAYS AUCTION IN A WEEK SATURDAYﻳﻮم اﻟﺴﺒﺖ TUESDAYﻳﻮم اﻟﺜﻼﺛﺎء THURSDAY 06:00 PM ﻳﻮم اﻟﺨﻤﻴﺲ",
+      "p3: CONTACT US 06-5267750 WHATSAPP 052-8231236 | 055-8558496 @WESTCARSAUCTIONS WESTCARSAUCTIONS@YAHOO.COM WWW.WESTCARSAUCTIONS.COM"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 3
+    },
+    "time": "00:52"
+  },
+  {
+    "pdf": "SATURDAY AUCTION - IND AREA 2 - 12 DEC 2026.pdf",
+    "auction": "Al Qaryah Auctions",
+    "pages": 95,
+    "kept": 93,
+    "rejected": 2,
+    "tanalmadyk": [
+      "p2: 12دﻳﺴﻤﺒﺮ2026 اﻧﻀﻤﻮا إﻟﻰ ﺑﺜﻨﺎ اﻟﻤﺒﺎﺷﺮ ﻣﺰاد ﻳﻮم اﻟﺴﺒﺖ PM +90"
+    ],
+    "ocr_halas": 1,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 2
+    },
+    "time": "00:53"
+  }
+]
