@@ -1,0 +1,128 @@
+[
+  {
+    "pdf": "13-DEC-2026 KHAT AL JAZEERA CARS AUCTION_.pdf",
+    "auction": "KHAT AL JAZEERA CARS AUCTION",
+    "pages": 201,
+    "kept": 177,
+    "rejected": 24,
+    "tanalmadyk": [],
+    "ocr_halas": 3,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 24
+    },
+    "time": "01:02"
+  },
+  {
+    "pdf": "13-12-2026 SUNDAY AUCTION.pdf",
+    "auction": "Al Buraq Cars Auction",
+    "pages": 60,
+    "kept": 55,
+    "rejected": 5,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 5
+    },
+    "time": "01:08"
+  },
+  {
+    "pdf": "Fadak Cars Auction 13-12-2026 SAJAA BRANCH.pdf",
+    "auction": "Fadak Cars Auction",
+    "pages": 129,
+    "kept": 125,
+    "rejected": 4,
+    "tanalmadyk": [
+      "p1: FIND US NOW YOU ARE ONE STEP AWAY FROM YOUR DREAM CAR AUCTION ON EVERY SATURDAY, SUNDAY, WEDNESDAY & FRIDAY.",
+      "p2: 4 Auction Days / اﻟﻤﺰاد أﻳﺎم Industrial Area 2 Branch ٢ اﻟﺼﻨﺎﻋﻴﺔ اﻟﻤﻨﻄﻘﺔ ﻓﺮع SATURDAY / اﻟﺴﺒﺖ WEDNESDAY / اﻷرﺑﻌﺎءSUNDAY / اﻷﺣﺪ Sajja Branch اﻟﺼﺠﻌﺔ ﻓﺮع https://m",
+      "p3: @FadakCarsAuction @FadakCarsAuction @FadakCarsAuction www.FadakAuctions.com NOW NOW FOLLOW US",
+      "p4: 13/DECEMBER/2026 SUNDAY AUCTION 06:00PM Sajja Branch"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4
+    },
+    "time": "01:08"
+  },
+  {
+    "pdf": "Marhaba Auction Sunday 13th December 2026 - Main Branch Industrial Area 2 - Auction List_compressed (1).pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 256,
+    "kept": 249,
+    "rejected": 7,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 7
+    },
+    "time": "01:09"
+  },
+  {
+    "pdf": "SUNDAY 13 DEC 2026.pdf",
+    "auction": "Al Nukhbah Cars Auction",
+    "pages": 180,
+    "kept": 174,
+    "rejected": 6,
+    "tanalmadyk": [
+      "p1: 23 / NOVEMBER / 2024 السبت",
+      "p2: 23 / NOVEMBER / 2024 السبت",
+      "p3: 23 / NOVEMBER / 2024 السبت",
+      "p4: 23 / NOVEMBER / 2024 السبت",
+      "p5: 23 / NOVEMBER / 2024 السبت"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 5,
+      "marka bos (reklama sahypasy)": 1
+    },
+    "time": "01:11"
+  },
+  {
+    "pdf": "SUNDAY AUCTION 13-12-2026 GCA.pdf",
+    "auction": "Gulf Cars Auction",
+    "pages": 137,
+    "kept": 134,
+    "rejected": 3,
+    "tanalmadyk": [
+      "p1: 13 DECEMBER 2026 5:30 PM SUNDAY AUCTION",
+      "p2: 134",
+      "p3: @gulfcarsauction CONTACT US CONTACT US +971 568 900 900 +971 568 900 900 +971 558 800 800 +971 558 800 800 800 900 900 800 900 900 TOLL FREE TOLL FREE HOTLINE /"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 3
+    },
+    "time": "01:11"
+  },
+  {
+    "pdf": "SUNDAY AUCTION CARS LIST 13-12-2026.pdf",
+    "auction": "Al Bashayera Auction",
+    "pages": 132,
+    "kept": 128,
+    "rejected": 4,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4
+    },
+    "time": "01:34"
+  },
+  {
+    "pdf": "SUNDAY SAJAA AUCTION - 13 DEC 2026.pdf",
+    "auction": "Al Qaryah Auctions",
+    "pages": 267,
+    "kept": 261,
+    "rejected": 6,
+    "tanalmadyk": [
+      "p1: SUNDAY SAJAA AUCTION 13 DEC 2026 260 PM",
+      "p3: EMIRATES IND. CITY SAJAA",
+      "p7: 118,500 SUN-13 DEC 5:30",
+      "p186: 2023 FISKER INC OCEAN ONE - AWD AL SAJAA INDUSTRIAL SHARJAH AL SAJAA INDUSTRIAL SHARJAH AL SAJAA INDUSTRIAL SHARJAH STARTING BID STARTING BID 6,500 SUN-13 DEC 5"
+    ],
+    "ocr_halas": 9,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 5,
+      "marka bos (reklama sahypasy)": 1
+    },
+    "time": "01:36"
+  }
+]
