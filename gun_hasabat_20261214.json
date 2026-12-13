@@ -1,0 +1,43 @@
+[
+  {
+    "pdf": "MONDAY AUCTION - IND. AREA 2 - 14 DEC 2026.pdf",
+    "auction": "Al Qaryah Auctions",
+    "pages": 91,
+    "kept": 89,
+    "rejected": 2,
+    "tanalmadyk": [
+      "p2: 14دﻳﺴﻤﺒﺮ2026 اﻧﻀﻤﻮا إﻟﻰ ﺑﺜﻨﺎ اﻟﻤﺒﺎﺷﺮ 80 + ﻣﺰاد ﻳﻮم اﻻﺛﻨﻴﻦ PM"
+    ],
+    "ocr_halas": 1,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 2
+    },
+    "time": "00:47"
+  },
+  {
+    "pdf": "Marhaba Auctions Monday 14th December 2026 Souq Al Haraj Presentation.pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 144,
+    "kept": 128,
+    "rejected": 16,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 16
+    },
+    "time": "00:49"
+  },
+  {
+    "pdf": "_Marhaba Auctions  Monday  14th December 2026 Ind.Area 12 Auction LIst.pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 87,
+    "kept": 86,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 3,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "00:50"
+  }
+]
