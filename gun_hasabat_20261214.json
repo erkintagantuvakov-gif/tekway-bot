@@ -39,5 +39,18 @@
       "tanalmady (marka/yyl tapylmady)": 1
     },
     "time": "00:50"
+  },
+  {
+    "pdf": "PUSH_20261214_baha500.pdf",
+    "auction": "PUSH_20261214_baha500",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "01:00"
   }
 ]
