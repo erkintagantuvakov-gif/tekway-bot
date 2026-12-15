@@ -47,14 +47,18 @@ def og_page(code):
         '<meta property="og:title" content="%s">'
         '<meta property="og:description" content="%s">'
         '<meta property="og:image" content="%s">'
+        '<meta property="og:image:secure_url" content="%s">'
+        '<meta property="og:image:type" content="image/jpeg">'
         '<meta property="og:url" content="%s">'
         '<meta name="twitter:card" content="summary_large_image">'
         '<script>window.OPEN_CAR=%s;</script>'
-    ) % (e(title), e(desc), e(img), e(SITE + "/c/" + code), json.dumps(code))
+    ) % (e(title), e(desc), e(img), e(img), e(SITE + "/c/" + code), json.dumps(code))
     page = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     page = re.sub(r"<title>.*?</title>", "<title>%s</title>" % e(title), page, count=1)
     page = re.sub(r'<meta property="og:[^>]*>\s*', "", page)  # umumy og-lary aýyr, täzesini goý
-    return page.replace("</head>", meta + "</head>", 1).encode("utf-8")
+    # 15.12.2026: og-lar <head>-iň BAŞYNA (charset-den soň). Öň </head>-iň öňündedi = 53 KB aşakda;
+    # WhatsApp sahypanyň diňe başyny okaýar, şonuň üçin ssylkada surat çykmaýardy.
+    return page.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + meta, 1).encode("utf-8")
 
 
 # 02.12.2026 (Pawel): VIN / lot - diňe Erkin üçin (A wariant). app/.v şifrli, açar Railway-da TEK_VIN_KEY.
@@ -1075,7 +1079,9 @@ class H(http.server.SimpleHTTPRequestHandler):
             if len(vin) >= 6:
                 txt += "\n🔎 VIN: …" + vin[-6:]
             self.send_response(302)
-            self.send_header("Location", "https://wa.me/%s?text=%s" % (WA_NUM, quote(txt)))
+            # 15.12.2026: wa.me DÄL - wa.me öz serwerinde emojileri "�" edýär (barlandy: %F0%9F.. -> %EF%BF%BD).
+            # api.whatsapp.com emojileri dogry saklaýar.
+            self.send_header("Location", "https://api.whatsapp.com/send/?phone=%s&text=%s" % (WA_NUM, quote(txt)))
             self.send_header("Content-Length", "0")
             self.end_headers()
             return

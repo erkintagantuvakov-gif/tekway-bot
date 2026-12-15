@@ -1715,7 +1715,7 @@ def wa_text_for_car(car, lang=DEFAULT_LANG, uid=None):
 def wa_keyboard_for_car(car, lang=DEFAULT_LANG, uid=None):
     """WhatsApp salgysy bolan duwme (lead yazylandan SON gorkezilya)."""
     text = wa_text_for_car(car, lang, uid)
-    wa_url = f"https://wa.me/971522371195?text={quote(text)}"
+    wa_url = f"https://api.whatsapp.com/send/?phone=971522371195&text={quote(text)}"
     return InlineKeyboardMarkup([[
         InlineKeyboardButton(T(lang, "wa_btn"), url=wa_url),
     ]])
@@ -1809,7 +1809,7 @@ async def _ugrat_callback(q, context, d):
         reply_markup=InlineKeyboardMarkup([[
             InlineKeyboardButton(
                 "\U0001F4F2 Göni WhatsApp-da aç",
-                url="https://wa.me/?text=" + quote(t)),
+                url="https://api.whatsapp.com/send/?text=" + quote(t)),
         ]]))
 
 
@@ -1831,7 +1831,7 @@ def auction_keyboard_for_car(car, lang=DEFAULT_LANG, uid=None):
             return InlineKeyboardMarkup([
                 [InlineKeyboardButton(
                     T(lang, "wa_btn"),
-                    url="https://wa.me/971522371195?text="
+                    url="https://api.whatsapp.com/send/?phone=971522371195&text="
                         + quote(wa_text_for_car(car, lang, uid)))],
                 [ugrat_duwmesi(car, lang)],
             ])
@@ -5042,7 +5042,7 @@ def _web_lead(kod, uid, imza=""):
             lang = user_lang(uid) if uid else DEFAULT_LANG
         except Exception:
             lang = DEFAULT_LANG
-        return ("https://wa.me/971522371195?text="
+        return ("https://api.whatsapp.com/send/?phone=971522371195&text="
                 + quote(wa_text_for_car(car, lang, uid=uid or None)))
     user = _WebUser(uid)
     try:
@@ -5057,7 +5057,7 @@ def _web_lead(kod, uid, imza=""):
         lang = user_lang(uid) if uid else DEFAULT_LANG
     except Exception:
         lang = DEFAULT_LANG
-    return ("https://wa.me/971522371195?text="
+    return ("https://api.whatsapp.com/send/?phone=971522371195&text="
             + quote(wa_text_for_car(car, lang, uid=uid or None)))
 
 

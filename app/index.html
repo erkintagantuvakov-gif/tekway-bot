@@ -1497,7 +1497,7 @@ addEventListener("keydown", e => { if (e.key === "Escape") { if (lbEl) closeLb()
 function waHref(it, extra) {
   const t = waText(it) + (extra ? "\n\n" + extra : "");
   return it.src === "auc" ? "/wa/" + encodeURIComponent(it.code) + "?t=" + encodeURIComponent(t)
-                          : "https://wa.me/" + WA + "?text=" + encodeURIComponent(t);
+                          : "https://api.whatsapp.com/send/?phone=" + WA + "&text=" + encodeURIComponent(t); /* 15.12: wa.me emojileri "�" edýär */
 }
 function waText(it) {
   if (LANG === "ru") {
@@ -2339,7 +2339,7 @@ async function shareApp() {
 $("#appShare").onclick = shareApp;
 $("#langBtn").textContent = LANG === "ru" ? "TM" : "RU";
 $("#langBtn").onclick = () => setLang(LANG === "ru" ? "tm" : "ru");
-document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="https://wa.me"]'); if (a) { if (a.dataset.wk) ev("wa", a.dataset.wk); else ev("wag"); } }, true);
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="https://wa.me"],a[href^="https://api.whatsapp.com"]'); if (a) { if (a.dataset.wk) ev("wa", a.dataset.wk); else ev("wag"); } }, true);
 /* 02.12: logony 2 sekunt basyp saklasaň - admin paneli */
 (() => { const lg = document.querySelector(".top0 .logo, .top0 svg"); if (!lg) return; let t = 0;
   const st = () => { t = setTimeout(() => { location.hash = "#admin"; }, 2000); }, sp = () => clearTimeout(t);
