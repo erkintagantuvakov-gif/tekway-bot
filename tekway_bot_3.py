@@ -3360,6 +3360,7 @@ async def post_init(app):
     asyncio.create_task(alert_loop(app))
     asyncio.create_task(data_watch_loop(app))
     asyncio.create_task(gundelik_habar_loop(app))
+    asyncio.create_task(reklama_loop(app))   # 16.12 saýt reklamasy
     asyncio.create_task(baha_gozeg_loop(app))
     # 20.11.2026: yarym galan zakaz sorag-jogaplary diskden okalya
     # (Railway restart-dan son dowam etsin)
@@ -5243,6 +5244,25 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 logger.error("bsh kart: %s", _e)
         return
 
+    # Saýt reklamasy (16.12) — diňe admin başladýar
+    if d.startswith("rek:"):
+        if q.from_user.id != ADMIN_ID:
+            return
+        if d == "rek:yatyr":
+            await q.edit_message_text("❌ Ýatyryldy. Hiç kime gitmedi.")
+            return
+        if _reklama_yagdayi().get("basla"):
+            await q.edit_message_text("⚠️ Eýýäm başlandy. Ýagdaý: /reklama")
+            return
+        # ILKI BELLIK, SONRA UGRAT (iki gezek basylsa iki gezek gitmesin)
+        _t = get_today()
+        _json_yaz(REKLAMA_FILE, {"basla": _t, "dur": False,
+                                 "gunler": {_t: {"gun": 1, "ugradylyar": True}}},
+                  indent=2)
+        await q.edit_message_text("⏳ 1-nji gün ugradylýar… gutaransoň hasabat gelýär.")
+        asyncio.create_task(_reklama_isle(context.application, 1))
+        return
+
     # Gundelik habaryn duwmeleri (25.08)
     if d.startswith("hbr:"):
         nam = d[4:]
@@ -5631,10 +5651,18 @@ def _habar_duwmeler(lang=DEFAULT_LANG):
     # Kod ozi YERINDE galya: /habar_ochur komandasy we habar_ochuk
     # belligi ishleya. Yagny biri sikayat etse, ishgar shol adam uchin
     # ochurip bilya — bot bloklanmaz. Duwmani yzyna getirmek bir setir.
-    return InlineKeyboardMarkup([
+    _r = [
         [InlineKeyboardButton(T(lang, "daily_btn_today"), callback_data="hbr:today")],
         [InlineKeyboardButton(T(lang, "daily_btn_search"), callback_data="hbr:gozle")],
-    ])
+    ]
+    # 16.12 (Erkin): 7 günlik saýt reklamasy gutaransoň — "Saýty aç" düwmesi
+    try:
+        if reklama_gutardymy():
+            _r.append([InlineKeyboardButton(
+                REKLAMA_BTN.get(lang, REKLAMA_BTN["tm"]), url=REKLAMA_URL)])
+    except Exception:
+        pass
+    return InlineKeyboardMarkup(_r)
 
 
 async def gundelik_habar_ugrat(app, diňe_uid=None):
@@ -5741,6 +5769,240 @@ def _basyldy_setir(st):
     return " · ".join(f"{at.get(k, k)} {v}" for k, v in b.items())
 
 
+# ============================================================
+# SAÝT REKLAMASY — 7 günlik aýratyn habar  (16.12.2026, Erkin)
+#
+# Erkin: "Bir hepde ýaly aýry reklama edeli. Soň gündelik habaryň
+#         aşagynda knopka goýarys."
+#
+# /reklama       — diňe admin. Görkezýär, "✅ Başla" basylsa şu gün
+#                  ilkinji gezek gidýär, soň her gün REKLAMA_SAGAT-da,
+#                  jemi REKLAMA_GUN gün (habary öçüren/blok edenlere däl).
+# /reklama dur   — kampaniýany derrew togtadýar.
+# 7 gün geçenden soň gündelik habaryň aşagynda "🌐 Saýty aç" düwmesi
+# awtomat peýda bolýar (_habar_duwmeler).
+# Ýagdaý: reklama_sayt.json {"basla": "YYYYMMDD", "dur": bool, "gunler": {...}}
+# ============================================================
+REKLAMA_FILE = _DATA_DIR / "reklama_sayt.json"
+REKLAMA_URL = SITE_URL + "/?r=bot"
+REKLAMA_GUN = 7
+REKLAMA_SAGAT = 19           # Dubaý wagty (Aşgabatda 20:00)
+_RK_SON = ("\n\n👉 tekautomarket.com")
+
+# 3 dürli tekst — her gün birmeňzeş habar gaharlandyrmasyn diýip
+# nobatma-nobat gidýär. {n} = şu günki maşyn sany.
+REKLAMA_TEKST = {
+    "tm": [
+        ("🌐 *TEK Auto Market indi saýtda hem!*\n\n"
+         "Dubaý we Şarja auksionlaryndaky ähli maşynlar bir ýerde:\n"
+         "📸 suratlary bilen\n"
+         "💵 bahasy $ we AED-de\n"
+         "🔎 marka, ýyl we baha boýunça gözleg\n"
+         "❤️ halan maşynyňy saklap goý\n\n"
+         "Her gün irden täzelenýär." + _RK_SON),
+        ("📸 *Şu gün {n} maşyn — hemmesi suratly*\n\n"
+         "Bir-birden sorap oturmaň: saýtymyzda suratyny, ýylyny we "
+         "başlangyç bahasyny özüňiz görüň. Halanyňyzy ❤️ bilen belläň, "
+         "\"Gyzyklanýaryn\" basyň — biz özümiz habarlaşarys." + _RK_SON),
+        ("📱 *Saýtymyzy telefonyňyza programma edip goýuň*\n\n"
+         "tekautomarket.com açyň → \"Baş ekrana goş\" basyň. "
+         "Indi her gün irden täze auksion maşynlary bir basyşda.\n\n"
+         "Mugt, hasap açmak gerek däl." + _RK_SON),
+    ],
+    "ru": [
+        ("🌐 *TEK Auto Market теперь и на сайте!*\n\n"
+         "Все машины с аукционов Дубая и Шарджи в одном месте:\n"
+         "📸 с фотографиями\n"
+         "💵 цены в $ и AED\n"
+         "🔎 поиск по марке, году и цене\n"
+         "❤️ сохраняйте понравившиеся машины\n\n"
+         "Обновляется каждое утро." + _RK_SON),
+        ("📸 *Сегодня {n} машин — все с фото*\n\n"
+         "Не нужно спрашивать по одной: на сайте видно фото, год и "
+         "стартовую цену. Отметьте понравившуюся ❤️ и нажмите "
+         "«Gyzyklanýaryn» — мы сами свяжемся." + _RK_SON),
+        ("📱 *Добавьте наш сайт на телефон как приложение*\n\n"
+         "Откройте tekautomarket.com → «На экран Домой». "
+         "Свежие машины с аукционов каждое утро в одно касание.\n\n"
+         "Бесплатно, регистрация не нужна." + _RK_SON),
+    ],
+    "en": [
+        ("🌐 *TEK Auto Market is now on the web!*\n\n"
+         "All cars from Dubai and Sharjah auctions in one place:\n"
+         "📸 with photos\n"
+         "💵 prices in $ and AED\n"
+         "🔎 search by make, year and price\n"
+         "❤️ save the cars you like\n\n"
+         "Updated every morning." + _RK_SON),
+        ("📸 *{n} cars today — all with photos*\n\n"
+         "No need to ask one by one: see the photo, year and starting "
+         "price on our site. Tap ❤️ on the ones you like and press "
+         "\"Gyzyklanýaryn\" — we will contact you." + _RK_SON),
+        ("📱 *Add our site to your phone like an app*\n\n"
+         "Open tekautomarket.com → \"Add to Home Screen\". "
+         "Fresh auction cars every morning in one tap.\n\n"
+         "Free, no sign-up." + _RK_SON),
+    ],
+}
+REKLAMA_BTN = {"tm": "🌐 Saýty aç", "ru": "🌐 Открыть сайт", "en": "🌐 Open website"}
+
+
+def _reklama_yagdayi():
+    try:
+        return json.loads(REKLAMA_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _reklama_gun_sany(st, today=None):
+    """Kampaniýanyň näçenji güni (1..). Başlamadyk bolsa 0."""
+    b = st.get("basla")
+    if not b:
+        return 0
+    try:
+        d0 = datetime.strptime(b, "%Y%m%d")
+        d1 = datetime.strptime(today or get_today(), "%Y%m%d")
+        return (d1 - d0).days + 1
+    except Exception:
+        return 0
+
+
+def reklama_gutardymy():
+    """7 gün doly geçdimi (ýa-da togtadyldymy) — gündelik habara düwme goşmak üçin."""
+    st = _reklama_yagdayi()
+    if not st.get("basla"):
+        return False
+    return bool(st.get("dur")) or _reklama_gun_sany(st) > REKLAMA_GUN
+
+
+def _reklama_kb(lang):
+    return InlineKeyboardMarkup([[InlineKeyboardButton(
+        REKLAMA_BTN.get(lang, REKLAMA_BTN["tm"]), url=REKLAMA_URL)]])
+
+
+def _reklama_tekst(lang, gun, n):
+    sanaw = REKLAMA_TEKST.get(lang, REKLAMA_TEKST["tm"])
+    t = sanaw[(gun - 1) % len(sanaw)]
+    if "{n}" in t and not n:
+        t = sanaw[0]        # şu gün maşyn ýok bolsa umumy tekst
+    return t.replace("{n}", str(n))
+
+
+def _reklama_aljaklar(users):
+    return [uid for uid, u in users.items()
+            if not u.get("habar_ochuk") and not u.get("bloklady")]
+
+
+async def reklama_ugrat(app, gun):
+    users = load_users()
+    today = get_today()
+    n = len([c for c in load_cars() if str(c.get("date")) == today])
+    gitdi = bolmady = blok = 0
+    for uid in _reklama_aljaklar(users):
+        u = users[uid]
+        lang = u.get("lang") if u.get("lang") in ("tm", "ru", "en") else DEFAULT_LANG
+        try:
+            await app.bot.send_message(int(uid), _reklama_tekst(lang, gun, n),
+                                       parse_mode="Markdown",
+                                       reply_markup=_reklama_kb(lang),
+                                       disable_web_page_preview=True)
+            gitdi += 1
+        except Forbidden:
+            u["bloklady"] = True
+            blok += 1
+        except Exception as e:
+            logger.warning("reklama (%s): %s", uid, e)
+            bolmady += 1
+        await asyncio.sleep(0.05)   # Telegram: sekuntda ~30 habar
+    save_users(users)
+    return gitdi, bolmady, blok
+
+
+async def _reklama_isle(app, gun):
+    today = get_today()
+    try:
+        g, b, bl = await reklama_ugrat(app, gun)
+        st = _reklama_yagdayi()
+        st.setdefault("gunler", {})[today] = {"gun": gun, "gitdi": g,
+                                              "bolmady": b, "blok": bl}
+        _json_yaz(REKLAMA_FILE, st, indent=2)
+        logger.info("Sayt reklamasy %d-nji gun: %d gitdi, %d blok", gun, g, bl)
+        await app.bot.send_message(
+            ADMIN_ID, f"📣 Saýt reklamasy — {gun}/{REKLAMA_GUN}-nji gün\n\n"
+                      f"✅ {g} adama gitdi\n"
+                      f"🚫 {bl} adam boty blok edipdir\n"
+                      f"⚠️ {b} başga ýalňyşlyk\n\n"
+                      f"Togtatmak: /reklama dur")
+    except Exception as e:
+        logger.error("reklama isle: %s", e)
+
+
+async def reklama_loop(app):
+    """Her 10 minutda barlaýar: kampaniýa günü bolsa, sagat geçen bolsa — bir gezek."""
+    await asyncio.sleep(180)
+    while True:
+        try:
+            st = _reklama_yagdayi()
+            today = get_today()
+            gun = _reklama_gun_sany(st, today)
+            if (st.get("basla") and not st.get("dur")
+                    and 1 <= gun <= REKLAMA_GUN
+                    and today not in st.get("gunler", {})
+                    and datetime.now(DUBAI_TZ).hour >= REKLAMA_SAGAT):
+                # ILKI BELLIK, SONRA UGRAT — iki gezek gitmesin
+                st.setdefault("gunler", {})[today] = {"gun": gun, "ugradylyar": True}
+                _json_yaz(REKLAMA_FILE, st, indent=2)
+                await _reklama_isle(app, gun)
+        except Exception as e:
+            logger.error("reklama_loop: %s", e)
+        await asyncio.sleep(600)
+
+
+async def reklama_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """/reklama — diňe admin. /reklama dur — togtat."""
+    if update.effective_user.id != ADMIN_ID:
+        return
+    st = _reklama_yagdayi()
+    arg = (context.args[0].lower() if context.args else "")
+    if arg == "dur":
+        st["dur"] = True
+        _json_yaz(REKLAMA_FILE, st, indent=2)
+        await update.message.reply_text(
+            "⏹ Saýt reklamasy togtadyldy. Indi gündelik habaryň aşagynda "
+            "\"🌐 Saýty aç\" düwmesi bolar.")
+        return
+    gun = _reklama_gun_sany(st)
+    if st.get("basla"):
+        setirler = [f"{d}: {v.get('gun')}-nji gün · ✅ {v.get('gitdi', '…')} · "
+                    f"🚫 {v.get('blok', 0)}"
+                    for d, v in sorted(st.get("gunler", {}).items())]
+        yag = ("⏹ togtadyldy" if st.get("dur") else
+               "✔️ gutardy" if gun > REKLAMA_GUN else
+               f"▶️ dowam edýär ({gun}/{REKLAMA_GUN}-nji gün, her gün {REKLAMA_SAGAT}:00)")
+        await update.message.reply_text(
+            f"📣 Saýt reklamasy: {yag}\n\n" + ("\n".join(setirler) or "—")
+            + "\n\nTogtatmak: /reklama dur")
+        return
+    for i in range(len(REKLAMA_TEKST["tm"])):
+        await update.message.reply_text(
+            f"— {i + 1}-nji tekst —\n\n" + _reklama_tekst("tm", i + 1, 512),
+            parse_mode="Markdown", reply_markup=_reklama_kb("tm"),
+            disable_web_page_preview=True)
+    n = len(_reklama_aljaklar(load_users()))
+    await update.message.reply_text(
+        f"👆 Bu 3 tekst nobatma-nobat {REKLAMA_GUN} gün gider "
+        f"(rus we iňlis dilli ulanyjylara öz dilinde).\n\n"
+        f"👥 Aljak: {n} adam (habary öçüren we blok edenler gitmeýär)\n"
+        f"🕖 1-nji gün — häzir, soň her gün {REKLAMA_SAGAT}:00 (Dubaý)\n"
+        f"🔘 {REKLAMA_GUN} günden soň gündelik habaryň aşagynda "
+        f"\"🌐 Saýty aç\" düwmesi peýda bolar.\n\n"
+        f"Başlaýynmy?",
+        reply_markup=InlineKeyboardMarkup([
+            [InlineKeyboardButton("✅ Başla (häzir 1-nji gün)", callback_data="rek:ugrat")],
+            [InlineKeyboardButton("❌ Ýatyr", callback_data="rek:yatyr")],
+        ]))
+
+
 async def habar_ochur_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """/habar_ochur — gundelik habary ochurya.
 
@@ -5844,6 +6106,7 @@ def main():
     app.add_handler(CommandHandler("habar", habar_command))
     app.add_handler(CommandHandler("habar_ac", habar_ac_command))
     app.add_handler(CommandHandler("habar_ochur", habar_ochur_command))
+    app.add_handler(CommandHandler("reklama", reklama_command))
     app.add_handler(CommandHandler("sargytbarla", sargytbarla_command))
     app.add_handler(CommandHandler("gozleg", gozleg_command))
     app.add_handler(CommandHandler("sonky", sonky_command))
