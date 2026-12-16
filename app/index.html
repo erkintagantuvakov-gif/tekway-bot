@@ -2142,7 +2142,7 @@ function drawCar(i) {
   const row = (l, val) => val ? '<div class="mrow"><span>' + l + '</span><b data-ni class="my-mono">' + esc(val) + '</b></div>' : '';
   let h = '';
   /* a) ýük maglumaty */
-  h += sec("Ýük maglumaty", "VIN, gämi, konteýner", row("VIN", c.vin) + row("Gämi", c.gami) + row("Konteýner", c.konteyner) + row("Lot", c.lot), true);
+  h += sec("Ýük maglumaty", "VIN, gämi, konteýner", row("VIN", c.vin) + row("Lot", c.lot) + row("Gämi", c.gami) + row("Konteýner", c.konteyner), true);
   /* b) häzir */
   const ts = c.tazelenen ? new Date(c.tazelenen) : null;
   h += '<div class="my-now"><small>HÄZIR</small><b>' + (tp < 0 ? 'Tapgyr maglumaty entek girizilmedi.' : esc(k.st)) + '</b>' +
