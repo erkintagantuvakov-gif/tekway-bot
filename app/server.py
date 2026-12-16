@@ -464,7 +464,7 @@ def my_data(u):
                      "konteyner": t.get("konteyner", ""), "gami": t.get("gami", ""), "lot": t.get("lot", ""),
                      "ugrayar": t.get("ugrayar", ""), "poti": t.get("poti", ""), "poti_txt": t.get("poti_txt", ""),
                      "suratlar": [dict(x, f="/m/" + x["f"]) for x in t.get("suratlar") or []],
-                     "bellik": t.get("bellik", ""), "cesme": t.get("cesme", ""),
+                     "bellik": t.get("bellik", ""),
                      "tazelenen": t.get("tazelenen", 0)})
     pay = muh_oka(u.get("mk") or [])
     return {"cars": cars, "pay": pay, "yollar": YOLLAR}
