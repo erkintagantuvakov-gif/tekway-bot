@@ -302,6 +302,51 @@ html,body{overflow-x:clip}
 .trk li small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
 .pbar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:10px}.pbar b{display:block;height:100%;background:var(--accent);border-radius:8px}
 .mrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.mrow:last-child{border-bottom:0}.mrow b{font-variant-numeric:tabular-nums}
+/* 16.12: «Maşynlarym» täze dizaýn (Erkin tassyklady) */
+.my-h{font:800 18px var(--display);margin:18px 2px 10px}
+.my-car{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;color:var(--fg)}
+.my-ci{flex:none;width:44px;height:44px;border-radius:13px;background:rgba(0,174,239,.12);color:var(--accent-txt);display:grid;place-items:center}.my-ci .i{width:24px;height:24px}
+.my-ct{flex:1;min-width:0}.my-ct b{display:block;font:800 15.5px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.my-ct>span{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.my-bar{height:5px;border-radius:5px;background:var(--line);margin-top:9px;overflow:hidden}.my-bar i{display:block;height:100%;background:var(--accent);border-radius:5px}.my-bar.ok i{background:#22C55E}
+.my-cr{flex:none;display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12.5px;font-weight:700}.my-cr em{font-style:normal;white-space:nowrap}.my-cr em.ok{color:#22C55E}.my-cr .i{width:16px;height:16px}
+.adm.my{padding-bottom:28px}
+.my-d{background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-top:12px;overflow:hidden}
+.my-d summary{list-style:none;display:flex;align-items:center;gap:8px;padding:14px 16px;cursor:pointer}.my-d summary::-webkit-details-marker{display:none}
+.my-d summary b{font:800 15.5px var(--display)}.my-s{margin-left:auto;color:var(--muted);font-size:12.5px;font-weight:600;text-align:right}
+.my-d summary .i{width:16px;height:16px;color:var(--muted);transform:rotate(90deg);transition:transform .2s;flex:none}.my-d[open] summary .i{transform:rotate(-90deg)}
+.my-db{padding:0 16px 14px}.my-mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;text-align:right;word-break:break-all}
+.my-now{margin-top:12px;border-radius:18px;padding:16px;background:linear-gradient(135deg,#0b2633,#12121a);border:1px solid rgba(0,174,239,.3);color:#fff}
+.my-now>small{display:block;color:#00AEEF;font:800 11.5px var(--display);letter-spacing:.14em}
+.my-now>b{display:block;font:800 22px var(--display);margin-top:4px}.my-now p{margin:6px 0 0;font-size:14px;line-height:1.45;color:#C9D3DC}
+.my-2c{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.my-2c div{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px}
+.my-2c small{display:block;color:#8FA3B3;font-size:11.5px;font-weight:600}.my-2c b{display:block;font:800 15px var(--display);margin-top:3px}
+.my-upd{margin-top:12px;color:#8FA3B3;font-size:11.5px}
+.my-mapc{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.my-mh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:14px 16px 10px}.my-mh b{font:800 15.5px var(--display)}.my-mh>span{color:var(--accent-txt);font-size:12.5px;font-weight:700;text-align:right}
+.my-map{display:block;width:100%;height:auto}.my-lbl text{fill:#DDE5EC;font:700 20px var(--body);paint-order:stroke;stroke:#0E1A24;stroke-width:4px}
+.my-cp{padding:6px 16px 10px;color:var(--muted);font-size:10.5px;text-align:right}
+.my-st{list-style:none;margin:0;padding:2px 0 0}
+.my-st li{position:relative;display:flex;gap:12px;padding:0 0 16px;color:var(--muted)}.my-st li:last-child{padding-bottom:2px}
+.my-st li::before{content:"";position:absolute;left:13px;top:28px;bottom:2px;width:2px;background:var(--line)}.my-st li:last-child::before{display:none}
+.my-st li.ok::before{background:#22C55E}
+.my-st i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 12.5px var(--display);font-style:normal;border:2px solid var(--line);background:var(--surface-2);color:var(--muted)}
+.my-st li.ok i{background:#22C55E;border-color:#22C55E;color:#fff}
+.my-st li.now i{background:var(--bg);border:3px solid var(--accent);box-shadow:0 0 0 5px rgba(0,174,239,.22),0 0 16px rgba(0,174,239,.55)}
+.my-st b{display:block;font-size:14.5px;font-weight:700;padding-top:4px}.my-st li.ok b,.my-st li.now b{color:var(--fg)}.my-st li.now b{font-weight:800}
+.my-st small{display:block;font-size:12px;margin-top:1px}.my-st li.now small{color:var(--accent-txt);font-weight:700}
+.my-ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.my-ph a{display:block;color:var(--muted);text-decoration:none;font-size:11px;line-height:1.3}
+.my-ph img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--surface-2);margin-bottom:4px}
+.my-sum{display:flex;justify-content:space-between;gap:10px}.my-sum small{display:block;color:var(--muted);font-size:12px;font-weight:600}.my-sum b{display:block;font:800 24px var(--display);margin-top:2px;font-variant-numeric:tabular-nums}
+.my-split{display:flex;height:8px;border-radius:8px;overflow:hidden;margin-top:10px;background:var(--line)}.my-split i:first-child{background:#22C55E}.my-split i:last-child{background:var(--amber)}
+.my-leg{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--muted)}.my-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:0}.my-leg i.g{background:#22C55E}.my-leg i.a{background:var(--amber)}.my-leg b{color:var(--fg)}
+.my-fak{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;background:var(--surface-2)}
+.my-fh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:6px}.my-fh b{display:block;font-size:14.5px}.my-fh small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.my-fh em{flex:none;font-style:normal;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.my-fh em.ok{color:#22C55E;background:rgba(34,197,94,.13)}.my-fh em.pt{color:var(--amber);background:rgba(245,184,65,.14)}.my-fh em.no{color:var(--muted);background:var(--surface)}
+.my-tot{font-weight:800}.my-next{border-style:dashed;background:transparent}
+.adm label .inp{width:100%;box-sizing:border-box}.f2>*{min-width:0}
+.my-wa{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;background:#22C55E;color:#fff}
 .ibox h3{font:800 16px var(--display);margin-bottom:10px}
 .ilogo{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 16px}
 .ilogo svg{width:170px;height:auto}
@@ -418,6 +463,14 @@ html,body{overflow-x:clip}
 .mt.vin b{font:700 16px ui-monospace,Menlo,monospace;letter-spacing:.04em}
 .mt.vin .cp{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surface-2);color:var(--fg)}
 .mt.vin .cp .i{width:20px;height:20px}
+.csp{color:var(--muted);font-size:12.5px;font-weight:600;margin:-2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinfo{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(0,170,240,.08);border:1px solid rgba(0,170,240,.25);font-size:13.5px;line-height:1.45}
+.pinfo .i{width:20px;height:20px;flex:none;color:var(--accent-txt);margin-top:1px}
+.pinfo b{display:block;font-size:14px;margin-bottom:2px}
+.pinfo span{color:var(--muted)}
+.mtrust{display:flex;flex-direction:column;gap:9px;margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:600}
+.mtrust div{display:flex;align-items:center;gap:10px}
+.mtrust .i{width:20px;height:20px;flex:none}
 .mdesc{padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
 .mdesc small{display:block;color:var(--muted);font-weight:700;font-size:13px;margin-bottom:6px}
 .mdesc p{margin:0;white-space:pre-wrap;line-height:1.5;font-size:15px}
@@ -788,6 +841,13 @@ function ev(e, k) {
 /* ===== 03.12: RUS DILI. Usul: sahypa türkmençe gurulýar, soň ekrandaky ýazgylar sözlük boýunça rusça çalşylýar.
    Täze ýazgy goşulsa we sözlükde ýok bolsa - türkmençe galýar (programma bozulmaýar). Admin bölümi terjime edilmeýär. ===== */
 const RU = {
+"Dubaýdaky satuwdaky maşynlar · Türkmenistana eltip berýäris":"Машины в продаже в Дубае · доставим в Туркменистан",
+"Baha — Dubaýdaky bahasy":"Цена — в Дубае",
+"Ýol we gümrük aýratyn hasaplanýar. Aşgabada çenli doly bahasyny ýazyp bereris.":"Доставка и растаможка считаются отдельно. Напишем полную цену до Ашхабада.",
+"TEK maşyny gördümi?":"TEK видел машину?","Hawa, ýerinde gördük":"Да, осмотрели на месте","Ýok, satyjynyň suraty":"Нет, фото продавца",
+"Maşyny TEK-iň işgäri ýerinde gördi":"Сотрудник TEK осмотрел машину на месте",
+"Suratlar hakyky — şu maşynyň özi":"Фото настоящие — этой самой машины",
+"Türkmenistana eltip berýäris · 3–4 hepde":"Доставим в Туркменистан · 3–4 недели",
 "Ekrana goş":"На экран","Dubaý auksion":"Аукцион Дубай","Dubaý bazary":"Рынок Дубая","Ýakynda":"Скоро","Süzgüç":"Фильтр",
 "Şu günki auksionlar":"Аукционы сегодня","Düýnki auksionlar":"Вчерашние аукционы","Hemmesi":"Все","Çalt gözleg":"Быстрый поиск","maşyn":"авто",
 "Başlangyç baha ýok":"Без стартовой цены","0 AED-den başlaýar":"торги с 0 AED","Auksion 0 AED-den başlaýar":"Торги начинаются с 0 AED",
@@ -821,7 +881,21 @@ const RU = {
 "Parol":"Пароль","Login ýa-da parol nädogry":"Неверный логин или пароль","Köp synanyşyk. 15 minutdan soň gaýtadan.":"Слишком много попыток. Повторите через 15 минут.",
 "Şahsy kabinet":"Личный кабинет","Maşynlarym":"Мои машины",
 "Tölegler":"Платежи","Jemi baha":"Общая цена","Tölendi":"Оплачено","Galan":"Осталось","Töleg taryhy":"История платежей",
-"Auksionda alyndy":"Куплена на аукционе","Stoýankadan porta":"Со стоянки в порт","ABŞ portunda":"В порту США","Deňizde":"В море",
+"Auksionda alyndy":"Куплена на аукционе",
+"ABŞ portuna geldi":"Прибыла в порт США","Konteýnerde":"В контейнере","Türkmenistanda tabşyryldy":"Передана в Туркменистане",
+"ABŞ":"США","ABŞ porty":"Порт США","Poti-ä ýolda":"В пути в Поти","Gruziýa, Poti":"Грузия, Поти","Türkmenistan":"Туркменистан","Dubaý":"Дубай","Dubaý porty":"Порт Дубая",
+"Poti":"Поти","Türkmenbaşy":"Туркменбаши","gutardy":"завершено","ädim":"этап","Maşyn":"Машина",
+"Ýük maglumaty":"Данные груза","VIN, gämi, konteýner":"VIN, судно, контейнер","Gämi":"Судно","Konteýner":"Контейнер","Lot":"Лот",
+"HÄZIR":"СЕЙЧАС","Gämi ugraýar":"Отплытие судна","Gruziýa (Poti) takmynan":"Грузия (Поти), примерно","Soňky täzelenme:":"Последнее обновление:",
+"maglumat Caucasus Auto-dan":"данные от Caucasus Auto","Maşynyň ýoly":"Маршрут машины","häzir:":"сейчас:","karta © Natural Earth":"карта © Natural Earth",
+"Ýoluň ädimleri":"Этапы пути","Suratlar":"Фото","surat":"фото","galan":"осталось",
+"Häzire çenli berlen hasaplar":"Выставлено счетов на сегодня","Hasap-faktura №":"Счёт-фактура №","Tölenmedi":"Не оплачено","✓ Tölendi":"✓ Оплачено",
+"Bölekleýin tölendi":"Оплачено частично","Jemi":"Итого","Entek hasap-faktura berilmedi.":"Счетов-фактур пока нет.",
+"Indiki hasap-faktura":"Следующий счёт-фактура","Maşyn Gruziýa gelende":"Когда машина прибудет в Грузию","Entek berilmedi":"Ещё не выставлен",
+"Hasap-faktura berlen badyna şu ýerde görüner.":"Появится здесь сразу после выставления.",
+"Şu maşyn barada WhatsApp-da soramak":"Спросить об этой машине в WhatsApp",
+"Töleg maglumaty häzir açylmady. Soňrak gaýtadan synanyşyň.":"Данные об оплате сейчас недоступны. Попробуйте позже.",
+"Stoýankadan porta":"Со стоянки в порт","ABŞ portunda":"В порту США","Deňizde":"В море",
 "Poti portunda":"В порту Поти","TM-e ýolda":"В пути в Туркменистан","Türkmenistana geldi":"Прибыла в Туркменистан","Tabşyryldy":"Передана",
 "Ussahanada":"В мастерской","Porta ugradyldy":"Отправлена в порт","Ýolda":"В пути","Amerika ýoly":"Маршрут из Америки","Dubaý ýoly":"Маршрут из Дубая",
 "Tapgyr maglumaty entek girizilmedi.":"Данные об этапе ещё не внесены.","Ýüklenýär…":"Загрузка…",
@@ -846,6 +920,7 @@ const RU_RE = [
   [/^(\d+) auksion · (\d+) maşyn$/, "$1 аукц. · $2 авто"], [/^(\d+) auksion · (\d+) şahamça$/, "$1 аукц. · $2 филиалов"], [/^(\d+) auksion$/, "$1 аукц."],
   [/^(\d+) maşyn$/, "$1 авто"], [/^maşyn \/ (\d+)$/, "авто / $1"], [/^(\d\d\.\d\d\.\d{4}) · (\d+) maşyn$/, "$1 · $2 авто"],
   [/^([\d,]+) AED · başlangyç$/, "$1 AED · старт"],
+  [/^([\d,]+) AED · Dubaýda$/, "$1 AED · в Дубае"],
   [/^(\d\d:\d\d) · (.+)$/, (m, a, b) => a + " · " + trK(b)],
   [/^(\d+) sag (\d+) min galdy$/, "осталось $1 ч $2 мин"], [/^(\d+) sag (\d+) min$/, "$1 ч $2 мин"],
   [/^(\d+) min galdy$/, "осталось $1 мин"], [/^(\d+) min$/, "$1 мин"], [/^(\d+) gün galdy$/, "осталось $1 дн."], [/^(\d+) gün$/, "$1 дн."],
@@ -1087,7 +1162,7 @@ function card(it) {
     const s = status(it.time, true);
     foot = '<div class="when" data-c="1" data-t="' + esc(it.time) + '" style="color:var(--' + ({green:"good", amber:"amber", red:"alert", gray:"muted"})[s.c] + ')"><i class="dot"></i><span class="tx" style="color:var(--muted)">' + esc(it.time) + " · " + s.txt + '</span></div>';
   } else {
-    foot = '<div class="when">' + ic("pin") + '<span>' + esc(it.loc) + '</span></div>';
+    foot = '<div class="when">' + ic("pin") + '<span>' + esc(String(it.loc || "BAE").replace(/\u{1F1E6}\u{1F1EA}\s*/u, "")) + '</span></div>';
   }
   const meta = it.src === "auc" ? it.y + (it.branch ? '<span class="loc">' + ic("pin") + esc(locOf(it.branch)) + '</span>' : "") : it.y + " · " + nf(it.km) + " km";
   const tag = it.src === "mkt" ? (it.status === "Satyldy" ? '<span class="tagtl sold">SATYLDY</span>' : it.demo ? '<span class="tagtl">NUSGA</span>' : "") : "";
@@ -1100,9 +1175,15 @@ function card(it) {
     (it.xn > 1 ? '<span class="camb">' + ic("cam") + it.xn + '</span>' : "") +
     (it.src === "auc" && !it.hp && !past ? '<span class="waitb">' + ic("cam") + 'Surat garaşylýar</span>' : "") + '</div>' +
     '<div class="cb"><div class="meta">' + meta + '</div><div class="ctl">' + esc(it.b + " " + it.m) + '</div>' +
-    (it.usd ? '<div class="prc">$' + nf(it.usd) + '<small>' + nf(it.aed) + ' AED' + (it.src === "auc" ? " · başlangyç" : "") + '</small></div>'
+    (it.src === "mkt" ? mSpec(it) : "") +
+    (it.usd ? '<div class="prc">$' + nf(it.usd) + '<small>' + nf(it.aed) + ' AED' + (it.src === "auc" ? " · başlangyç" : " · Dubaýda") + '</small></div>'
             : '<div class="prc" style="font-size:15px;color:var(--good)">Başlangyç baha ýok<small>0 AED-den başlaýar</small></div>') +
     foot + '</div></article>';
+}
+/* 16.12 (Erkin): bazar kartoçkasynda gysga häsiýet setiri - meňzeş maşynlar tapawutlansyn */
+function mSpec(it) {
+  const a = [it.engine ? it.engine + " L" : "", it.gear || "", it.spec ? String(it.spec).split(" ")[0] : "", it.trim || ""].filter(Boolean);
+  return a.length ? '<div class="csp">' + esc(a.join(" · ")) + '</div>' : "";
 }
 function bindCards(host) {
   host.querySelectorAll(".card").forEach(c => {
@@ -1144,7 +1225,7 @@ function heroAuc(list) {
 function heroMkt() {
   return '<section class="hero"><svg class="wm" viewBox="0 0 1000 1000"><use href="#tekE"/></svg>' +
     '<div class="kick">Dubaý bazary</div><div class="hdate" style="font-size:24px">Taýýar maşynlar</div>' +
-    '<div class="hsub">Dubaýda we Şarjada satuwdaky maşynlar · bahasy kesgitli</div>' +
+    '<div class="hsub">Dubaýdaky satuwdaky maşynlar · Türkmenistana eltip berýäris</div>' +
     (ITEMS.mkt.length && ITEMS.mkt[0].demo ? '<div class="note-demo">' + ic("alert") + '<div><b>Nusga.</b> Hakyky maşynlar admin panelinden goşulýar. Häzirki 4 maşyn diňe dizaýn üçin.</div></div>' : "") + '</section>';
 }
 function quickHTML(list) {
@@ -1156,6 +1237,7 @@ function quickHTML(list) {
   const n22 = S.src === "auc" ? list.filter(x => x.y >= 2022).length : 0;
   const y22 = n22 ? '<button class="qp' + (S.F.y0 === "2022" && !S.F.y1 ? " on" : "") + '" data-y22="1">2022 we täze <i>' + n22 + '</i></button>' : "";
   if (!items.length && !y22) return "";
+  if (S.src === "mkt" && list.length < 10) return "";   /* 16.12: maşyn az wagty boş görünýärdi */
   return '<section class="sect" style="margin-top:14px"><div class="sh"><h2>Çalt gözleg</h2></div><div class="rwrap">' + '<button class="rarr l" aria-label="Çepe">' + ic("chev") + '</button><button class="rarr r" aria-label="Saga">' + ic("chev") + '</button>' + '<div class="rail">' +
     y22 + items.map(([p, n]) => '<button class="qp' + (S.q.toLowerCase() === p.toLowerCase() ? " on" : "") + '" data-q="' + esc(p) + '">' + esc(p) + ' <i>' + n + '</i></button>').join("") +
     '</div></div></section>';
@@ -1438,7 +1520,7 @@ function renderMe(loaded) {
         '<div><b style="font:800 18px var(--display)">' + esc(me.name || me.login || "") + '</b><div style="color:var(--muted);font-size:13px;margin-top:2px">' + esc(ROLE_TK[me.role] || "") + (me.login ? ' · ' + esc(me.login) : '') + '</div></div></div>' +
         '<div class="ibox">' +
         '<button class="lrow" id="pPanel"><div class="ic">' + ic(isMkt() ? "sliders" : "user") + '</div>' + (isAdm() ? "Admin paneli" : isMkt() ? "Işgär paneli" : "Şahsy kabinet") + '<span>›</span></button>' +
-        (VINS ? '<button class="lrow" id="pVin"><div class="ic">🔒</div>Auksion VIN-leri<span>' + Object.keys(VINS).length + ' ›</span></button>' : '') +
+        (VINS && isMkt() ? '<button class="lrow" id="pVin"><div class="ic">🔒</div>Auksion VIN-leri<span>' + Object.keys(VINS).length + ' ›</span></button>' : '') +
         '<button class="lrow" id="pOut"><div class="ic">' + ic("x") + '</div>Çykmak<span></span></button></div>'
       : '<div class="ibox" style="text-align:center;padding:24px 18px"><div style="width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;color:var(--accent-txt)">' + ic("user") + '</div>' +
         '<h3 style="margin:0 0 6px">Hasabyňyza giriň</h3><p style="color:var(--muted);font-size:13.5px;margin:0 0 14px">Maşynlaryňyzyň ýagdaýyny şahsy kabinetde görüň. Hasaby TEK açýar.</p>' +
@@ -1509,7 +1591,8 @@ function waText(it) {
     return "Здравствуйте! Интересует эта машина с рынка Дубая 👇\n" + carUrl(it) +
       "\n\n🚗 " + it.y + " " + it.b + " " + it.m +
       "\n🆔 " + it.code + (it.km ? " · " + nf(it.km) + " km" : "") + (it.loc ? " · " + it.loc : "") +
-      "\n💰 Цена: " + nf(it.usd) + " $";
+      "\n💰 Цена в Дубае: " + nf(it.usd) + " $" +
+      "\n\nПодскажите полную цену до Ашхабада.";
   }
   /* 01.12: ssylka ÝOKARDA - WhatsApp suratly kartoçkany derrew ýüklesin; gysga, AED birinji */
   if (it.src === "auc") {
@@ -1521,7 +1604,8 @@ function waText(it) {
   return "Salam! Dubaý bazaryndaky şu maşyn bilen gyzyklanýaryn 👇\n" + carUrl(it) +
     "\n\n🚗 " + it.y + " " + it.b + " " + it.m +
     "\n🆔 " + it.code + (it.km ? " · " + nf(it.km) + " km" : "") + (it.loc ? " · " + it.loc : "") +
-    "\n💰 Bahasy: " + nf(it.usd) + " $";
+    "\n💰 Dubaýdaky bahasy: " + nf(it.usd) + " $" +
+    "\n\nAşgabada çenli doly bahasyny aýdyp beriň.";
 }
 /* 03.12: süýşýän suratlar */
 const curSlide = sl => Math.round(sl.scrollLeft / Math.max(1, sl.clientWidth));
@@ -1602,7 +1686,7 @@ function openDetail(id) {
     /* 10.12 (Erkin): TMCars ýaly tertipli plitkalar, TEK stilinde */
     const mt = (icn, val, lbl, cls) => val ? '<div class="mt' + (cls ? " " + cls : "") + '">' + ic(icn) + '<div class="t"><b>' + esc(val) + '</b><small>' + lbl + '</small></div></div>' : "";
     const yn = (val, good, lbl) => val ? '<div class="mt">' + ic(val === good ? "okc" : "noc") + '<div class="t"><b>' + esc(val) + '</b><small>' + lbl + '</small></div></div>' : "";
-    mid += '<div class="mtiles">' + mt("car", it.b + " " + it.m + (it.trim ? " " + it.trim : "") + ", " + it.y, "Marka we model", "w") +
+    mid += '<div class="mtiles">' +
       mt("axle", it.drive, "Ýörediji") + mt("gauge", it.km ? nf(it.km) + " km" : "", "Probeg") +
       mt("gear", it.gear, "Karobka") + mt("palette", it.color, "Reňk") +
       mt("car", it.body, "Kuzow") + mt("engine", it.engine ? it.engine + " L" : "", "Motor") +
@@ -1611,6 +1695,11 @@ function openDetail(id) {
       yn(it.paint, "Zawod reňki", "Reňki") + yn(it.airbag, "Çykmadyk", "Airbaglar") + '</div>' +
       (it.vin ? '<div class="mt w vin" id="mVinT">' + ic("note") + '<div class="t"><b>' + esc(it.vin) + '</b><small>VIN · basyň — göçürilýär</small></div><span class="cp" id="mVin" data-v="' + esc(it.vin) + '">' + ic("copy") + '</span></div>' : "") +
       (it.note ? '<div class="mdesc"><small>Düşündiriş</small><p>' + esc(it.note) + '</p></div>' : "") +
+      '<div class="mtrust">' +
+        (/^Hawa/.test(it.seen || "") ? '<div>' + ic("okc") + '<span>Maşyny TEK-iň işgäri ýerinde gördi</span></div>' +
+        '<div>' + ic("okc") + '<span>Suratlar hakyky — şu maşynyň özi</span></div>' : '') +
+        '<div>' + ic("okc") + '<span>Türkmenistana eltip berýäris · 3–4 hepde</span></div>' +
+      '</div>' +
       '<div class="mcode">Kod: ' + esc(it.code) + '</div>' +
       (it.demo ? '<div class="warn">' + ic("alert") + '<div><b>Nusga ýazgy.</b> Hakyky maşynlar admin panelinden goşular.</div></div>' : "");
   }
@@ -1627,7 +1716,9 @@ function openDetail(id) {
                         : '<span class="bdg2 acc">' + ic("store") + 'Dubaý bazary</span>' + (it.status === "Satyldy" ? '<span class="bdg2" style="color:#FF5A64">Satyldy</span>' : "")) +
     '</div>' + (it.src !== "auc" ? '<div class="mhead"><div class="dtitle">' + esc(it.b + " " + it.m + (it.trim ? " " + it.trim : "")) + ', ' + it.y + '</div>' +
       '<div class="pr">' + (it.usd ? '$' + nf(it.usd) + '<small>' + nf(it.aed) + ' AED</small>' : 'Baha soraň') + '</div>' +
-      '<div class="meta"><span>' + ic("pin") + '🇦🇪 BAE</span>' + (it.addedAt ? '<span>' + ic("cal") + mDate(it.addedAt) + '</span>' : '') + (it.vw ? '<span>' + ic("eye") + nf(it.vw) + '</span>' : '') + '</div></div>' : '<div><div class="dyr">' + it.y + '</div><div class="dtitle">' + esc(it.b + " " + it.m) + '</div></div>') +
+      '<div class="meta"><span>' + ic("pin") + 'BAE</span>' + (it.addedAt ? '<span>' + ic("cal") + mDate(it.addedAt) + '</span>' : '') + (it.vw >= 30 ? '<span>' + ic("eye") + nf(it.vw) + '</span>' : '') + '</div></div>' +
+      '<div class="pinfo">' + ic("dollar") + '<div><b>Baha — Dubaýdaky bahasy</b><span>Ýol we gümrük aýratyn hasaplanýar. Aşgabada çenli doly bahasyny ýazyp bereris.</span></div></div>'
+      : '<div><div class="dyr">' + it.y + '</div><div class="dtitle">' + esc(it.b + " " + it.m) + '</div></div>') +
     (it.src !== "auc" ? '' : '<div class="pricebox"><div class="lbl">' + (it.src === "auc" ? "Başlangyç baha" : "Bahasy") + '</div>' +
       (it.usd ? '<div class="big">$' + nf(it.usd) + '</div><div class="aed">' + nf(it.aed) + ' AED</div>'
               : '<div class="big" style="color:var(--good);font-size:24px">Başlangyç baha ýok</div><div class="aed">Auksion 0 AED-den başlaýar</div>') + '</div>') +
@@ -1745,6 +1836,7 @@ const DRIVES = ["", "FWD — öňki", "AWD — doly", "4WD — doly", "RWD — y
 const FUELS = ["", "Benzin", "Gibrid", "Elektrik", "Dizel", "Gaz"];
 const PAINTS = ["", "Zawod reňki", "Reňklenen"];
 const AIRBAGS = ["", "Çykmadyk", "Çykan"];
+const SEENS = ["", "Hawa, ýerinde gördük", "Ýok, satyjynyň suraty"];   /* 16.12 (Erkin): käbir maşyny TEK görýär, käbirini däl */
 const SPECS = ["", "GCC (Haliji)", "Amerikan", "Kanada", "Koreý", "Ýapon", "Ýewropa", "Hytaý", "Başga"];
 const COLORS = ["Ak", "Gara", "Kümüş", "Çal", "Gök", "Gyzyl", "Goňur", "Bej", "Ýaşyl", "Başga"];
 /* 09.12: marka → model sanawy (gözleg bilen saýlamak; sanawda ýok bolsa ýazyp bolýar) */
@@ -1935,55 +2027,151 @@ function renderTeklip() {
   v.querySelectorAll("[data-no]").forEach(b => b.onclick = () => send(b.dataset.no, "", b));
 }
 
-/* 03.12: şahsy kabinet (müşderi / işgär) */
+/* 03.12: şahsy kabinet (müşderi). 16.12 (Erkin tassyklady): täze «Maşynlarym» dizaýny —
+   ilki maşynlaryň sanawy, basylsa maşyn sahypasy (ýük maglumaty, häzir, karta, ädimler, suratlar, tölegler).
+   «Auksion VIN-leri» düwmesi müşderi kabinetinden aýryldy (Erkin: «gerek däl») — diňe admin/işgär görýär. */
+let MYJ = null, MYCAR = -1;
 function renderCab() {
   const v = $("#view"), me = getMe() || {};
+  if (MYCAR >= 0 && MYJ && (MYJ.cars || [])[MYCAR]) return drawCar(MYCAR);
+  MYCAR = -1;
   v.innerHTML = admBar("Şahsy kabinet", false) + '<div class="adm">' +
     '<div class="ibox" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Salam, ' + esc(me.name || me.login || "") + '!</h3>' +
     '<div style="color:var(--muted);font-size:13px">' + esc(ROLE_TK[me.role] || "") + ' · login: ' + esc(me.login || "") + '</div></div>' +
-    (VINS ? '<div class="arow2"><button class="abtn" id="cVin" style="flex:1">🔒 Auksion VIN-leri (' + Object.keys(VINS).length + ')</button></div>' : '') +
     '<div id="cMy"><div class="ibox" style="color:var(--muted);font-size:14px">Ýüklenýär…</div></div>' +
     '<div class="arow2" style="margin-top:14px"><button class="abtn ghost" id="cHome">' + ic("car") + 'Maşynlara geç</button><button class="abtn ghost" id="cOut">Çykmak</button></div></div>';
   $("#aBack").onclick = closeAdmin; $("#cHome").onclick = closeAdmin;
-  $("#cOut").onclick = () => { setTok(""); VINS = null; closeAdmin(); };
-  if ($("#cVin")) $("#cVin").onclick = () => { ADM = "vin"; renderAdmin(); };
-  api("/api/my").then(drawMy).catch(e => { if ($("#cMy")) $("#cMy").innerHTML = '<div class="ibox" style="color:var(--muted);font-size:14px">Maglumat açylmady. Soňrak gaýtadan synanyşyň.</div>'; });
+  $("#cOut").onclick = () => { setTok(""); VINS = null; MYJ = null; closeAdmin(); };
+  if (MYJ) drawMy(MYJ);
+  api("/api/my").then(j => { MYJ = j; if (ADM === "cab" && MYCAR < 0) drawMy(j); })
+    .catch(e => { if ($("#cMy") && !MYJ) $("#cMy").innerHTML = '<div class="ibox" style="color:var(--muted);font-size:14px">Maglumat açylmady. Soňrak gaýtadan synanyşyň.</div>'; });
 }
-/* 06.12: «Maşynlarym» — tapgyr (Caucasus / admin) + töleg (Hüseýiniň programmasy) */
 const usd0 = n => "$" + Math.round(+n || 0).toLocaleString("en-US").replace(/,/g, " ");
 const dmy = d => d ? d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4) : "";
+/* ýeri: ädim boýunça gysga ýer ady (sanawda we kartada) */
+const MY_YER = {"ABŞ": ["ABŞ", "ABŞ porty", "ABŞ porty", "Poti-ä ýolda", "Gruziýa, Poti", "Türkmenistan"],
+                "Dubaý": ["Dubaý", "Dubaý", "Dubaý porty", "Ýolda", "Türkmenistan", "Türkmenistan"]};
+function myCarInfo(c, Y) {
+  const L = Y[c.yol] || [], tp = c.tapgyr;
+  return {L, tp, done: L.length && tp >= L.length - 1, pct: tp < 0 ? 0 : Math.round((tp + 1) / L.length * 100),
+          st: tp < 0 ? "" : L[tp], yer: tp < 0 ? "" : ((MY_YER[c.yol] || [])[tp] || "")};
+}
 function drawMy(j) {
   const el = $("#cMy"); if (!el) return;
-  const cars = j.cars || [], pay = j.pay, Y = j.yollar || {};
-  let h = '<h3 style="font:800 18px var(--display);margin:18px 2px 0">Maşynlarym</h3>';
+  const cars = j.cars || [], Y = j.yollar || {};
+  let h = '<h3 class="my-h">Maşynlarym</h3>';
   if (!cars.length) h += '<div class="ibox" style="color:var(--muted);font-size:14px;line-height:1.5">Entek size berkidilen maşyn ýok. Maşyn alnandan soň şu ýerde görüner.</div>';
-  cars.forEach(c => {
-    const L = Y[c.yol] || [], tp = c.tapgyr, pct = tp < 0 ? 0 : Math.round((tp + 1) / L.length * 100);
-    h += '<div class="ibox"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-size:16px">' + esc(c.ady || "Maşyn") + '</b>' +
-      '<div style="color:var(--muted);font-size:12.5px;margin-top:2px">VIN …' + esc(c.vin6) + ' · ' + (c.yol === "Dubaý" ? "Dubaý ýoly" : "Amerika ýoly") + '</div></div>' +
-      (tp >= 0 ? '<b style="color:var(--accent);font-size:15px">' + pct + '%</b>' : '') + '</div>';
-    if (tp < 0) h += '<div style="color:var(--muted);font-size:14px;margin-top:10px">Tapgyr maglumaty entek girizilmedi.</div>';
-    else {
-      h += '<div class="pbar"><b style="width:' + pct + '%"></b></div><ul class="trk">' + L.map((t, i) => {
-        const sn = (c.seneler || {})[i];
-        return '<li class="' + (i < tp ? "ok" : i === tp ? "now" : "") + '"><i></i>' + esc(t) + (i <= tp && sn ? '<small>' + dmy(sn) + '</small>' : '') + '</li>';
-      }).join("") + '</ul>';
-      if (c.bellik) h += '<div style="font-size:13.5px;margin-top:4px;line-height:1.45">' + esc(c.bellik) + '</div>';
-      if (c.tazelenen) h += '<div style="color:var(--muted);font-size:11.5px;margin-top:8px">Täzelendi: ' + new Date(c.tazelenen).toLocaleDateString("ru-RU") + '</div>';
-    }
-    h += '</div>';
+  cars.forEach((c, i) => {
+    const k = myCarInfo(c, Y);
+    h += '<button class="my-car" data-i="' + i + '"><div class="my-ci">' + ic("car") + '</div><div class="my-ct">' +
+      '<b data-ni>' + esc(c.ady || "Maşyn · VIN …" + c.vin6) + '</b>' +
+      (k.tp < 0 ? '<span>Tapgyr maglumaty entek girizilmedi.</span>'
+        : '<span><span>' + esc(k.st) + '</span>' + (k.yer && !k.done ? ' · <span>' + esc(k.yer) + '</span>' : '') + '</span>') +
+      '<div class="my-bar' + (k.done ? ' ok' : '') + '"><i style="width:' + k.pct + '%"></i></div></div>' +
+      '<div class="my-cr">' + (k.done ? '<em class="ok">✓ <span>gutardy</span></em>' : k.tp >= 0 ? '<em><span data-ni>' + (k.tp + 1) + ' / ' + k.L.length + '</span> <span>ädim</span></em>' : '') + ic("chev") + '</div></button>';
   });
-  if (pay && !pay.err && ((pay.masynlar || []).length || (pay.tolegler || []).length)) {
-    const J = pay.jemi || {};
-    h += '<h3 style="font:800 18px var(--display);margin:18px 2px 0">Tölegler</h3><div class="ibox">' +
-      (J.baha > 0 ? '<div class="mrow"><span>Jemi baha</span><b>' + usd0(J.baha) + '</b></div>' : '') +
-      '<div class="mrow"><span>Tölendi</span><b style="color:#22C55E">' + usd0(J.tolenen) + '</b></div>' +
-      (J.baha > 0 ? '<div class="mrow"><span>Galan</span><b style="color:' + (J.galan > 0 ? "var(--amber)" : "#22C55E") + '">' + usd0(J.galan) + '</b></div>' : '') + '</div>';
-    if ((pay.masynlar || []).length > 1) h += '<div class="ibox">' + pay.masynlar.map(m => '<div class="mrow"><span>' + esc(m.ady || m.kod) + '</span><b>' + usd0(m.tolenen) + (m.baha > 0 ? ' / ' + usd0(m.baha) : '') + '</b></div>').join("") + '</div>';
-    if ((pay.tolegler || []).length) h += '<div class="ibox"><div style="font-weight:800;margin-bottom:4px">Töleg taryhy</div>' + pay.tolegler.map(t => '<div class="mrow"><span>' + dmy(t.sene) + (t.ady ? ' · <span style="color:var(--muted)">' + esc(t.ady) + '</span>' : '') + '</span><b>' + usd0(t.usd) + '</b></div>').join("") + '</div>';
-    h += '<div style="color:var(--muted);font-size:12px;margin:8px 2px">Pul dollarda görkezilýär. Sorag bolsa TEK bilen habarlaşyň.</div>';
-  } else if (pay && pay.err) h += '<div class="ibox" style="color:var(--muted);font-size:14px">Töleg maglumaty häzir açylmady. Soňrak gaýtadan synanyşyň.</div>';
   el.innerHTML = h;
+  el.querySelectorAll(".my-car").forEach(b => b.onclick = () => { MYCAR = +b.dataset.i; drawCar(MYCAR); window.scrollTo(0, 0); });
+}
+/* karta: world-atlas land-110m (Natural Earth), Mercator lon -95..68 / lat 18..62, giňligi 800. Bir gezek gurlup goýuldy —
+   daşky karta plitkalary ýok (TM-de internet haýal). Ýol: ABŞ porty → Gibraltar → Bosfor → Poti → Türkmenbaşy. */
+const MY_LAND = "M86 270l-1 1-2-3-2-2 1-3 2 0 2 4 0 3zM84 255l-5 1 0-2 2 0 3 0 0 1zM88 255l-1 4 0-1 0-3-3-2 4 2zM636 203l-3 3 0 1-5 3-2-1-1-3 2 0 1-1 3 0 5-2zM583 203l2 2 4-1 4 1 0 1 2-1 0 2-7 0 0-1-6-1 1-2zM542 187l-1 5 0 2-1 3-3-2-3-1-7-3 1-3 6 0 5 0 3-1zM511 168l3 5 0 8-3 0-2 2-1-2-1-7-1-4 3 0 2-2zM513 162l-1 5-3-1-1-5 1-2 3-3 1 6zM154 132l3 1 5 0-3 3-1 0-7-3-1-2 2-3 2 4zM163 113l-2 0-7-2-4-4 1 0 7 2 5 3 0 1zM191 101l-3 7 3-3 3 2-2 3 5 2 2-2 5 2-2 6 4-2 0 4 2 5-2 6-2 0-4-1 1-6-1-1-6 6-3 0 4-3-5-2-5 0-10 0 0-2 3-3-2-2 4-4 5-12 3-5 4-2 2 0-1 2-2 5zM433 89l-9 4-7-1 4-8-2-9 6-6 4-4 4 0 5 5-2 6 1 5-4 8zM529 61l-3 7-6-5 0-4 7-3 2 5zM452 33l-6 10 5-1 6 0-2 8-4 8 5 0 5 11 3 2 3 9 2 3 6 2-1 5-3 2 2 4-4 4-7 0-8 3-2-2-3 4-5-1-3 3-3-2 7-8 4-2-7-1-2-3 6-3-3-4 1-5 7 0 1-4-4-6-6-1-1-3 2-3-2-3-2 4 0-8-3-5 2-9 4-8 4 1 6-1zM-25-83l0 10 0 13 0 8 0 3 0-9 0 2 0 11 0 6 0 1 0 11 0 3 0-1 0-4 0-3 0-5 0-2 0 1 0-4 0-4 0 3 0 5 0 5 859 0 0 5 0-1 0 7 0 9 0 3 0 4 0 3 0-3 0 8 0 2 0 7 0 6 0 4 0-6 0 7 0-3 0 4 0-1 0 6 0 9 0 4 0 2 0 13 0 8 0 3 0 5 0 9 0 2 0 8 0 8 0-6 0-12 0-18 0-12 0-6 0-4 0-2 0-12 0-10 0-8 0-15 0 1 0 9 0 11 0-13 0 4 0 17 0 6 0 2 0 1 0-7 0-1 0 4 0-1 0 3 0 18 0 20 0 1 0 6 0 2 0-5 0 1 0 9 0 7 0 8 0 9 0 12 0 11 0 5 0 8 0 8 0 4 0 4 0-4 0 5 0 3 0-1 0 2 0 3 0 4 0 2 0 1 0 2 0 1 0 2 0 2 0 1 0 1 0 3 0 7 0 4 0 7 0 4 0 1 0 2 0 1 0-4 0-4 0-6 0-1 0-6 0-1 0 1 0 1 0-1 0-1 0-1 0-3 0-2 0-3 0-1 0-1 0-1 0 1 0 3 0 2 0-3 0-2 0-5 0-3 0 2 0 5 0 4 0 3 0 4 0 1 0 3 0 2 0-5 0 3 0 3 0 2 0 3 0 3 0 5 0 3 0 6 0 5 0 4 0 5 0 1 0 3 0 2 0 5 0 4 0 1 0 6 0 7 0 6 0 5 0 5 0 3 0-2 0 3 0 2 0 1 0 6 0-4 0-2 0-2 0 1 0 5 0 5 0 3 0 6 0 6 0 4 0 4 0 9 0 9 0 3 0 3 0 5 0 4 0-3 0-3 0-3 0-1 0-2 0-6 0-2 0-4 0 6 0 7 0 4 0 4 0 5 0 1 0-2 0 2 0-2 0-3 0-4 0-4 0-4 0-3 0-5 0-3 0-6 0-6 0-5 0 3 0 3 0-1 0-7 0-4 0-6 0-2 0-1 0-4 0-3 0-3 0-2 0-3 0 2 0 3 0-1 0 1 0-1 0 1 0 2 0 3 0 4 0 3 0 6 0 3 0 4 0 2 0 1 0 2 0 1 0 3 0 7 0 4 0 5 0 8 0 1 0 4 0 1 0 2 0 3 0 1 0-4 0-7 0-5 0-3 0-4-2-7 0-3-5-7-2-10-1-6 0-7-1-5-7 3-4 0-6-7 2-2-1-2-6-4-4-2-1-3-4-5-9 2-8 0-7 0-9-1-5-2-6 0-2-7-2-1-4 1-5 3-6-2-5-4-5-2-3-5-4-8-2 1-4-2-1 3-3-1 1 3-1 1 2 4 2 5 2 1 1 2 3 3 1 2-1 2 1 2 1 1 1 2 1 1-1-4 2-3 1 0 1 1 1 4-2 3 1 2 1 0 0 1 4-1 4 0 3 1 4-4 3-4 3-3 2-2 0 1 0 2-1 1 1 4 2 4 3 2 4 1 2 1 3 3 1 1 2 1 0 1-2 3-1 2-2 2-2 3-2 0-1 1-1 3 1 3-1 1-2 0-3 2 0 2-1 1-4 0-1 2 0 2-3 1-3 0-3 1-2 1-4 1-1 2 0 2-5 2-7 3-5 3-2 0-1 0-3 2-3 1-5 0-1 1-1 1-1 0-1 2-2 0-2 0-3 0-2-3 1-3-1-1-1-4-2-2 1 0 0-3 0-1 0-2 0-2-2-1 0-3-3-1-2-5-2-4-3-4-2 0-4-5 0-4 0-3-3-6-2-2-3-1-1-3 0-2-1-2-2-2-2-4-3-4-2-4-3 0 1-3 0-2 1-2 0-1-2 2-1 4-1 3-1 1-2-1-2-3-4-8 2 6 3 6 4 9 1 3 2 3 4 6-1 1 1 3 5 5 1 1 2 5-1 1 0 5 2 7 2 1 3 2 3 6 1 4 3 3 6 5 3 3 3 2 1 2 3 2 1 1 0 2-3 2 2 1 2 1 1 2 2 2 2 0 5-1 5-1 5-1 2-1 2-1 2 0 2 0 2-1 3 0 2-2 2 0 0 2 0 2 0 3-1 2-2 5-2 6-3 0-4 0-4 0-6 0-5 0-7 0-5 0-5 0-2 0-1 0-3 0-1 0-2 0-1 0-1 0-1 0-2 0-3 0 1 0 3 0-1 0 1 0 2 0 2 0 1 0 1 0-1 0-2 0-3 0-5 0-5 0-6 0-2 0-3 0-2 0 2 0 1 0 1 0-1 0 1 0-1 0-2 0-4 0-6 0-2 0 1 0 1 0-1 0-1 0-2 0-3 0-1 0-2 0-1 0-3 0-6 0-3 0-4 0-5 0-3 0-3 0-3 0-5 0-3 0-2 0-5 0-4 0-3 0-2 0-3 0-1 0-2 0-1 0-2 0 2 0-4 0-2 0-4 0-3 0-2 0-1 0-1 0-2 0-1 0-2 0-2 0-3 0-1 0-4 0-1 0 1 0 2 0 2 0 1 0 3 0 1 0 1 0-1 0-1 0-1 0-2 0 1 0 1 0-1 0-1 0-3 0 1 0-1 0-1 0-4 0-5 0-4 0-3 0 1 0 1 0 1 0 1 0-1 0 2 0-2 0-2 0-1 0-1 0-5 0-2 0-2 0-4 0-2 0-2 0-4 0-3 0-5 0-4 0-4 0-7 0-3 0-4 0-5 0-2 0-3 0-4 0-5 0-4 0-5 0-1 0-1 0-5 0-4 0-5 0-3 0-1 0-4 0-2 0-1-1-1-3-2-3-2-2-1-1-1-1-1-2-1-1-1-1-3-2-2 0-1-2 0-1-1-1-1-1 0-4 0-2-2-4-2-2 2 0 2-4 1-3 0-2 1-3 1-5-1-5 0-3 0-2-1-3-2-2 0-2 0-3 2-1 1-3 0-2 2-3 3-4 1-1 2-3 0-3 1-3 4-2 3-6 2-2 5 0 4-4 2-2 4-4-1-8 2-5 1-3 3-4 5-2 3-3 4-6 1-4 4 0 3 3 4 0 5 1 3 0 4-3 6-1 3-3 4-2 9-1 8 0 2 1 5-3 5 0 2 2 4-1 5-2 3 0 0 4 4-3 1 1-3 3 0 3 2 2-1 5-3 3 1 3 3 0 1 3 2 1 5 2 2 0 5 1 6 2 2 5 5 1 7 3 5 3 2-2 3-2-1-5 1-3 4-2 3-1 7 1 1 3 2 0 2 1 5 0 1 2 6 0 5 2 5 1 2 1 4-2 2-1 4-1 4 1 1 3 1-2 4 1 4 1 2-2 2-2 1-3 1-4 1-2 1-4 3-5-1-4 2-3-2-3 2-2-3 1-4-2-4 4-7 0-4-3-5 0-2 2-3 1-5-3-5 0-3-6-4-4 3-4-3-4 5-6 8 0 2-5 9 1 6-4 6-2 8 0 8 4 7 3 6-1 4 1 6-4 1-3-1-4-3-3-3 0-2-3-6-5-5-3-5-4 4-1 4-6-3-3 7-3 0-1-4 1-4 0-3 3-5 0-4 3 0 4 3 2 5-1-1 3-6 1-6 4-3-1 1-3-5-3 0-1 5-2-1-2-8-2 0-2-5 1-2 4-3 5 0 1-3 2-1-1-2 9-2 2-2 5 2 4 0 3 5 2-1 1-6 1-2 2-4 3-2-3 0-1-3 0-2-1-6 2 3 3-2 1-3 0-3-3-1 1 1 4 3 3-2 2 3 3 2 1 0 4-4-2 1 3-3 1 2 5-3 0-4-2-2-5-1-4-2-3-3-4 0-2-1 0 0-1-2-3-1-3 0-4 1-2-1-1-1-1-1-2-2-1-5-3-3-2-4-2-4-5 1-1-3-2 0-3-3-1-1 3-2-2 0-3 1 0 1 0-4-1-4 2 0 4-1 2 2 3 5 3 2 6 6 5 3 0 2 2-2 1 5 2 3 2 4 4 1 1-1 2-3-3-4-1-2 4 4 3-1 3-2 0-3 6-2 0 0-2 1-3 1-1-2-4-1-3-2-1-2-3-3-1-2-3-3 0-4-3-5-4-3-4-2-7-2-1-4-2-2 1-3 3-2 1-5 4-9-2-8 2 0 4 0 4-4 4-7 2 0 2-3 3-2 5 2 4-3 3-1 4-4 1-3 5-7 0-4 0-3 2-2 2-3 0-1-2-2-4-4-1-2 2-3-1-2 1 0-5 0-4-2-1-2-2 1-4 2-2 0-3 1-4 0-3-1-2 0-2 0-5-2-3 7-5 6 2 7 0 5 1 4-1 8 1 2-5 1-13-5-8-3-4-8-2 0-6 6-1 8 2-1-9 4 3 12-6 1-6 5-1 4-2 2-2 4-12 7-3 4 0 1-2 4 0 1 1 3-4-1-3 0-5-2-4 0-9 1-3 1-3 5 0 1-3 4-2 0 5-1 2 0 3 3 1-1 4-2-1-3 6 1 4 0 3 5 2 0 3 5-1 3-2 5 3 3 2 3-2 8-4 6-3 5 2 0 2 5 0 1-4 7-3-1-7 0-7 2-5 5-3 4 6 4 0 1-7 0-5-2 1-3-3 0-6 6-3 6-1 6 2 5-1 5-5-5-5-9 1-9 4-8 2-2-6-5-3 1-10-2-9 2-7 4-7 12-12 3-2-1-5-6-6-9 3-5 9 1 7-8 9-9 9-4 15 4 7 4 5-4 11-5 3-2 15-3 8-6 0-3 7-5 0-2-8-4-11-4-13-3-6-10 11-6 3-7-5-2-10-1-24 4-6 13-10 10-11 9-16 12-25 8-9 13-18 11-2 8 0 8 0 9 0 8 0 16 0-6 0 5 6 5-5 8 8 13 4 19 15 4 6 0 8-5 7-8 3-22-9-4 1 8 9 1 18 6 3 4 3 1-5-4-5 4-5 12 7 4-2-4-9 12-12 4 1 5 4 3-8-4-8 2-7-3-9 13 5 3 7-6 2 0 7 4 4 7-3 2-8 10-6 17-11 4 0-5 8 6 2 3-5 10 0 7-6 5 8 6-9-5-8 2-4 15 4 7 4 18 16 3-7-5-7 0-3-6-2 1-6-2-1 9 0 3 0 4 0 13 0 1 0-5 0 3 0 2 0-2 13 6 9-2 8-10 18 6 2 2-4 5-4 1-6 4-6-2-7 2-9-5-1-2-8 4-5-6 0 9 0-1 0 1 0 0 4 0 4 0-3 0-1 0 3 0-1 0 12 0-5 0-8 0-5 0 2 0-1 0 7-859 6zM707 168l3 4 2 1 2 1-4 1-1 5-1 2-2 2 0 3 2 4 4 2 4 3 7 1 7-2 1-1-1-5 1-6-4-2 1-5-3 0 1-6 5 2 4-2-4-4-1-4-4 2-1 5-1-5 0-1 1-3-1-2-6-3-2-6-3-1 0-3 5 1 0-5 4-1 5 1 0-7 0-4-5 0-4-2-6 3-5 2-2 4-5 1-5 7 5 7-1 4 6 8 2 4zM22-90l0 14 6-11 6 9-1 10 5 8 5-9 3-11 1-16 6 1 8 2 6 7 1 7-4 7 3 7 0 6-10 9-7 2-5-4-1 6-5 10-1 6-6 7-7 1-4 5 0 7-6 1-6 9-5 11-2 8 0 11 7 2 2 9 2 7 7-2 9 4 5 3 4 4 6 3 5 3 8 1 5 1 0 7 1 8 4 10 7 7 4-3 2-8-2-13-4-4 8-4 6-6 3-6-1-6-3-8-6-7 6-10-2-9-2-16 3-3 9 3 5 1 4-3 4 4 6 6 2 4 9 1 0 8 1 12 5 2 3 5 7-5 5-10 3-5 4 9 6 12 6 11-2 5 6 5 5 5 8 2 3 3 2 7 4 1 2 4 0 9-4 3-3 2-8 3-6 7-9 1-10-2-8 0-5 1-4 5-6 3-7 10-6 7 4-1 8-10 11-6 7-1 4 4-4 5 1 8 2 5 6 4 8-1 5-8 1 5 3 2-6 5-11 4-5 3-6 5-3-1 0-6 8-5-8 0-5 1 1 2-6 3-5 3-5 2-3 4 0 1 0 4 1 3 2 1 0-3 1 2 0 1-3 2-3-1-3 2-3 0-2 0-5 2 8-1 1 1-7 2-3 0 0-1-1 2 1 0-1 5-3 5-1-2-1 0-1-2 1 4 1 1 0 2-2 3-2 5-1-1 2-4-3-2 0-6-1 3 1 4-3-1 3 2 0 6 1 1 1 2 1 6-4 4-5 2-3 3-2 1-3 2 0 2-6 4-3 2-2 4-1 4 1 4 2 5 2 4 0 2 2 7 0 3 0 2-1 4-2 0-2 0-1-3-2-1-2-5-3-4 0-2 1-4-2-3-4-5-1 0-5 2-1 0-3-3-3-1-5 1-5-1-3 0-3 1 1 2 0 2 1 1-1 1-1-1-2 1-4 0-3-3-5 1-3-2-3 1-4 1-5 4-5 3-3 2-1 3 0 4 1 2 0 2 1 0-1 0-1 5-1 4-1 7 0 3 1 2 1 3 1 4 4 4 1 3 2 2 5 2 2 2 4-1 4-1 4-1 3-1 3-2 1-3 0-4 1-2 3-1 6-1 4 0 3-1 1 1 0 3-3 3-1 3 1 1-1 2-1 4-1-1-1 0 0 1 1 0 0 1-1 3 0 2 0 1 0 2-1 2-1 0-1 2 1 1 1-1 1 0 1 1 1-1 1 0 1 0 3 0 2 0 2 0 0-1 2 0 1 1 1-1 1 0 2 1 1 0 2 1 1 1 2 1 1 1 0 1-1 1 1 2-1 1-1 2 0 3 0 1 1 2-1 1-1 2 1 1-1 1 0 2 1 1 1 2 2 2 2 2 2 2 0 1 2 0 2 1 2 0 2-1 3-1 2-2 2 0 0 1 3 0 2 1 2 1 2 2 2 0 4-3 2-1 0-2 1-4 3-2 3 0 0-1 4 0 4-2 2-2 2-2 2 0 1 2-1 1 0 2-3 0 2 2 0 3-2 3 1 4 2 0 2-4-2-2 0-4 6-2-1-2 2-2 2 4 3 0 3 3 1 1 4 1 5-1 3 2 4 1 3-2 0-1 6 0 6 0-5 1 2 3 4 0 4 2 0 4 3 0 2 1 3 2 3 0 2 0 3 0 2 0 6 0 4 0 5 0 2 0 4 0 5 0 1 0 1 0 2 0 2 0 3 0-4 0 2 0 9 0 4 0 6 0 8 0 2 0-1 0 6 0 10 0 7 0 7 0 7 0 3 0 5 0 1 0 2 0 1 0-2 0-3 0-7 0-3 0-3 0-2 0-1 0-1 0-2 0-1 0-5 0-1 0-4 0-1 0-5 0-8 0-3 0-6 0-6 0-4 0-1 0-1 0-3 0-6 0-4 0-3 0-2 0-4 0-2 0-5 0-4 0-3 0-4 0-4 0-2 0-1 0 6 0 3 0-5 0-7 0-10 0-6 0 1 0-1 0 1 0-3 0-5 0-4 0-2 0 4 0 2 0 2 0-5 0-4 0-2 0-4 0-4 0-1 0 4 0 5 0-2 0-5 0-4 0-4 0-2 0 2 0 3 0-2 0-5 0-2 0-4 0-1 0-2 0-6 0-5 0-7 0-1 0 1 0-2 0-1 0 2 0 5 0-7 0 5 0 1 0 6 0 2 0-3 0-1 0-4 0 2 0 2 0 2 0-1 0-1 0 2 0 3 0 4 0 2 0-1 0 1 0-1 0 3 0 1 0 2 0 1 0-1 0-5 0-10 0-9 0-4 0-2 0 1 0-4 0-5 0-5 0-2 0-1 0-4 0-4 0 2 0-2 0 1 0 4 0 3 0-1 0-2 0-3 0 1 0-1 0 2 0 1 0 2 0-1 0 3 0 3 0 1 0 1 0 3 0 2 0 2 0-2 0 1 0-1 0 1 0-1 0-2 0-2 0-1 0 2-1-2-1-1-1-2-2-2 1-1 1-2 2-1 0-1 1 3 0-2 0-3 0-1 0-2 0-1 0-2-1-1 0-2 0 0 1-1-1-3-1-1-1 1-1 0-1-2-1-2-1-1-1-1-1-1-1 1 1-1 1-2-1-1 0-1-1 0-2 1-2-2 0 2-1-2-2-2-2-1-1-3-2-2-2 1-1 0 1 1-1-1-1-2-1 0 1-3 0-2 0-2-1-3 0-1-1-2-1-4 0-2-1-2-3-6-5-2-2-4-1-3 0-4 2-3 1-3-2-4-1-4-2-4-1-2-2 0-2 0-2 0-2 0-2 0-3 0-3 0-3 0-2 0-1 0-2 0-2 0-3 0-2 0-6 0-4 0-3 0-2 0-2 0-3 0-1 0-3 0-4 0-3 0-3 0-2 0-4 0-4 0-3 0-2 0-1 0 2 0 3 0 4 0 3 0 3 0 2 0 2 0 4 0 1 0 2 0 3 0 5 0 2 0 3 0 3 0 2 0 3 0 1 0 2 0-1 0-3 0-3 0-2 0-2 0-4 0-3 0-1 0-3 0 1 0-2 0-1 0-3 0-1 0 1 0-2 0-3 0-4 0-1 0-4 0-4 0-4 0-5 0-3 0-4 0-1 0-1 0-2 0-1 0-1 0-3 0-6 0-9 0-1 0-2 0-5 0-5 0-4 0-5 0-6 0-5 0-6 0-13 0-9 0-7 0-3 0-1 0 2 0 7 0-2 0-6 0-6 0-8 0-3 0-3 0-7 0-5 0-3 0-7 0-6 0-4 0-4 0-2 0-8 0-7 0-9 0-1 0-2 0-10 0-2 0-4 0 1 0-4 0-5 0 3 0 6 0 1 0 2 0 3 0 2 0-5 0-10 0-3 0-3 0 6 0 7 0 7 0 4 0 7 0 4 0 3 0 4 0 4 0 4 0 4 0-1 0 3 0 3 0 3 0 2 0-1 0-4 0-3 0-5 0-1 0-3 0-6 0-2 0-3 0-7 0-5 0 3 0-2 0 3 0-4 0 3 0-5 0 4 0-6 0-3 0-4 0 2 0-4 0-3 0-5 0-5 0-6 0-6 0-5 0-1 0 2 0-6 0 1 0-3 0-5 0-2 0-5 0 1 0 2 0 3 0-3 0 1 0-2 0-5 0-7 0-5 0-6 0 6 0-8 0-5 0-6 0-6 0-4 0-7 0-7 0-6 0-2 0 2 0 2 0 3 0 7 0 1 0-6 0-4 0 2 0-7 0 3 0-3 0 7 0-7 0 8 0-2 0-4 0 6 0 5 0 3 0-1 0 7 0 6 0 3 0-1 0-3 0 8 0-7 0-5 0-5 0-2 0 4 0 7 0-1 0 6 1-2 7 0 0-8 4-3 8 5-1 12 4-10 4 0 2-13-5-9-6-4 6 0 6 0 5 0 7 0-4 4 9 3z";
+const MY_RT = [[102.6, 172.2], [171.8, 182.4], [269.9, 191.8], [368.1, 197.9], [438.8, 201.3], [490.8, 189.9], [525.2, 191.8], [564.4, 204], [593.9, 191.8], [595.8, 175.4], [608.6, 169], [618.4, 159.7], [647.9, 156.4], [670.7, 162.1], [687.1, 165], [710.7, 173.5], [726.2, 175.9]], MY_POTI = 13;
+function myPos(c, tp) {
+  const R = MY_RT;
+  if (tp <= 2) return R[0];
+  if (tp === 4) return R[MY_POTI];
+  if (tp >= 5) return R[R.length - 1];
+  /* deňizde: ugraýan seneden Poti-ä çenli (bilinmese +35 gün) ýoluň näçe bölegi geçdi */
+  const t0 = c.ugrayar ? Date.parse(c.ugrayar) : NaN, t1 = c.poti ? Date.parse(c.poti) : (t0 + 35 * 864e5);
+  let f = isNaN(t0) ? .5 : Math.max(.03, Math.min(.97, (Date.now() - t0) / Math.max(1, t1 - t0)));
+  const seg = []; let tot = 0;
+  for (let i = 0; i < MY_POTI; i++) { const d = Math.hypot(R[i + 1][0] - R[i][0], R[i + 1][1] - R[i][1]); seg.push(d); tot += d; }
+  let need = f * tot;
+  for (let i = 0; i < MY_POTI; i++) { if (need <= seg[i]) { const q = need / seg[i]; return [R[i][0] + (R[i + 1][0] - R[i][0]) * q, R[i][1] + (R[i + 1][1] - R[i][1]) * q]; } need -= seg[i]; }
+  return R[MY_POTI];
+}
+function myMap(c, tp) {
+  const p = myPos(c, tp).map(v => v.toFixed(1)), R = MY_RT, pt = i => R[i][0] + "," + R[i][1];
+  return '<svg class="my-map" viewBox="60 60 700 190" role="img" aria-label="Maşynyň ýoly">' +
+    '<rect x="60" y="60" width="700" height="190" fill="#0E1A24"/>' +
+    '<path d="' + MY_LAND + '" fill="#1E2530" stroke="#2A3340" stroke-width="1" stroke-linejoin="round"/>' +
+    '<polyline points="' + R.map((x, i) => pt(i)).join(" ") + '" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="7 6" stroke-linecap="round" opacity=".9"/>' +
+    [0, MY_POTI, R.length - 1].map(i => '<circle cx="' + R[i][0] + '" cy="' + R[i][1] + '" r="4" fill="#0E1A24" stroke="var(--accent)" stroke-width="2"/>').join("") +
+    '<g class="my-lbl"><text x="66" y="' + (R[0][1] + 26) + '">ABŞ porty</text>' +
+    '<text x="' + R[MY_POTI][0] + '" y="' + (R[MY_POTI][1] - 14) + '" text-anchor="middle">Poti</text>' +
+    '<text x="' + (R[R.length - 1][0] + 8) + '" y="' + (R[R.length - 1][1] + 26) + '" text-anchor="end">Türkmenbaşy</text></g>' +
+    '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="var(--accent)" opacity=".35"><animate attributeName="r" values="7;20;7" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;0;.45" dur="2s" repeatCount="indefinite"/></circle>' +
+    '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="var(--accent)" stroke="#fff" stroke-width="2.5"/></svg>';
+}
+/* tölegler: Hüseýiniň programmasyndaky hasap-fakturalar (faktura + setirler). Bir maşyn bolsa - hemmesi;
+   birnäçe maşyn bolsa - maşynyň VIN-ine berkidilenler + entek maşyna berkidilmedikler. */
+function myPay(c, j, tp) {
+  const pay = j.pay;
+  if (!pay) return "";
+  if (pay.err) return {h: '<div style="color:var(--muted);font-size:14px">Töleg maglumaty häzir açylmady. Soňrak gaýtadan synanyşyň.</div>', gal: 0, n: 0};
+  const one = (j.cars || []).length <= 1, F = (pay.fakturalar || []).filter(f => one || !f.vin || f.vin === c.vin);
+  const tot = F.reduce((s, f) => s + (+f.jemi || 0), 0), paid = F.reduce((s, f) => s + (+f.tolenen || 0), 0), gal = Math.max(0, tot - paid);
+  const pp = tot > 0 ? Math.round(paid / tot * 100) : 0;
+  let h = '';
+  if (F.length) {
+    h += '<div class="my-sum"><div><small>Häzire çenli berlen hasaplar</small><b data-ni>' + usd0(tot) + '</b></div>' +
+      '<div style="text-align:right"><small>Galan</small><b data-ni style="color:' + (gal > 0 ? 'var(--amber)' : 'var(--good)') + '">' + usd0(gal) + '</b></div></div>' +
+      '<div class="my-split"><i style="width:' + pp + '%"></i><i style="width:' + (100 - pp) + '%"></i></div>' +
+      '<div class="my-leg"><span><i class="g"></i><span>Tölendi</span> <b data-ni>' + usd0(paid) + '</b></span><span><i class="a"></i><span>Galan</span> <b data-ni>' + usd0(gal) + '</b></span></div>';
+    F.forEach(f => {
+      const g = Math.max(0, (+f.jemi || 0) - (+f.tolenen || 0)), st = g < .01 ? 1 : f.tolenen > 0 ? 2 : 0;
+      h += '<div class="my-fak"><div class="my-fh"><div><b><span>Hasap-faktura №</span> <span data-ni>' + esc(f.no) + '</span></b><small data-ni>' + dmy(f.sene) + '</small></div>' +
+        '<em class="' + ["no", "ok", "pt"][st] + '">' + ["Tölenmedi", "✓ Tölendi", "Bölekleýin tölendi"][st] + '</em></div>' +
+        (f.setirler || []).map(s => '<div class="mrow"><span>' + esc(s.at) + '</span><b data-ni>' + usd0(s.summa) + '</b></div>').join("") +
+        '<div class="mrow my-tot"><span>Jemi</span><b data-ni>' + usd0(f.jemi) + '</b></div>' +
+        (f.tolenen > 0 ? '<div class="mrow"><span><span>Tölendi</span>' + (f.tolenen_sene ? ' · <span data-ni>' + dmy(f.tolenen_sene) + '</span>' : '') + '</span><b data-ni style="color:var(--good)">' + usd0(f.tolenen) + '</b></div>' : '') +
+        '<div class="mrow"><span>Galan</span><b data-ni style="color:' + (g > 0 ? 'var(--amber)' : 'var(--good)') + '">' + usd0(g) + '</b></div></div>';
+    });
+  } else h += '<div style="color:var(--muted);font-size:14px;padding:4px 2px 2px">Entek hasap-faktura berilmedi.</div>';
+  if (c.yol === "ABŞ" && tp < 4)
+    h += '<div class="my-fak my-next"><div class="my-fh"><div><b>Indiki hasap-faktura</b><small>Maşyn Gruziýa gelende</small></div><em class="no">Entek berilmedi</em></div>' +
+      '<div style="color:var(--muted);font-size:13px;line-height:1.45">Hasap-faktura berlen badyna şu ýerde görüner.</div></div>';
+  return {h, gal, n: F.length};
+}
+function drawCar(i) {
+  const v = $("#view"), j = MYJ || {}, c = (j.cars || [])[i], Y = j.yollar || {};
+  if (!c) { MYCAR = -1; return renderCab(); }
+  const k = myCarInfo(c, Y), tp = k.tp, abs = c.yol === "ABŞ";
+  const sec = (t, sum, body, open) => '<details class="my-d"' + (open ? ' open' : '') + '><summary><b>' + t + '</b><span class="my-s">' + sum + '</span>' + ic("chev") + '</summary><div class="my-db">' + body + '</div></details>';
+  const row = (l, val) => val ? '<div class="mrow"><span>' + l + '</span><b data-ni class="my-mono">' + esc(val) + '</b></div>' : '';
+  let h = '';
+  /* a) ýük maglumaty */
+  h += sec("Ýük maglumaty", "VIN, gämi, konteýner", row("VIN", c.vin) + row("Gämi", c.gami) + row("Konteýner", c.konteyner) + row("Lot", c.lot), true);
+  /* b) häzir */
+  const ts = c.tazelenen ? new Date(c.tazelenen) : null;
+  h += '<div class="my-now"><small>HÄZIR</small><b>' + (tp < 0 ? 'Tapgyr maglumaty entek girizilmedi.' : esc(k.st)) + '</b>' +
+    (c.bellik ? '<p data-ni>' + esc(c.bellik) + '</p>' : '') +
+    (abs && tp >= 0 && tp < 4 && (c.ugrayar || c.poti || c.poti_txt) ? '<div class="my-2c">' +
+      '<div><small>Gämi ugraýar</small><b data-ni>' + (c.ugrayar ? dmy(c.ugrayar) : "—") + '</b></div>' +
+      '<div><small>Gruziýa (Poti) takmynan</small><b data-ni>' + esc(c.poti_txt || (c.poti ? dmy(c.poti) : "—")) + '</b></div></div>' : '') +
+    (ts ? '<div class="my-upd"><span>Soňky täzelenme:</span> <span data-ni>' + ts.toLocaleDateString("ru-RU") + ' ' + ts.toLocaleTimeString("ru-RU", {hour: "2-digit", minute: "2-digit"}) + '</span>' + (abs ? ' · <span>maglumat Caucasus Auto-dan</span>' : '') + '</div>' : '') + '</div>';
+  /* c) karta (diňe ABŞ ýoly) */
+  if (abs && tp >= 0)
+    h += '<div class="my-mapc"><div class="my-mh"><b>Maşynyň ýoly</b><span><span>häzir:</span> <span>' + esc(["ABŞ porty", "ABŞ porty", "ABŞ porty", "Deňizde", "Poti", "Türkmenbaşy"][tp] || "") + '</span></span></div>' +
+      myMap(c, tp) + '<div class="my-cp">karta © Natural Earth</div></div>';
+  /* d) ädimler */
+  if (tp >= 0) h += sec("Ýoluň ädimleri", '<span data-ni>' + (tp + 1) + ' / ' + k.L.length + '</span>', '<ol class="my-st">' + k.L.map((s, n) => {
+    const sn = (c.seneler || {})[n], cl = n < tp || k.done ? "ok" : n === tp ? "now" : "";
+    return '<li class="' + cl + '"><i>' + (cl === "ok" ? "✓" : n === tp ? "" : n + 1) + '</i><div><b>' + esc(s) + '</b>' + (n <= tp && sn ? '<small data-ni>' + dmy(sn) + '</small>' : '') + '</div></li>';
+  }).join("") + '</ol>', true);
+  /* e) suratlar - diňe admin goşan bolsa */
+  const S = c.suratlar || [];
+  if (S.length) h += sec("Suratlar", '<span data-ni>' + S.length + '</span> <span>surat</span>', '<div class="my-ph">' +
+    S.map(s => '<a href="' + esc(s.f) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(s.f) + '" alt=""><span data-ni>' + esc(s.at || "") + '</span></a>').join("") + '</div>', true);
+  /* f) tölegler */
+  const P = myPay(c, j, tp);
+  if (P) h += sec("Tölegler", P.n ? '<span>galan</span> <span data-ni>' + usd0(P.gal) + '</span>' : '', P.h, true);
+  /* g) WhatsApp */
+  const t = (LANG === "ru" ? "Здравствуйте! Хочу спросить о моей машине 👇\n🚗 " : "Salam! Maşynym barada soramak isleýärin 👇\n🚗 ") + (c.ady || "") + "\nVIN: " + c.vin;
+  h += '<a class="cta gz my-wa" target="_blank" rel="noopener" href="https://api.whatsapp.com/send/?phone=' + WA + '&text=' + encodeURIComponent(t) + '">' + ic("chat") + 'Şu maşyn barada WhatsApp-da soramak</a>';
+  v.innerHTML = admBar(c.ady || "Maşyn", true) + '<div class="adm my">' + h + '</div>';
+  $("#aBack").onclick = () => { MYCAR = -1; renderCab(); window.scrollTo(0, 0); };
 }
 /* 03.12: statistika (diňe admin) */
 let STATS = null;
@@ -2004,30 +2192,59 @@ function renderStats() {
     '<div style="color:var(--muted);font-size:12px;margin-top:12px;line-height:1.5">Sanaýjy 03.12.2026-dan başlap işleýär. «Adam» = dürli telefon/brauzer. Admin hökmünde öz girişiňiz hem sanalýar.</div></div>';
   $("#aBack").onclick = closeAdmin;
 }
-/* 06.12: müşderi maşynlary — tapgyry el bilen düzetmek (Caucasus-dan awtomat hem şu ýere ýazylýar) */
+/* 06.12: müşderi maşynlary — tapgyry el bilen düzetmek (Caucasus-dan awtomat hem şu ýere ýazylýar).
+   16.12: täze meýdançalar (gämi, konteýner, lot, ugraýan sene, Poti takmynan) we suratlar (ýeriniň ady bilen). */
 let TRK = null;
 function renderTrack() {
   const v = $("#view"), T = (TRK && TRK.track) || {}, Y = (TRK && TRK.yollar) || {};
   const own = {}; USERS.forEach(u => (u.vins || []).forEach(x => own[x] = u.name || u.login));
   const vins = [...new Set(Object.keys(own).concat(Object.keys(T)))];
+  const PH = {};
+  const inp = (f, val, ph, ty) => '<input class="inp" data-f="' + f + '"' + (ty ? ' type="' + ty + '"' : '') + ' value="' + esc(val || "") + '" placeholder="' + ph + '">';
+  const lb = (t, x) => '<label style="display:block;margin-top:8px"><small style="display:block;color:var(--muted);font-size:12px;margin:0 2px 4px">' + t + '</small>' + x + '</label>';
+  const phList = x => (PH[x] || []).map((s, i) => '<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><img src="/m/' + esc(s.f) + '" style="width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none">' +
+    '<input class="inp" data-pa="' + i + '" value="' + esc(s.at) + '" placeholder="Ýeri: IAAI auksiony, Ohio" style="flex:1"><button class="abtn sm ghost" data-pd="' + i + '">✕</button></div>').join("");
   v.innerHTML = admBar("Müşderi maşynlary · " + vins.length, true) + '<div class="adm">' +
     '<div style="color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:10px">VIN-i müşderä «Ulanyjylar → Düzet» bölüminde berkidiň. Bu ýerde tapgyry saýlap «Sakla» basyň — müşderi derrew görýär.</div>' +
     (vins.length ? vins.map(x => { const t = T[x] || {yol:"ABŞ", tapgyr:-1}, L = Y[t.yol] || [];
+      PH[x] = (t.suratlar || []).map(s => ({f:s.f, at:s.at}));
       return '<div class="ibox" data-v="' + esc(x) + '"><b>' + esc(own[x] || "— eýesi ýok —") + '</b><div style="color:var(--muted);font-size:12px">' + esc(x) + (t.cesme === "caucasus" ? ' · Caucasus-dan' : '') + '</div>' +
-        '<input class="inp" data-f="ady" value="' + esc(t.ady || "") + '" placeholder="Maşyn ady (2024 Toyota Camry)" style="margin-top:8px">' +
+        lb("Maşyn ady", inp("ady", t.ady, "2025 Toyota Corolla")) +
         '<div class="f2" style="margin-top:8px"><select class="inp" data-f="yol">' + Object.keys(Y).map(y => '<option' + (y === t.yol ? ' selected' : '') + '>' + y + '</option>').join("") + '</select>' +
         '<select class="inp" data-f="tapgyr">' + (t.tapgyr < 0 ? '<option value="-1">— saýla —</option>' : '') + L.map((s, i) => '<option value="' + i + '"' + (i === t.tapgyr ? ' selected' : '') + '>' + (i + 1) + '. ' + esc(s) + '</option>').join("") + '</select></div>' +
-        '<input class="inp" data-f="bellik" value="' + esc(t.bellik || "") + '" placeholder="Bellik (müşderi görýär, hökman däl)" style="margin-top:8px">' +
-        '<div class="arow2" style="margin-top:8px"><button class="abtn sm" data-s>Sakla</button></div></div>'; }).join("")
+        lb("Şu tapgyryň senesi (boş bolsa - şu gün)", inp("sene", t.tapgyr >= 0 ? (t.seneler || {})[t.tapgyr] : "", "", "date")) +
+        '<div class="f2">' + lb("Gämi", inp("gami", t.gami, "MSC MOMBASA")) + lb("Konteýner", inp("konteyner", t.konteyner, "TXGU4201953")) + '</div>' +
+        lb("Lot (auksion + lot)", inp("lot", t.lot, "IAAI 46136093")) +
+        '<div class="f2">' + lb("Gämi ugraýar", inp("ugrayar", t.ugrayar, "", "date")) + lb("Poti-ä takmynan (sene)", inp("poti", t.poti, "", "date")) + '</div>' +
+        lb("Poti takmynan (tekst, meselem «ýanwaryň ahyry»)", inp("poti_txt", t.poti_txt, "hökman däl")) +
+        lb("Bellik (müşderi görýär, hökman däl)", inp("bellik", t.bellik, "Meselem: konteýnere ýüklendi, gämä garaşýar")) +
+        '<div style="margin-top:10px"><small style="color:var(--muted);font-size:12px">Suratlar (müşderi görýär; diňe hakyky suratlar)</small><div data-pl>' + phList(x) + '</div>' +
+        '<label class="abtn sm ghost" style="margin-top:6px;cursor:pointer">+ Surat goş<input type="file" accept="image/*" multiple hidden data-pu></label></div>' +
+        '<div class="arow2" style="margin-top:10px"><button class="abtn sm" data-s>Sakla</button></div></div>'; }).join("")
       : '<div class="empty">Entek maşyn ýok. Ilki «Ulanyjylar» bölüminde müşderä VIN goşuň.</div>') + '</div>';
   $("#aBack").onclick = closeAdmin;
   v.querySelectorAll("[data-v]").forEach(box => {
-    const f = n => box.querySelector('[data-f="' + n + '"]');
+    const x = box.dataset.v, f = n => box.querySelector('[data-f="' + n + '"]');
+    const drawPh = () => { box.querySelector("[data-pl]").innerHTML = phList(x); bindPh(); };
+    const bindPh = () => {
+      box.querySelectorAll("[data-pa]").forEach(e => e.oninput = () => { PH[x][+e.dataset.pa].at = e.value; });
+      box.querySelectorAll("[data-pd]").forEach(e => e.onclick = () => { PH[x].splice(+e.dataset.pd, 1); drawPh(); });
+    };
+    bindPh();
+    box.querySelector("[data-pu]").onchange = async ev => {
+      for (const file of ev.target.files) {
+        try { const j = await api("/api/admin/photo", await shrinkBlob(file, 1600, .82), true); PH[x].push({f:j.f, at:""}); drawPh(); }
+        catch (e) { toast(e.message); }
+      }
+      ev.target.value = "";
+    };
     f("yol").onchange = () => { const L = Y[f("yol").value] || []; f("tapgyr").innerHTML = L.map((s, i) => '<option value="' + i + '">' + (i + 1) + '. ' + esc(s) + '</option>').join(""); };
     box.querySelector("[data-s]").onclick = async () => {
       if (+f("tapgyr").value < 0) return toast("Tapgyry saýlaň");
-      try { await api("/api/admin/track", {vin:box.dataset.v, ady:f("ady").value.trim(), yol:f("yol").value, tapgyr:+f("tapgyr").value, bellik:f("bellik").value.trim()});
-        TRK = await api("/api/admin/track"); toast("Saklandy"); renderTrack(); } catch (e) { toast(e.message); }
+      const g = n => f(n).value.trim(), tp = +f("tapgyr").value, body = {vin:x, yol:f("yol").value, tapgyr:tp, suratlar:PH[x]};
+      ["ady", "gami", "konteyner", "lot", "ugrayar", "poti", "poti_txt", "bellik"].forEach(n => body[n] = g(n));
+      if (g("sene")) body.seneler = {[tp]: g("sene")};
+      try { await api("/api/admin/track", body); TRK = await api("/api/admin/track"); toast("Saklandy"); renderTrack(); } catch (e) { toast(e.message); }
     };
   });
 }
@@ -2093,7 +2310,7 @@ function renderForm() {
     tf("tag", "Komplektasiýa", inp("fT", x.trim, "Meselem: XLE, Limited, Sport"), "w") +
     tf("car", "Kuzow", selK("fBo", BODIES, x.body)) + tf("gear", "Karobka", selK("fGe", GEARS, x.gear)) +
     tf("axle", "Ýörediji", selK("fDr", DRIVES, x.drive)) + tf("fuel", "Ýangyç", selK("fFu", FUELS, x.fuel)) +
-    tf("palette", "Reňki", selK("fPa", PAINTS, x.paint)) + tf("alert", "Airbaglar", selK("fAb", AIRBAGS, x.airbag)) +
+    tf("palette", "Reňki", selK("fPa", PAINTS, x.paint)) + tf("alert", "Airbaglar", selK("fAb", AIRBAGS, x.airbag)) + tf("okc", "TEK maşyny gördümi?", selK("fSe", SEENS, x.seen)) +
     tf("gauge", "Geçen ýoly, km", inp("fK", x.km, "38000", 'inputmode="numeric"')) + tf("palette", "Reňki", sel("fC", COLORS.includes(x.color) ? COLORS : [x.color].concat(COLORS), x.color)) +
     '<div class="tf w">' + ic("pin") + '<div class="tx"><small>Ýeri (müşderi görýär)</small><div class="val" style="font-size:18px;font-weight:700;line-height:32px">🇦🇪 BAE</div></div></div>' +
     '</div>' +
@@ -2155,7 +2372,7 @@ function renderForm() {
     if (busy) return toast("Suratlar ýüklenýär — garaşyň");
     const g = id => $("#" + id).value.trim();
     if (!g("fB") || !g("fM") || !g("fY") || !g("fP")) return toast("Marka, model, ýyl we baha hökman");
-    const car = {code:g("fCode"), b:g("fB"), m:g("fM"), y:g("fY"), engine:g("fE"), spec:g("fSp"), trim:g("fT"), body:g("fBo"), gear:g("fGe"), drive:g("fDr"), fuel:g("fFu"), paint:g("fPa"), airbag:g("fAb"), usd:g("fP"), km:g("fK"), color:g("fC"), loc:g("fL"),
+    const car = {code:g("fCode"), b:g("fB"), m:g("fM"), y:g("fY"), engine:g("fE"), spec:g("fSp"), trim:g("fT"), body:g("fBo"), gear:g("fGe"), drive:g("fDr"), fuel:g("fFu"), paint:g("fPa"), airbag:g("fAb"), seen:g("fSe"), usd:g("fP"), km:g("fK"), color:g("fC"), loc:g("fL"),
       status:g("fS"), note:g("fN"), photos:x.photos, hidden: AD ? $("#fV").value === "1" : true, ic:{satyjy:g("fIs"), baha:g("fIb"), bellik:g("fIn"), vin:g("fVin").toUpperCase(), map:g("fMap")}};
     const btn = $("#fSave"); btn.disabled = true;
     try { await api("/api/admin/car", {car, orig:x.orig || ""}); await loadAdmList(); toast(!car.hidden ? "Ýatda saklandy — müşderilere görünýär" : AD ? "Ýatda saklandy — gizlin (barlagda)" : "Ýatda saklandy — Admin barlansoň çykar"); ADM = "dash"; renderAdmin(); }

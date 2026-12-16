@@ -197,7 +197,7 @@ MPH = os.path.join(MARKET_DIR, "photos")
 MJSON = os.path.join(MARKET_DIR, "market.json")
 _mlock = threading.Lock()
 _fails = {}
-PUB_KEYS = ("code", "b", "m", "y", "engine", "spec", "trim", "drive", "gear", "fuel", "body", "paint", "airbag", "usd", "km", "color", "loc", "status", "note", "photos", "addedAt", "soldAt")
+PUB_KEYS = ("code", "b", "m", "y", "engine", "spec", "trim", "drive", "gear", "fuel", "body", "paint", "airbag", "seen", "usd", "km", "color", "loc", "status", "note", "photos", "addedAt", "soldAt")
 FNAME = re.compile(r"^[A-Za-z0-9_-]{8,40}\.(jpg|webp)$")
 
 
@@ -359,11 +359,15 @@ def can_vin(u):
 # Ulanyjyda: "mk" = muhasebe kart kodlary (120.01.xxx, 340.01.xxx), "vins" = maşynlarynyň VIN-leri.
 TJSON = os.path.join(os.path.dirname(UJSON), "tracking.json")
 _tlock = threading.Lock()
+# 16.12 (Erkin tassyklady): ABŞ ýoly 8 ädimden 6 ädime düşdi - müşderi üçin gysga we düşnükli.
+# Köne ýazgylar t_load-da täze sanawa geçirilýär (TV2 belgisi), şonuň üçin tracking.json-y el bilen düzetmek gerek däl.
 YOLLAR = {
-    "ABŞ": ["Auksionda alyndy", "Stoýankadan porta", "ABŞ portunda", "Deňizde", "Poti portunda",
-            "TM-e ýolda", "Türkmenistana geldi", "Tabşyryldy"],
+    "ABŞ": ["Auksionda alyndy", "ABŞ portuna geldi", "Konteýnerde", "Deňizde", "Poti portunda",
+            "Türkmenistanda tabşyryldy"],
     "Dubaý": ["Auksionda alyndy", "Ussahanada", "Porta ugradyldy", "Ýolda", "Türkmenistana geldi", "Tabşyryldy"],
 }
+_ABS_KONE = {0: 0, 1: 0, 2: 1, 3: 3, 4: 4, 5: 4, 6: 4, 7: 5}   # köne 8 ädim -> täze 6 ädim
+TV = 2
 VIN_RE = re.compile(r"^[A-HJ-NPR-Z0-9]{11,17}$")
 MK_RE = re.compile(r"^(120|340)\.\d{2}\.\d{3}$")
 _mcache = {}
@@ -371,9 +375,19 @@ _mcache = {}
 
 def t_load():
     try:
-        return json.load(open(TJSON, encoding="utf-8"))
+        d = json.load(open(TJSON, encoding="utf-8"))
     except Exception:
         return {}
+    for r in d.values():
+        if r.get("v") != TV and r.get("yol", "ABŞ") == "ABŞ":
+            r["tapgyr"] = _ABS_KONE.get(int(r.get("tapgyr", 0)), 0) if int(r.get("tapgyr", 0)) >= 0 else -1
+            sen = {}
+            for k, v in sorted((r.get("seneler") or {}).items(), key=lambda kv: int(kv[0])):
+                if str(k).isdigit() and int(k) in _ABS_KONE:
+                    sen[str(_ABS_KONE[int(k)])] = v       # şol täze ädime düşen iň soňky sene galýar
+            r["seneler"] = sen
+        r["v"] = TV
+    return d
 
 
 def t_save(d):
@@ -399,11 +413,19 @@ def t_clean(r, old):
     if str(tp) not in sen:
         sen[str(tp)] = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 4 * 3600))
     sen = {k: v for k, v in sen.items() if int(k) <= tp}
-    return {"ady": str(r.get("ady", old.get("ady", "")))[:80], "yol": yol, "tapgyr": tp, "seneler": sen,
-            "konteyner": str(r.get("konteyner", old.get("konteyner", "")))[:30],
-            "bellik": str(r.get("bellik", old.get("bellik", "")))[:300],
+    g = lambda k, n: str(r.get(k, old.get(k, "")) or "").strip()[:n]
+    dt = lambda k: g(k, 10) if re.match(r"^\d{4}-\d{2}-\d{2}$", g(k, 10)) else ""
+    # 16.12: «Maşynlarym» täze dizaýny - gämi, lot, ugraýan sene, Poti takmynan, suratlar (diňe admin goşýar)
+    sur = r.get("suratlar", old.get("suratlar")) or []
+    sur = [{"f": str(x.get("f", ""))[:60], "at": str(x.get("at", ""))[:80]} for x in sur[:12]
+           if isinstance(x, dict) and re.match(r"^[A-Za-z0-9_-]{8,40}\.(jpg|webp)$", str(x.get("f", "")))]
+    return {"ady": g("ady", 80), "yol": yol, "tapgyr": tp, "seneler": sen,
+            "konteyner": g("konteyner", 30), "gami": g("gami", 60), "lot": g("lot", 60),
+            "ugrayar": dt("ugrayar"), "poti": dt("poti"), "poti_txt": g("poti_txt", 40),
+            "suratlar": sur,
+            "bellik": g("bellik", 300),
             "cesme": str(r.get("cesme", old.get("cesme", "el")))[:20],
-            "tazelenen": int(time.time() * 1000)}
+            "tazelenen": int(time.time() * 1000), "v": TV}
 
 
 def muh_oka(kodlar):
@@ -435,11 +457,15 @@ def my_data(u):
     tr = t_load()
     cars = []
     for v in u.get("vins") or []:
-        t = tr.get(v)
-        cars.append({"vin6": v[-6:], "ady": (t or {}).get("ady", ""), "yol": (t or {}).get("yol", "ABŞ"),
-                     "tapgyr": (t or {}).get("tapgyr", -1), "seneler": (t or {}).get("seneler", {}),
-                     "konteyner": (t or {}).get("konteyner", ""), "bellik": (t or {}).get("bellik", ""),
-                     "tazelenen": (t or {}).get("tazelenen", 0)})
+        t = tr.get(v) or {}
+        # 16.12: müşderi öz maşynynyň doly VIN-ini görýär (Ýük maglumaty bölümi)
+        cars.append({"vin": v, "vin6": v[-6:], "ady": t.get("ady", ""), "yol": t.get("yol", "ABŞ"),
+                     "tapgyr": t.get("tapgyr", -1), "seneler": t.get("seneler", {}),
+                     "konteyner": t.get("konteyner", ""), "gami": t.get("gami", ""), "lot": t.get("lot", ""),
+                     "ugrayar": t.get("ugrayar", ""), "poti": t.get("poti", ""), "poti_txt": t.get("poti_txt", ""),
+                     "suratlar": [dict(x, f="/m/" + x["f"]) for x in t.get("suratlar") or []],
+                     "bellik": t.get("bellik", ""), "cesme": t.get("cesme", ""),
+                     "tazelenen": t.get("tazelenen", 0)})
     pay = muh_oka(u.get("mk") or [])
     return {"cars": cars, "pay": pay, "yollar": YOLLAR}
 
@@ -453,7 +479,7 @@ def m_clean(r, old):
     rec = {"code": s(r.get("code"), 20), "b": s(r.get("b"), 40), "m": s(r.get("m"), 60), "y": num(r.get("y")),
            "engine": s(r.get("engine"), 10), "spec": s(r.get("spec"), 30), "trim": s(r.get("trim"), 60),
            "drive": s(r.get("drive"), 30), "gear": s(r.get("gear"), 30), "fuel": s(r.get("fuel"), 30), "body": s(r.get("body"), 30),
-           "paint": s(r.get("paint"), 40), "airbag": s(r.get("airbag"), 30), "usd": num(r.get("usd")), "km": num(r.get("km")),
+           "paint": s(r.get("paint"), 40), "airbag": s(r.get("airbag"), 30), "seen": s(r.get("seen"), 40), "usd": num(r.get("usd")), "km": num(r.get("km")),
            "color": s(r.get("color"), 30), "loc": s(r.get("loc"), 60), "status": st, "note": s(r.get("note"), 600),
            "photos": photos, "hidden": bool(r.get("hidden")),
            "by": s((old or {}).get("by") or r.get("by"), 60),
