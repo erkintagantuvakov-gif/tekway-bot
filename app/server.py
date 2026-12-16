@@ -27,6 +27,14 @@ def cars_by_code():
     return _cache["cars"]
 
 
+def _m_car(code):
+    """Dubaý bazarynyň görünýän maşyny (gizlin däl) ýa None."""
+    try:
+        return next((r for r in m_load() if r.get("code") == code and not r.get("hidden")), None)
+    except Exception:
+        return None
+
+
 def og_page(code):
     c = cars_by_code().get(code)
     if c:
@@ -35,6 +43,22 @@ def og_page(code):
         title = "%s %s %s · Dubaý auksion" % (c.get("y", ""), c.get("b", ""), c.get("m", ""))
         desc = "%s · %s %s · TEK Auto Market" % (c.get("a", ""), dd, c.get("t", ""))
         img = SITE + "/" + c["th"] if c.get("th") else SITE + "/icon-512.png"
+    elif _m_car(code):
+        # 16.12.2026 (Erkin): Dubaý bazarynyň maşyny (DXB-...) hem öz suraty bilen paýlaşylsyn
+        r = _m_car(code)
+        title = "%s %s %s · Dubaý bazary" % (r.get("y", ""), r.get("b", ""), r.get("m", ""))
+        desc = " · ".join(x for x in [
+            ("%s $" % format(r["usd"], ",")) if r.get("usd") else "",
+            ("%s km" % format(r["km"], ",")) if r.get("km") else "",
+            "TEK Auto Market"] if x)
+        ph = [f for f in (r.get("photos") or []) if FNAME.match(str(f))]
+        img = SITE + "/icon-512.png"
+        if ph:
+            # WhatsApp uly suratlary (~300 KB-dan uly) görkezmeýär - uly bolsa kiçi nusgasy
+            big = os.path.join(MPH, ph[0])
+            small = _tname(ph[0])
+            use = ph[0] if (os.path.exists(big) and os.path.getsize(big) < 280000) or not os.path.exists(os.path.join(MPH, small)) else small
+            img = SITE + "/m/" + use
     else:
         title = "TEK Auto Market · Dubaý auksion maşynlary"
         desc = "Dubaý we Şarja auksionlaryndaky maşynlar — her gün täzelenýär."
@@ -48,7 +72,6 @@ def og_page(code):
         '<meta property="og:description" content="%s">'
         '<meta property="og:image" content="%s">'
         '<meta property="og:image:secure_url" content="%s">'
-        '<meta property="og:image:type" content="image/jpeg">'
         '<meta property="og:url" content="%s">'
         '<meta name="twitter:card" content="summary_large_image">'
         '<script>window.OPEN_CAR=%s;</script>'

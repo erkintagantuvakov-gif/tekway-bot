@@ -1505,7 +1505,7 @@ function waText(it) {
       "\n\n🚗 " + it.y + " " + it.b + " " + it.m +
       "\n🆔 " + it.code + " · " + it.auc + ", " + fmtDate(DB.date) + " " + it.time +
       (it.usd ? "\n💰 Старт: " + nf(it.aed) + " AED (~" + nf(it.usd) + " $)" : "\n💰 Без стартовой цены");
-    return "Здравствуйте! Интересует эта машина с рынка Дубая 👇\n" + SITE + "/#c=" + encodeURIComponent(it.code) +
+    return "Здравствуйте! Интересует эта машина с рынка Дубая 👇\n" + carUrl(it) +
       "\n\n🚗 " + it.y + " " + it.b + " " + it.m +
       "\n🆔 " + it.code + (it.km ? " · " + nf(it.km) + " km" : "") + (it.loc ? " · " + it.loc : "") +
       "\n💰 Цена: " + nf(it.usd) + " $";
@@ -1517,7 +1517,7 @@ function waText(it) {
       "\n🆔 " + it.code + " · " + it.auc + ", " + fmtDate(DB.date) + " " + it.time +
       (it.usd ? "\n💰 Başlangyç: " + nf(it.aed) + " AED (~" + nf(it.usd) + " $)" : "\n💰 Başlangyç baha ýok");
   }
-  return "Salam! Dubaý bazaryndaky şu maşyn bilen gyzyklanýaryn 👇\n" + SITE + "/#c=" + encodeURIComponent(it.code) +
+  return "Salam! Dubaý bazaryndaky şu maşyn bilen gyzyklanýaryn 👇\n" + carUrl(it) +
     "\n\n🚗 " + it.y + " " + it.b + " " + it.m +
     "\n🆔 " + it.code + (it.km ? " · " + nf(it.km) + " km" : "") + (it.loc ? " · " + it.loc : "") +
     "\n💰 Bahasy: " + nf(it.usd) + " $";
@@ -1651,7 +1651,7 @@ function openDetail(id) {
   if ($("#dHow")) $("#dHow").onclick = openHowOv;
   $("#dFav").onclick = () => toggleFav(it.id);
   $("#dShare").onclick = async () => {
-    const url = it.src === "auc" ? carUrl(it) : SITE + "/#c=" + encodeURIComponent(it.code);
+    const url = carUrl(it); /* 16.12: bazar maşyny hem /c/ - WhatsApp-da öz suraty çyksyn */
     const title = it.y + " " + it.b + " " + it.m;
     const txt = title + " · " + (it.src === "auc" ? "Dubaý auksion, " + fmtDate(DB.date) + " " + it.time : "Dubaý bazary") + "\nTEK Auto Market";
     try { if (navigator.share) { await navigator.share({title, text:txt, url}); return; } } catch (e) { return; }
