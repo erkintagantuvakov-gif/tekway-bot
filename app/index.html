@@ -1425,7 +1425,8 @@ function profTiles(me) {
     '<div class="ptiles"><button class="ptile big" data-go="new">' + ic("add") + '<div><b>Maşyn goş</b><small>Dubaý bazaryna täze bildiriş</small></div></button>' +
     pt("sale", "car", sale, "Dubaý bazary", "satuwda") + pt("wait", "clock", wait, "Barlagda", isAdm() ? "tassyklamaly" : "Admin barlaýar") +
     (isAdm() ? pt("track", "pin", "", "Müşderi maşynlary", "treking") + pt("stats", "grid", t0.wa != null ? t0.wa : "", "Statistika", "şu gün WhatsApp") +
-      pt("users", "user", USERS && USERS.length ? USERS.length : "", "Ulanyjylar", "işgär / müşderi") : '') +
+      pt("users", "user", USERS && USERS.length ? USERS.length : "", "Ulanyjylar", "işgär / müşderi") +
+      pt("teklip", "cam", TEKL && TEKL.cars ? Object.keys(TEKL.cars).length : "", "Surat teklipleri", "köne lotdan, barla") : '') +
     '</div>' + (VINS ? '<div style="color:var(--muted);font-size:12.5px;margin:-4px 4px 14px;line-height:1.45">🔒 VIN her auksion maşynynyň öz sahypasynda görünýär. Gözlegde VIN-iň soňky sanlaryny ýazyp hem tapyp bilersiňiz.</div>' : '');
 }
 function renderMe(loaded) {
@@ -1452,7 +1453,7 @@ function renderMe(loaded) {
   $("#view").querySelectorAll("[data-go]").forEach(b => b.onclick = () => goAdm(b.dataset.go));
   if (me && isMkt() && !loaded && !renderMe.busy) { renderMe.busy = 1;
     const q = path => fetch(path, {headers: {"X-Tek-Token": getTok()}}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });   /* 401 bolsa giriş ekranyny açmaýar */
-    Promise.all([q("/api/admin/market").then(j => { ADMLIST = j.cars || []; ADMST = j.st || {}; }), isAdm() ? q("/api/admin/stats").then(j => { STATS = j; }) : 0, isAdm() ? q("/api/admin/users").then(j => { USERS = j.users || []; }) : 0])
+    Promise.all([q("/api/admin/market").then(j => { ADMLIST = j.cars || []; ADMST = j.st || {}; }), isAdm() ? q("/api/admin/stats").then(j => { STATS = j; }) : 0, isAdm() ? q("/api/admin/users").then(j => { USERS = j.users || []; }) : 0, isAdm() ? q("/api/admin/teklip").then(j => { TEKL = j; }).catch(() => {}) : 0])
       .then(() => { renderMe.busy = 0; if (S.tab === "me" && !ADM) renderMe(true); }).catch(() => { renderMe.busy = 0; }); }
   $("#langT").onclick = () => setLang(LANG === "ru" ? "tm" : "ru");
   if ($("#pIn")) $("#pIn").onclick = () => { location.hash = "#admin"; };
@@ -1786,6 +1787,7 @@ async function openAdmin() {
     if (go === "new") { newCar(); return; }
     if (go === "vin") { if (!VINS) await loadVins(); ADM = "vin"; return renderAdmin(); }
     if (go === "stats") { STATS = await api("/api/admin/stats"); ADM = "stats"; return renderAdmin(); }
+    if (go === "teklip") { TEKL = await api("/api/admin/teklip"); ADM = "teklip"; return renderAdmin(); }
     if (go === "users") { USERS = (await api("/api/admin/users")).users || []; ADM = "users"; return renderAdmin(); }
     if (go === "track") { USERS = (await api("/api/admin/users")).users || []; TRK = await api("/api/admin/track"); ADM = "track"; return renderAdmin(); }
     if (go === "wait" || go === "sale") DTAB = go;
@@ -1830,6 +1832,7 @@ function renderAdmin() {
   if (ADM === "stats") return renderStats();
   if (ADM === "uform") return renderUForm();
   if (ADM === "track") return renderTrack();
+  if (ADM === "teklip") return renderTeklip();
   /* ---- 09.12 (Erkin): Dubaý bazary — «Bildirişlerim» görnüşi ---- */
   const list = ADMLIST, AD = isAdm();
   const wait = list.filter(x => x.hidden), sale = list.filter(x => !x.hidden && x.status !== "Satyldy"), sold = list.filter(x => !x.hidden && x.status === "Satyldy");
@@ -1891,6 +1894,45 @@ function renderVinList() {
   $("#vQ").oninput = () => { const q = $("#vQ").value.toLowerCase().trim(); $("#vL").querySelectorAll("[data-k]").forEach(el => el.style.display = !q || el.dataset.s.includes(q) ? "" : "none"); };
   $("#vL").querySelectorAll("[data-cp]").forEach(el => el.onclick = e => { e.stopPropagation(); if (el.dataset.cp) copyTxt(el.dataset.cp, "VIN göçürildi"); });
   $("#vL").querySelectorAll("[data-open]").forEach(b => b.onclick = () => { const k = b.dataset.open; closeAdmin(); setTimeout(() => openDetail("a:" + k), 60); });
+}
+
+/* 16.12 (Erkin): auksion saýtynda suraty ýok maşynlar - gijeki skript Marhabanyň köne lotlaryndan 1-3 meňzeş tapýar.
+   Admin kart suraty bilen deňeşdirip "Hawa, şu" basýar - şol lotyň suratlary maşyna goşulýar (hemmä görünýär). */
+let TEKL = null;
+function renderTeklip() {
+  const v = $("#view"), C = (TEKL && TEKL.cars) || {};
+  const ks = Object.keys(C).sort((a, b) => (+(C[b].m || {}).p || 0) - (+(C[a].m || {}).p || 0));
+  const ci = i => "/ci/" + String(i).replace(/^car_images\//, "").split("/").map(encodeURIComponent).join("/");
+  v.innerHTML = admBar("Surat teklipleri · " + ks.length, true) + '<div class="adm">' +
+    '<div class="ibox" style="font-size:13.5px;line-height:1.5">Bu maşynlaryň auksion saýtynda suraty ýok. Skript Marhabanyň köne lotlaryndan meňzeşlerini tapdy (ýokarky - iň meňzeşi). ' +
+    'Kart suraty bilen deňeşdiriň: reňki, diskleri, zeperi. Dogry bolsa <b>Hawa, şu</b>. Şübheli bolsa <b>Hiç biri däl</b>.' +
+    (TEKL && TEKL.ok ? '<br><span style="color:var(--muted)">Şu gün tassyklanan: ' + TEKL.ok + '</span>' : '') + '</div>' +
+    ks.map(k => { const x = C[k], m = x.m || {};
+      return '<div class="ibox"><h3 style="margin:0 0 4px">' + esc([m.y, m.b, m.m].join(" ")) + '</h3>' +
+        '<div style="color:var(--muted);font-size:12.5px;margin-bottom:8px">' + esc(k + " · " + shortAuc(m.a) + " " + (m.r || "") + " · " + nf(m.p) + " AED") + '</div>' +
+        (m.i ? '<img src="' + esc(ci(m.i)) + '" alt="" loading="lazy" style="width:100%;border-radius:10px;margin-bottom:6px">' : '') +
+        (x.c || []).map((c, j) => '<div style="border-top:1px solid var(--line);padding:10px 0 4px">' +
+          '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px">' +
+          Array.from({length: Math.min(c.n || 0, 8)}, (_, i) => '<img src="/p/' + encodeURIComponent(k) + '/t' + j + '/' + i + 's.jpg" alt="" loading="lazy" style="height:120px;border-radius:8px;flex:none">').join("") + '</div>' +
+          '<div style="font-size:12.5px;color:var(--muted);margin:4px 0 8px;line-height:1.45">' + (j + 1) + '. ' +
+          esc([c.d ? "öňki auksion " + c.d : "", c.b ? nf(c.b) + " AED" : "", c.c || "", c.km ? c.km : "", c.dm ? "zeper: " + c.dm : "", c.v ? "VIN …" + String(c.v).slice(-6) : ""].filter(Boolean).join(" · ")) +
+          (c.u ? ' · <a href="' + esc(c.u) + '" target="_blank" rel="noopener" style="color:var(--accent-txt)">saýtda aç</a>' : '') + '</div>' +
+          '<button class="abtn sm" data-ok="' + esc(k) + '" data-l="' + esc(c.l) + '">✅ Hawa, şu</button></div>').join("") +
+        '<button class="abtn ghost sm" data-no="' + esc(k) + '" style="margin-top:8px">❌ Hiç biri däl</button></div>'; }).join("") +
+    (ks.length ? '' : '<div class="empty">Häzir teklip ýok. Gijeki işlemeden soň täzeler çykýar.</div>') + '</div>';
+  $("#aBack").onclick = () => { ADM = null; closeAdmin(); };
+  const send = async (k, l, btn) => {
+    btn.disabled = true;
+    try {
+      const j = await api("/api/admin/teklip", {k, l});
+      delete C[k];
+      if (l && j.n) { const it = ITEMS.auc.find(a => a.code === k);
+        if (it && !(it.xp > 0)) { it.xp = j.n; it.xn = 1 + it.x.length + j.n; it.hp = true; it.ptier = it.xn >= 5 ? 2 : 1; } TEKL.ok = (TEKL.ok || 0) + 1; }
+      toast(l ? "Suratlar goşuldy" : "Teklip aýryldy"); renderTeklip();
+    } catch (e) { btn.disabled = false; toast(e.message); }
+  };
+  v.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => send(b.dataset.ok, b.dataset.l, b));
+  v.querySelectorAll("[data-no]").forEach(b => b.onclick = () => send(b.dataset.no, "", b));
 }
 
 /* 03.12: şahsy kabinet (müşderi / işgär) */
@@ -2354,7 +2396,12 @@ function initInstall() {
   }
 }
 
-Promise.all([fetch("data.json").then(r => r.json()), loadMkt(), loadVins()]).then(([d]) => {
+/* 16.12 (Erkin): admin tassyklan köne-lot suratlary (serwerde surat_tassyk.json) - data.json-a goş */
+const withTassyk = d => fetch("/api/surat_tassyk").then(r => r.json()).then(t => {
+  const c = (t && String(t.d) === String(d.date) && t.c) || {};
+  (d.cars || []).forEach(x => { const n = +c[x.k] || 0; if (n && !(+x.xp > 0)) { x.xp = n; x.xn = 1 + (Array.isArray(x.x) ? x.x.length : 0) + n; } });
+  return d; }).catch(() => d);
+Promise.all([fetch("data.json").then(r => r.json()).then(withTassyk), loadMkt(), loadVins()]).then(([d]) => {
   DB = Object.assign({rate:3.67, repo:""}, d);
   ITEMS.auc = (d.cars || []).map(fromAuc);
   buildMkt();

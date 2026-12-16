@@ -126,6 +126,44 @@ def gizlin():
     return _vc["d"]
 
 
+# 16.12.2026 (Erkin): ýarym-awtomat surat. Auksion saýtynda ýok maşynlar üçin gijeki skript köne lotlardan
+# 1-3 teklip tapýar (.v "t"). Admin "Hawa, şu" basanda şol lotyň suratlary surat_tassyk.json-a ýazylýar.
+_tk_lock = threading.Lock()
+
+
+def tk_path():
+    return os.path.join(LIVE, "surat_tassyk.json")
+
+
+def tk_load():
+    gd = str(gizlin().get("date", ""))
+    try:
+        with open(tk_path(), encoding="utf-8") as f:
+            d = json.load(f)
+    except Exception:
+        d = {}
+    if str(d.get("date", "")) != gd:
+        d = {"date": gd, "ok": {}, "no": []}
+    d.setdefault("ok", {}); d.setdefault("no", [])
+    return d
+
+
+def tk_save(d):
+    os.makedirs(LIVE, exist_ok=True)
+    tmp = tk_path() + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False)
+    os.replace(tmp, tk_path())
+
+
+def gz_car(code):
+    """Maşynyň gizlin ýazgysy: woçerden (.v) ýa-da admin tassyklan teklip."""
+    v = (gizlin().get("cars") or {}).get(code) or {}
+    if v.get("ph"):
+        return v
+    return tk_load()["ok"].get(code) or v
+
+
 def admin_sahypa():
     g = gizlin()
     cars = g.get("cars", {})
@@ -858,15 +896,19 @@ def kici_surat(code, i, big):
     return body
 
 
-def proksi_surat(code, i):
+def proksi_surat(code, i, j=None):
     g = gizlin()
-    v = (g.get("cars") or {}).get(code) or {}
+    if j is None:
+        v = gz_car(code)
+    else:                                   # 16.12: teklip (köne lot) suraty - /p/<kod>/t<j>/<i>.jpg
+        c = (((g.get("t") or {}).get(code) or {}).get("c") or [])
+        v = c[j] if 0 <= j < len(c) else {}
     ph = v.get("ph") or []
     if not (0 <= i < len(ph)):
         return None
     day = re.sub(r"[^0-9]", "", str(g.get("date", ""))) or "x"
     d = os.path.join(PCACHE, day)
-    fn = os.path.join(d, "%s-%d.jpg" % (code, i))
+    fn = os.path.join(d, ("%s-%d.jpg" % (code, i)) if j is None else ("%s-t%d-%d.jpg" % (code, j, i)))
     if os.path.isfile(fn):
         return open(fn, "rb").read()
     with _plock_g:
@@ -1073,13 +1115,31 @@ class H(http.server.SimpleHTTPRequestHandler):
             g = gizlin()
             cars = {k: {"v": v.get("v", ""), "l": v.get("l", ""), "u": v.get("u", ""), "n": v.get("n", 0)}
                     for k, v in (g.get("cars") or {}).items()}
+            for k, v in tk_load()["ok"].items():     # 16.12: tassyklanan teklipler
+                if not (cars.get(k) or {}).get("v"):
+                    cars[k] = {"v": v.get("v", ""), "l": v.get("l", ""), "u": v.get("u", ""), "n": v.get("n", 0)}
             return self._json(200, {"date": g.get("date", ""), "cars": cars})
-        m = re.match(r"^/p/([A-Za-z0-9_-]{3,24})/(\d{1,2})(s?)\.jpg$", path)
+        if path == "/api/surat_tassyk":           # 16.12: tassyklanan teklipleriň surat sany (hemmä açyk)
+            tk = tk_load()
+            return self._json(200, {"d": tk.get("date", ""), "c": {k: len(v.get("ph") or []) for k, v in tk["ok"].items()}})
+        if path == "/api/admin/teklip":
+            if not tok_ok(self.headers.get("X-Tek-Token")):
+                return self._json(401, {"err": "giriş gerek"})
+            g = gizlin(); tk = tk_load(); gc = g.get("cars") or {}
+            out = {}
+            for k, x in (g.get("t") or {}).items():
+                if k in tk["ok"] or k in tk["no"] or (gc.get(k) or {}).get("ph"):
+                    continue
+                out[k] = {"m": x.get("m") or {}, "c": [dict({kk: c.get(kk) for kk in ("l", "u", "s", "b", "d", "c", "v", "km", "dm")}, n=len(c.get("ph") or []))
+                                                   for c in (x.get("c") or [])]}
+            return self._json(200, {"date": g.get("date", ""), "cars": out, "ok": len(tk["ok"]), "no": len(tk["no"])})
+        m = re.match(r"^/p/([A-Za-z0-9_-]{3,24})/(?:t(\d)/)?(\d{1,2})(s?)\.jpg$", path)
         if m:
             try:
-                body = proksi_surat(m.group(1), int(m.group(2)))
-                if body and m.group(3):          # 06.12: kiçi nusga (katalog kartlary üçin, 480px)
-                    body = kici_surat(m.group(1), int(m.group(2)), body)
+                tj = int(m.group(2)) if m.group(2) else None
+                body = proksi_surat(m.group(1), int(m.group(3)), tj)
+                if body and m.group(4):          # 06.12: kiçi nusga (katalog kartlary üçin, 480px)
+                    body = kici_surat(m.group(1) if tj is None else "%s-t%d" % (m.group(1), tj), int(m.group(3)), body)
             except Exception:
                 body = None
             if not body:
@@ -1281,6 +1341,33 @@ class H(http.server.SimpleHTTPRequestHandler):
             return self._json(401, {"err": "giriş gerek"})
         if AU.get("role") != "admin" and path not in ("/api/admin/photo", "/api/admin/car"):
             return self._json(403, {"err": "Bu diňe admin üçin"})
+        if path == "/api/admin/teklip":         # 16.12: {"k": kod, "l": lot} - "Hawa, şu"; l boş - "Hiç biri däl"
+            try:
+                b = json.loads(raw or b"{}")
+            except Exception:
+                return self._json(400, {"err": "nädogry maglumat"})
+            k, l = str(b.get("k") or ""), str(b.get("l") or "")
+            x = (gizlin().get("t") or {}).get(k)
+            if not x:
+                return self._json(404, {"err": "teklip tapylmady"})
+            with _tk_lock:
+                tk = tk_load()
+                if l:
+                    c = next((c for c in x.get("c") or [] if c.get("l") == l), None)
+                    if not c or not c.get("ph"):
+                        return self._json(404, {"err": "lot tapylmady"})
+                    if any(v.get("l") == l for kk, v in tk["ok"].items() if kk != k):
+                        return self._json(409, {"err": "bu lot eýýäm başga maşyna berildi"})
+                    tk["ok"][k] = {"v": c.get("v", ""), "l": l, "u": c.get("u", ""), "n": len(c["ph"]), "ph": c["ph"],
+                                   "by": AU.get("login", ""), "t": int(time.time())}
+                    if k in tk["no"]:
+                        tk["no"].remove(k)
+                else:
+                    tk["ok"].pop(k, None)
+                    if k not in tk["no"]:
+                        tk["no"].append(k)
+                tk_save(tk)
+            return self._json(200, {"ok": 1, "n": len(tk["ok"].get(k, {}).get("ph") or [])})
         if path in ("/api/admin/user", "/api/admin/user_del"):
             try:
                 b = json.loads(raw or b"{}")
