@@ -27,6 +27,20 @@ def cars_by_code():
     return _cache["cars"]
 
 
+class _HeadOnly:
+    """HEAD üçin: başlyklary geçirýär, bedeni taşlaýar (16.12.2026)."""
+    def __init__(self, real):
+        self.real, self.after_headers = real, False
+
+    def write(self, b):
+        if not self.after_headers:
+            return self.real.write(b)
+        return len(b)
+
+    def flush(self):
+        return self.real.flush()
+
+
 def _m_car(code):
     """Dubaý bazarynyň görünýän maşyny (gizlin däl) ýa None."""
     try:
@@ -929,6 +943,15 @@ class H(http.server.SimpleHTTPRequestHandler):
         if GIZLIN_YOL.search(self.path.split("?")[0]):
             self.send_error(404, "Not found")
             return
+        # 16.12.2026: /c/ (maşyn ssylkasy) we /m/ (bazar suraty) HEAD-e 404 berýärdi. WhatsApp ssylkany
+        # öňünden HEAD bilen barlaýar - 404 görse hiç preview görkezmeýär. Indi GET ýaly jogap, diňe bedensiz.
+        if re.match(r"^/(c|m)/", self.path):
+            real = self.wfile
+            self.wfile = _HeadOnly(real)
+            try:
+                return self.do_GET()
+            finally:
+                self.wfile = real
         return super().do_HEAD()
 
     def do_GET(self):
@@ -1398,6 +1421,8 @@ class H(http.server.SimpleHTTPRequestHandler):
         else:
             self.send_header("Cache-Control", "no-cache")
         super().end_headers()
+        if isinstance(self.wfile, _HeadOnly):
+            self.wfile.after_headers = True   # şu ýerden soňky ýazgylar (beden) HEAD-de taşlanýar
 
     def guess_type(self, path):
         if str(path).endswith(".webmanifest"):
