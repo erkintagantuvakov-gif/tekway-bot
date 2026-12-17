@@ -346,6 +346,14 @@ html,body{overflow-x:clip}
 .my-st li.now i{background:var(--bg);border:3px solid var(--accent);box-shadow:0 0 0 5px rgba(0,174,239,.22),0 0 16px rgba(0,174,239,.55)}
 .my-st b{display:block;font-size:14.5px;font-weight:700;padding-top:4px}.my-st li.ok b,.my-st li.now b{color:var(--fg)}.my-st li.now b{font-weight:800}
 .my-st small{display:block;font-size:12px;margin-top:1px}.my-st li.now small{color:var(--accent-txt);font-weight:700}
+/* 17.12 (Erkin): suratlar tapgyr boýunça bölümlere bölünýär - her bölüm süýşýän setir */
+.my-phg{margin:0 0 14px;scroll-margin-top:70px}.my-phg:last-child{margin-bottom:2px}
+.my-phh{font-size:13.5px;font-weight:700;color:var(--fg);margin:0 2px 8px}.my-phh span+span{color:var(--muted);font-weight:600}
+.my-phr{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:2px}.my-phr::-webkit-scrollbar{display:none}
+.my-phr button{flex:0 0 auto;width:116px;height:87px;border-radius:10px;overflow:hidden;padding:0;border:0;background:var(--surface-2);scroll-snap-align:start;cursor:zoom-in}
+.my-phr img{width:100%;height:100%;object-fit:cover;display:block}
+.my-phl{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;color:var(--accent-txt);text-decoration:none;cursor:pointer}
+.lb .lbcap{color:#fff;text-align:center;font-size:13px;line-height:1.4;padding:10px 14px max(14px,env(safe-area-inset-bottom,0px));min-height:20px}
 .my-ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.my-ph a{display:block;color:var(--muted);text-decoration:none;font-size:11px;line-height:1.3}
 .my-ph img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--surface-2);margin-bottom:4px}
 .my-sum{display:flex;justify-content:space-between;gap:10px}.my-sum small{display:block;color:var(--muted);font-size:12px;font-weight:600}.my-sum b{display:block;font:800 24px var(--display);margin-top:2px;font-variant-numeric:tabular-nums}
@@ -905,7 +913,8 @@ const RU = {
 "Ýük maglumaty":"Данные груза","VIN, gämi, konteýner":"VIN, судно, контейнер","Gämi":"Судно","Konteýner":"Контейнер","Lot":"Лот",
 "HÄZIR":"СЕЙЧАС","Gämi ugraýar:":"Отплытие судна:","Gruziýa portuna takmynan:":"В порт Грузии примерно:","Gruziýa portuna geldi:":"Прибыла в порт Грузии:","Gämi ugraýar":"Отплытие судна","Gruziýa portuna takmynan":"В порт Грузии, примерно","Soňky täzelenme:":"Последнее обновление:",
 "Maşynyň ýoly":"Маршрут машины","häzir:":"сейчас:",
-"Ýoluň ädimleri":"Этапы пути","Suratlar":"Фото","surat":"фото","galan":"осталось",
+"Ýoluň ädimleri":"Этапы пути","Auksionda":"На аукционе","Auksiondan alnanda":"При вывозе с аукциона","ABŞ portunda, stoýankada":"В порту США, на стоянке",
+"Konteýnere ýüklenende":"Погрузка в контейнер","Beýleki suratlar":"Другие фото","Suratlar":"Фото","surat":"фото","galan":"осталось",
 "Häzire çenli berlen hasaplar":"Выставлено счетов на сегодня","Hasap-faktura №":"Счёт-фактура №","Tölenmedi":"Не оплачено","✓ Tölendi":"✓ Оплачено",
 "Bölekleýin tölendi":"Оплачено частично","Jemi":"Итого","Entek hasap-faktura berilmedi.":"Счетов-фактур пока нет.",
 "Indiki hasap-faktura":"Следующий счёт-фактура","Maşyn Gruziýa gelende":"Когда машина прибудет в Грузию","Entek berilmedi":"Ещё не выставлен",
@@ -1643,13 +1652,18 @@ function bindSlides(sl, cnt, rail) {
   upd();
 }
 let lbEl = null;
-function openLb(list, start) {
+function openLb(list, start, caps) {
   closeLb(true);
   lbEl = document.createElement("div"); lbEl.className = "lb";
   lbEl.innerHTML = '<div class="lbtop"><span id="lbCnt"></span><button id="lbX" aria-label="Ýap">' + ic("x") + '</button></div>' +
-    '<div class="slides" id="lbSl">' + list.map(p => '<img loading="lazy" src="' + esc(p) + '" alt="">').join("") + '</div>';
+    '<div class="slides" id="lbSl">' + list.map(p => '<img loading="lazy" src="' + esc(p) + '" alt="">').join("") + '</div>' +
+    (caps ? '<div class="lbcap"><span id="lbCapT"></span><span data-ni id="lbCapA"></span></div>' : '');
   document.body.appendChild(lbEl);
   const sl = $("#lbSl");
+  /* 17.12: Maşynlarym suratlary - aşakda bölümiň ady we ýeri (at) */
+  if (caps) { let lc = -1; const cap = () => { const i = curSlide(sl); if (i === lc) return; lc = i; const c = caps[i] || ["", ""];
+    $("#lbCapT").textContent = c[0] || ""; $("#lbCapA").textContent = c[1] ? (c[0] ? " · " : "") + c[1] : ""; };
+    sl.addEventListener("scroll", () => requestAnimationFrame(cap), {passive:true}); requestAnimationFrame(() => requestAnimationFrame(cap)); }
   requestAnimationFrame(() => { sl.scrollLeft = start * sl.clientWidth; bindSlides(sl, $("#lbCnt"), null); });
   $("#lbX").onclick = () => closeLb();
   try { history.pushState({ov:1, lb:1}, ""); } catch (e) {}
@@ -2246,14 +2260,21 @@ function drawCar(i) {
     h += '<div class="my-mapc"><div class="my-mh"><b>Maşynyň ýoly</b><span><span>häzir:</span> <span>' + esc(["ABŞ", "ABŞ", "ABŞ", "ABŞ porty", "ABŞ porty", "Deňizde", "Gruziýa porty", "Türkmenbaşy"][tp] || "") + '</span></span></div>' +
       myMap(c, tp) + '</div>';
   /* d) ädimler */
+  /* 17.12 (Erkin): suratlar tapgyr (tp) boýunça bölümlere - ädimleriň tertibinde, tp-siz suratlar iň soňunda */
+  const S = c.suratlar || [], PT = {"ABŞ": ["Auksionda", , "Auksiondan alnanda", "ABŞ portunda, stoýankada", "Konteýnere ýüklenende", , "Gruziýa portunda"]};
+  const G = {}; S.forEach(s => { const g = s.tp >= 0 && s.tp < k.L.length ? s.tp : -1; (G[g] = G[g] || []).push(s); });
+  const GO = Object.keys(G).map(Number).sort((a, b) => (a < 0) - (b < 0) || a - b);
+  const gT = g => g < 0 ? (GO.length > 1 ? "Beýleki suratlar" : "") : ((PT[c.yol] || [])[g] || k.L[g] || "");
   if (tp >= 0) h += sec("Ýoluň ädimleri", '<span data-ni>' + (tp + 1) + ' / ' + k.L.length + '</span>', '<ol class="my-st">' + k.L.map((s, n) => {
     const sn = (c.seneler || {})[n], cl = n < tp || k.done ? "ok" : n === tp ? "now" : "";
-    return '<li class="' + cl + '"><i>' + (cl === "ok" ? "✓" : n === tp ? "" : n + 1) + '</i><div><b>' + esc(s) + '</b>' + (n <= tp && sn ? '<small data-ni>' + dmy(sn) + '</small>' : '') + '</div></li>';
+    return '<li class="' + cl + '"><i>' + (cl === "ok" ? "✓" : n === tp ? "" : n + 1) + '</i><div><b>' + esc(s) + '</b>' + (n <= tp && sn ? '<small data-ni>' + dmy(sn) + '</small>' : '') +
+      (G[n] ? '<a class="my-phl" data-go="' + n + '" data-ni>📷 ' + G[n].length + '</a>' : '') + '</div></li>';
   }).join("") + '</ol>', true);
   /* e) suratlar - diňe admin goşan bolsa */
-  const S = c.suratlar || [];
-  if (S.length) h += sec("Suratlar", '<span data-ni>' + S.length + '</span> <span>surat</span>', '<div class="my-ph">' +
-    S.map(s => '<a href="' + esc(s.f) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(s.f) + '" alt=""><span data-ni>' + esc(s.at || "") + '</span></a>').join("") + '</div>', true);
+  const FL = []; GO.forEach(g => G[g].forEach(s => FL.push(s)));
+  if (S.length) h += sec("Suratlar", '<span data-ni>' + S.length + '</span> <span>surat</span>', GO.map(g => '<div class="my-phg" id="myPh' + g + '">' +
+    (gT(g) ? '<div class="my-phh"><span>' + esc(gT(g)) + '</span><span data-ni> · ' + G[g].length + '</span></div>' : '') +
+    '<div class="my-phr">' + G[g].map(s => '<button type="button" data-pi="' + FL.indexOf(s) + '"><img loading="lazy" src="' + esc(s.f) + '" alt=""></button>').join("") + '</div></div>').join(""), true);
   /* f) tölegler */
   const P = myPay(c, j, tp);
   if (P) h += sec("Tölegler", P.n ? '<span>galan</span> <span data-ni>' + usd0(P.gal) + '</span>' : '', P.h, true);
@@ -2263,6 +2284,9 @@ function drawCar(i) {
   v.innerHTML = admBar(c.ady || "Maşyn", true) + '<div class="adm my">' + h + '</div>';
   $("#aBack").onclick = () => { MYCAR = -1; renderCab(); window.scrollTo(0, 0); };
   v.querySelectorAll(".my-vinr").forEach(x => x.onclick = e => { e.stopPropagation(); e.preventDefault(); copyTxt(x.dataset.vin, "VIN göçürildi", true); });
+  const caps = FL.map(s => { const g = s.tp >= 0 && s.tp < k.L.length ? s.tp : -1, t = g < 0 ? "" : gT(g); return [LANG === "ru" ? trK(t) : t, s.at || ""]; });
+  v.querySelectorAll(".my-phr [data-pi]").forEach(b => b.onclick = () => openLb(FL.map(s => s.f), +b.dataset.pi, caps));
+  v.querySelectorAll(".my-phl").forEach(a => a.onclick = e => { e.preventDefault(); const g = $("#myPh" + a.dataset.go); if (g) g.scrollIntoView({behavior:"smooth", block:"start"}); });
 }
 /* 03.12: statistika (diňe admin) */
 let STATS = null;
@@ -2293,12 +2317,15 @@ function renderTrack() {
   const PH = {};
   const inp = (f, val, ph, ty) => '<input class="inp" data-f="' + f + '"' + (ty ? ' type="' + ty + '"' : '') + ' value="' + esc(val || "") + '" placeholder="' + ph + '">';
   const lb = (t, x) => '<label style="display:block;margin-top:8px"><small style="display:block;color:var(--muted);font-size:12px;margin:0 2px 4px">' + t + '</small>' + x + '</label>';
-  const phList = x => (PH[x] || []).map((s, i) => '<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><img src="/m/' + esc(s.f) + '" style="width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none">' +
-    '<input class="inp" data-pa="' + i + '" value="' + esc(s.at) + '" placeholder="Ýeri: IAAI auksiony, Ohio" style="flex:1"><button class="abtn sm ghost" data-pd="' + i + '">✕</button></div>').join("");
+  /* 17.12 (Erkin): her suratyň tapgyry (tp) - müşderi sahypasynda şu tapgyryň bölüminde görünýär */
+  const phList = (x, L) => (PH[x] || []).map((s, i) => '<div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><img loading="lazy" src="/m/' + esc(s.f) + '" style="width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none">' +
+    '<div style="flex:1;min-width:160px;display:flex;flex-direction:column;gap:4px"><select class="inp" data-pt="' + i + '">' + (s.tp >= 0 && s.tp < L.length ? '' : '<option value="-1" selected>— tapgyr saýlanmadyk —</option>') +
+    L.map((n, k) => '<option value="' + k + '"' + (k === s.tp ? ' selected' : '') + '>' + (k + 1) + '. ' + esc(n) + '</option>').join("") + '</select>' +
+    '<input class="inp" data-pa="' + i + '" value="' + esc(s.at) + '" placeholder="Ýeri: IAAI auksiony, Ohio (hökman däl)"></div><button class="abtn sm ghost" data-pd="' + i + '">✕</button></div>').join("");
   v.innerHTML = admBar("Müşderi maşynlary · " + vins.length, true) + '<div class="adm">' +
     '<div style="color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:10px">VIN-i müşderä «Ulanyjylar → Düzet» bölüminde berkidiň. Bu ýerde tapgyry saýlap «Sakla» basyň — müşderi derrew görýär.</div>' +
     (vins.length ? vins.map(x => { const t = T[x] || {yol:"ABŞ", tapgyr:-1}, L = Y[t.yol] || [];
-      PH[x] = (t.suratlar || []).map(s => ({f:s.f, at:s.at}));
+      PH[x] = (t.suratlar || []).map(s => ({f:s.f, at:s.at, tp:s.tp == null ? -1 : +s.tp}));
       return '<div class="ibox" data-v="' + esc(x) + '"><b>' + esc(own[x] || "— eýesi ýok —") + '</b><div style="color:var(--muted);font-size:12px">' + esc(x) + (t.cesme && t.cesme !== "el" ? ' · awtomat' : '') + '</div>' +
         lb("Maşyn ady", inp("ady", t.ady, "2025 Toyota Corolla")) +
         '<div class="f2" style="margin-top:8px"><select class="inp" data-f="yol">' + Object.keys(Y).map(y => '<option' + (y === t.yol ? ' selected' : '') + '>' + y + '</option>').join("") + '</select>' +
@@ -2311,27 +2338,29 @@ function renderTrack() {
         '<div class="f2">' + lb("Gämi ugraýar", inp("ugrayar", t.ugrayar, "", "date")) + lb("Gruziýa porty (sene)", inp("poti", t.poti, "", "date")) + '</div>' +
         lb("Gruziýa porty (tekst, meselem «ýanwaryň ahyry»)", inp("poti_txt", t.poti_txt, "hökman däl")) +
         lb("Bellik (müşderi görýär, hökman däl)", inp("bellik", t.bellik, "Meselem: konteýnere ýüklendi, gämä garaşýar")) +
-        '<div style="margin-top:10px"><small style="color:var(--muted);font-size:12px">Suratlar (müşderi görýär; diňe hakyky suratlar)</small><div data-pl>' + phList(x) + '</div>' +
+        '<div style="margin-top:10px"><small style="color:var(--muted);font-size:12px">Suratlar (müşderi görýär; diňe hakyky suratlar)</small><span data-ni>' + (PH[x].length ? ' · ' + PH[x].length : '') + '</span><div data-pl>' + phList(x, L) + '</div>' +
         '<label class="abtn sm ghost" style="margin-top:6px;cursor:pointer">+ Surat goş<input type="file" accept="image/*" multiple hidden data-pu></label></div>' +
         '<div class="arow2" style="margin-top:10px"><button class="abtn sm" data-s>Sakla</button></div></div>'; }).join("")
       : '<div class="empty">Entek maşyn ýok. Ilki «Ulanyjylar» bölüminde müşderä VIN goşuň.</div>') + '</div>';
   $("#aBack").onclick = closeAdmin;
   v.querySelectorAll("[data-v]").forEach(box => {
     const x = box.dataset.v, f = n => box.querySelector('[data-f="' + n + '"]');
-    const drawPh = () => { box.querySelector("[data-pl]").innerHTML = phList(x); bindPh(); };
+    const drawPh = () => { box.querySelector("[data-pl]").innerHTML = phList(x, Y[f("yol").value] || []); bindPh(); };
     const bindPh = () => {
       box.querySelectorAll("[data-pa]").forEach(e => e.oninput = () => { PH[x][+e.dataset.pa].at = e.value; });
+      box.querySelectorAll("[data-pt]").forEach(e => e.onchange = () => { PH[x][+e.dataset.pt].tp = +e.value; });
       box.querySelectorAll("[data-pd]").forEach(e => e.onclick = () => { PH[x].splice(+e.dataset.pd, 1); drawPh(); });
     };
     bindPh();
     box.querySelector("[data-pu]").onchange = async ev => {
       for (const file of ev.target.files) {
-        try { const j = await api("/api/admin/photo", await shrinkBlob(file, 1600, .82), true); PH[x].push({f:j.f, at:""}); drawPh(); }
+        /* täze surat - maşynyň şu wagtky tapgyry bilen (admin soň çalşyp bilýär) */
+        try { const j = await api("/api/admin/photo", await shrinkBlob(file, 1600, .82), true); PH[x].push({f:j.f, at:"", tp:+f("tapgyr").value}); drawPh(); }
         catch (e) { toast(e.message); }
       }
       ev.target.value = "";
     };
-    f("yol").onchange = () => { const L = Y[f("yol").value] || []; f("tapgyr").innerHTML = L.map((s, i) => '<option value="' + i + '">' + (i + 1) + '. ' + esc(s) + '</option>').join(""); };
+    f("yol").onchange = () => { const L = Y[f("yol").value] || []; f("tapgyr").innerHTML = L.map((s, i) => '<option value="' + i + '">' + (i + 1) + '. ' + esc(s) + '</option>').join(""); drawPh(); };
     box.querySelector("[data-s]").onclick = async () => {
       if (+f("tapgyr").value < 0) return toast("Tapgyry saýlaň");
       const g = n => f(n).value.trim(), tp = +f("tapgyr").value, body = {vin:x, yol:f("yol").value, tapgyr:tp, tm:f("tm").checked, suratlar:PH[x]};
