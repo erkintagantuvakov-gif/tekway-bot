@@ -309,6 +309,14 @@ html,body{overflow-x:clip}
 .my-ct{flex:1;min-width:0}.my-ct b{display:block;font:800 15.5px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .my-ct>span{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .my-bar{height:5px;border-radius:5px;background:var(--line);margin-top:9px;overflow:hidden}.my-bar i{display:block;height:100%;background:var(--accent);border-radius:5px}.my-bar.ok i{background:#22C55E}
+/* 17.12 (Erkin tassyklady): status nyşany - her ädimiň öz reňki we nyşany */
+.my-st{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:4px 10px 4px 4px;border-radius:999px;font-size:12.5px;font-weight:700;margin-top:6px;color:var(--c);background:var(--b)}
+.my-st>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.my-st .ic{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--b)}
+.my-st .ic svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.my-st .dot{flex:none;width:7px;height:7px;border-radius:50%;background:currentColor;animation:mydot 1.6s infinite}
+@keyframes mydot{0%,100%{opacity:1}50%{opacity:.25}}
+.my-ct>.my-sub{color:var(--muted);font-size:12px;margin-top:5px}
 .my-cr{flex:none;display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12.5px;font-weight:700}.my-cr em{font-style:normal;white-space:nowrap}.my-cr em.ok{color:#22C55E}.my-cr .i{width:16px;height:16px}
 .adm.my{padding-bottom:28px}
 .my-d{background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-top:12px;overflow:hidden}
@@ -886,7 +894,7 @@ const RU = {
 "ABŞ":"США","ABŞ porty":"Порт США","Gruziýa portuna ýolda":"В пути в порт Грузии","Gruziýa porty":"Порт Грузии","Türkmenistan":"Туркменистан","Dubaý":"Дубай","Dubaý porty":"Порт Дубая",
 "Gruziýa":"Грузия","Türkmenbaşy":"Туркменбаши","gutardy":"завершено","ädim":"этап","Maşyn":"Машина",
 "Ýük maglumaty":"Данные груза","VIN, gämi, konteýner":"VIN, судно, контейнер","Gämi":"Судно","Konteýner":"Контейнер","Lot":"Лот",
-"HÄZIR":"СЕЙЧАС","Gämi ugraýar":"Отплытие судна","Gruziýa portuna takmynan":"В порт Грузии, примерно","Soňky täzelenme:":"Последнее обновление:",
+"HÄZIR":"СЕЙЧАС","Gämi ugraýar:":"Отплытие судна:","Gruziýa portuna takmynan:":"В порт Грузии примерно:","Gruziýa portuna geldi:":"Прибыла в порт Грузии:","Gämi ugraýar":"Отплытие судна","Gruziýa portuna takmynan":"В порт Грузии, примерно","Soňky täzelenme:":"Последнее обновление:",
 "Maşynyň ýoly":"Маршрут машины","häzir:":"сейчас:",
 "Ýoluň ädimleri":"Этапы пути","Suratlar":"Фото","surat":"фото","galan":"осталось",
 "Häzire çenli berlen hasaplar":"Выставлено счетов на сегодня","Hasap-faktura №":"Счёт-фактура №","Tölenmedi":"Не оплачено","✓ Tölendi":"✓ Оплачено",
@@ -2059,6 +2067,39 @@ function myCarInfo(c, Y) {
   return {L, tp, done: L.length && tp >= L.length - 1, pct: tp < 0 ? 0 : Math.round((tp + 1) / L.length * 100),
           st: tp < 0 ? "" : L[tp], yer: tp < 0 ? "" : ((MY_YER[c.yol] || [])[tp] || "")};
 }
+/* 17.12 (Erkin): sanawda status nyşany. [reňk, fon, nyşan, hereketde (ýanyp-sönýän nokat)] */
+const MY_IC = {
+  hammer: '<path d="M14 4l6 6M11 7l6 6M12.5 5.5l-7 7M4 20l7-7"/>',
+  wh: '<path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-7h10v7"/>',
+  box: '<rect x="2" y="6" width="20" height="12" rx="1"/><path d="M6 6v12M10 6v12M14 6v12M18 6v12"/>',
+  ship: '<path d="M2 18c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/><path d="M4 14l2-5h12l2 5"/><path d="M12 9V4"/>',
+  anchor: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 13a7 7 0 0 0 14 0M8 11h8"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  wrench: '<path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7z"/><path d="M14.7 6.3L17 4a4 4 0 0 1 3 3l-2.3 2.3"/>',
+  truck: '<path d="M2 7h11v9H2zM13 10h4l3 3v3h-7"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>'
+};
+const MY_STY = {
+  "ABŞ": [["#f2c14b", "#2a2412", "hammer", 1], ["#8fa8ff", "#1c2236", "wh", 1], ["#3fd1c4", "#122a2a", "box", 1],
+          ["#3fb4ff", "#0f2333", "ship", 1], ["#4fd17a", "#14291a", "anchor", 0], ["#4fd17a", "#14291a", "flag", 0]],
+  "Dubaý": [["#f2c14b", "#2a2412", "hammer", 1], ["#ff9f5a", "#2e1d10", "wrench", 1], ["#8fa8ff", "#1c2236", "wh", 1],
+            ["#3fb4ff", "#0f2333", "truck", 1], ["#4fd17a", "#14291a", "flag", 0], ["#4fd17a", "#14291a", "check", 0]]
+};
+function myPill(c, k) {
+  const s = (MY_STY[c.yol] || MY_STY["ABŞ"])[k.tp] || ["#8b90a0", "#1f2229", "box", 0];
+  return '<div class="my-st" style="--c:' + s[0] + ';--b:' + s[1] + '"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + MY_IC[s[2]] + '</svg></i>' +
+    '<span>' + esc(k.st) + '</span>' + (s[3] ? '<i class="dot"></i>' : '') + '</div>';
+}
+/* pilläniň aşagynda bir gysga setir (diňe ABŞ ýoly, sene bar bolsa) */
+function mySub(c, k) {
+  if (c.yol !== "ABŞ") return "";
+  const sub = (t, d) => '<span class="my-sub"><span>' + t + '</span> <span data-ni>' + d.slice(8, 10) + "." + d.slice(5, 7) + '</span></span>';
+  const g4 = (c.seneler || {})[4] || c.poti;
+  if (k.tp <= 2 && c.ugrayar) return sub("Gämi ugraýar:", c.ugrayar);
+  if (k.tp === 3 && c.poti) return sub("Gruziýa portuna takmynan:", c.poti);
+  if (k.tp === 4 && g4) return sub("Gruziýa portuna geldi:", g4);
+  return "";
+}
 function drawMy(j) {
   const el = $("#cMy"); if (!el) return;
   const cars = j.cars || [], Y = j.yollar || {};
@@ -2069,7 +2110,7 @@ function drawMy(j) {
     h += '<button class="my-car" data-i="' + i + '"><div class="my-ci">' + ic("car") + '</div><div class="my-ct">' +
       '<b data-ni>' + esc(c.ady || "Maşyn · VIN …" + c.vin6) + '</b>' +
       (k.tp < 0 ? '<span>Tapgyr maglumaty entek girizilmedi.</span>'
-        : '<span><span>' + esc(k.st) + '</span></span>') + '</div>' +
+        : myPill(c, k) + mySub(c, k)) + '</div>' +
       /* 17.12 (Erkin): sanawda «3 / 6 ädim» we progress zolagy aýryldy - diňe häzirki ýagdaý */
       '<div class="my-cr">' + ic("chev") + '</div></button>';
   });
