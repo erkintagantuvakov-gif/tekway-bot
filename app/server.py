@@ -362,7 +362,7 @@ _tlock = threading.Lock()
 # 16.12 (Erkin tassyklady): ABŞ ýoly 8 ädimden 6 ädime düşdi - müşderi üçin gysga we düşnükli.
 # Köne ýazgylar t_load-da täze sanawa geçirilýär (TV2 belgisi), şonuň üçin tracking.json-y el bilen düzetmek gerek däl.
 YOLLAR = {
-    "ABŞ": ["Auksionda alyndy", "ABŞ portuna geldi", "Konteýnerde", "Deňizde", "Poti portunda",
+    "ABŞ": ["Auksionda alyndy", "ABŞ portuna geldi", "Konteýnerde", "Deňizde", "Gruziýa portunda",
             "Türkmenistanda tabşyryldy"],
     "Dubaý": ["Auksionda alyndy", "Ussahanada", "Porta ugradyldy", "Ýolda", "Türkmenistana geldi", "Tabşyryldy"],
 }

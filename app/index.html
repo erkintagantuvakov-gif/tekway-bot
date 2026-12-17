@@ -883,10 +883,10 @@ const RU = {
 "Tölegler":"Платежи","Jemi baha":"Общая цена","Tölendi":"Оплачено","Galan":"Осталось","Töleg taryhy":"История платежей",
 "Auksionda alyndy":"Куплена на аукционе",
 "ABŞ portuna geldi":"Прибыла в порт США","Konteýnerde":"В контейнере","Türkmenistanda tabşyryldy":"Передана в Туркменистане",
-"ABŞ":"США","ABŞ porty":"Порт США","Poti-ä ýolda":"В пути в Поти","Gruziýa, Poti":"Грузия, Поти","Türkmenistan":"Туркменистан","Dubaý":"Дубай","Dubaý porty":"Порт Дубая",
-"Poti":"Поти","Türkmenbaşy":"Туркменбаши","gutardy":"завершено","ädim":"этап","Maşyn":"Машина",
+"ABŞ":"США","ABŞ porty":"Порт США","Gruziýa portuna ýolda":"В пути в порт Грузии","Gruziýa porty":"Порт Грузии","Türkmenistan":"Туркменистан","Dubaý":"Дубай","Dubaý porty":"Порт Дубая",
+"Gruziýa":"Грузия","Türkmenbaşy":"Туркменбаши","gutardy":"завершено","ädim":"этап","Maşyn":"Машина",
 "Ýük maglumaty":"Данные груза","VIN, gämi, konteýner":"VIN, судно, контейнер","Gämi":"Судно","Konteýner":"Контейнер","Lot":"Лот",
-"HÄZIR":"СЕЙЧАС","Gämi ugraýar":"Отплытие судна","Gruziýa (Poti) takmynan":"Грузия (Поти), примерно","Soňky täzelenme:":"Последнее обновление:",
+"HÄZIR":"СЕЙЧАС","Gämi ugraýar":"Отплытие судна","Gruziýa portuna takmynan":"В порт Грузии, примерно","Soňky täzelenme:":"Последнее обновление:",
 "Maşynyň ýoly":"Маршрут машины","häzir:":"сейчас:",
 "Ýoluň ädimleri":"Этапы пути","Suratlar":"Фото","surat":"фото","galan":"осталось",
 "Häzire çenli berlen hasaplar":"Выставлено счетов на сегодня","Hasap-faktura №":"Счёт-фактура №","Tölenmedi":"Не оплачено","✓ Tölendi":"✓ Оплачено",
@@ -896,7 +896,7 @@ const RU = {
 "Şu maşyn barada WhatsApp-da soramak":"Спросить об этой машине в WhatsApp",
 "Töleg maglumaty häzir açylmady. Soňrak gaýtadan synanyşyň.":"Данные об оплате сейчас недоступны. Попробуйте позже.",
 "Stoýankadan porta":"Со стоянки в порт","ABŞ portunda":"В порту США","Deňizde":"В море",
-"Poti portunda":"В порту Поти","TM-e ýolda":"В пути в Туркменистан","Türkmenistana geldi":"Прибыла в Туркменистан","Tabşyryldy":"Передана",
+"Gruziýa portunda":"В порту Грузии","TM-e ýolda":"В пути в Туркменистан","Türkmenistana geldi":"Прибыла в Туркменистан","Tabşyryldy":"Передана",
 "Ussahanada":"В мастерской","Porta ugradyldy":"Отправлена в порт","Ýolda":"В пути","Amerika ýoly":"Маршрут из Америки","Dubaý ýoly":"Маршрут из Дубая",
 "Tapgyr maglumaty entek girizilmedi.":"Данные об этапе ещё не внесены.","Ýüklenýär…":"Загрузка…",
 "Entek size berkidilen maşyn ýok. Maşyn alnandan soň şu ýerde görüner.":"Пока за вами нет машин. После покупки машина появится здесь.",
@@ -2049,7 +2049,7 @@ function renderCab() {
 const usd0 = n => "$" + Math.round(+n || 0).toLocaleString("en-US").replace(/,/g, " ");
 const dmy = d => d ? d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4) : "";
 /* ýeri: ädim boýunça gysga ýer ady (sanawda we kartada) */
-const MY_YER = {"ABŞ": ["ABŞ", "ABŞ porty", "ABŞ porty", "Poti-ä ýolda", "Gruziýa, Poti", "Türkmenistan"],
+const MY_YER = {"ABŞ": ["ABŞ", "ABŞ porty", "ABŞ porty", "Gruziýa portuna ýolda", "Gruziýa porty", "Türkmenistan"],
                 "Dubaý": ["Dubaý", "Dubaý", "Dubaý porty", "Ýolda", "Türkmenistan", "Türkmenistan"]};
 function myCarInfo(c, Y) {
   const L = Y[c.yol] || [], tp = c.tapgyr;
@@ -2099,7 +2099,7 @@ function myMap(c, tp) {
     '<polyline points="' + R.map((x, i) => pt(i)).join(" ") + '" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="7 6" stroke-linecap="round" opacity=".9"/>' +
     [0, MY_POTI, R.length - 1].map(i => '<circle cx="' + R[i][0] + '" cy="' + R[i][1] + '" r="4" fill="#0E1A24" stroke="var(--accent)" stroke-width="2"/>').join("") +
     '<g class="my-lbl"><text x="66" y="' + (R[0][1] + 26) + '">ABŞ porty</text>' +
-    '<text x="' + R[MY_POTI][0] + '" y="' + (R[MY_POTI][1] - 14) + '" text-anchor="middle">Poti</text>' +
+    '<text x="' + R[MY_POTI][0] + '" y="' + (R[MY_POTI][1] - 14) + '" text-anchor="middle">Gruziýa</text>' +
     '<text x="' + (R[R.length - 1][0] + 8) + '" y="' + (R[R.length - 1][1] + 26) + '" text-anchor="end">Türkmenbaşy</text></g>' +
     '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="var(--accent)" opacity=".35"><animate attributeName="r" values="7;20;7" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;0;.45" dur="2s" repeatCount="indefinite"/></circle>' +
     '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="var(--accent)" stroke="#fff" stroke-width="2.5"/></svg>';
@@ -2149,11 +2149,11 @@ function drawCar(i) {
     (c.bellik ? '<p data-ni>' + esc(c.bellik) + '</p>' : '') +
     (abs && tp >= 0 && tp < 4 && (c.ugrayar || c.poti || c.poti_txt) ? '<div class="my-2c">' +
       '<div><small>Gämi ugraýar</small><b data-ni>' + (c.ugrayar ? dmy(c.ugrayar) : "—") + '</b></div>' +
-      '<div><small>Gruziýa (Poti) takmynan</small><b data-ni>' + esc(c.poti_txt || (c.poti ? dmy(c.poti) : "—")) + '</b></div></div>' : '') +
+      '<div><small>Gruziýa portuna takmynan</small><b data-ni>' + esc(c.poti_txt || (c.poti ? dmy(c.poti) : "—")) + '</b></div></div>' : '') +
     (ts ? '<div class="my-upd"><span>Soňky täzelenme:</span> <span data-ni>' + ts.toLocaleDateString("ru-RU") + ' ' + ts.toLocaleTimeString("ru-RU", {hour: "2-digit", minute: "2-digit"}) + '</span></div>' : '') + '</div>';
   /* c) karta (diňe ABŞ ýoly) */
   if (abs && tp >= 0)
-    h += '<div class="my-mapc"><div class="my-mh"><b>Maşynyň ýoly</b><span><span>häzir:</span> <span>' + esc(["ABŞ porty", "ABŞ porty", "ABŞ porty", "Deňizde", "Poti", "Türkmenbaşy"][tp] || "") + '</span></span></div>' +
+    h += '<div class="my-mapc"><div class="my-mh"><b>Maşynyň ýoly</b><span><span>häzir:</span> <span>' + esc(["ABŞ porty", "ABŞ porty", "ABŞ porty", "Deňizde", "Gruziýa porty", "Türkmenbaşy"][tp] || "") + '</span></span></div>' +
       myMap(c, tp) + '</div>';
   /* d) ädimler */
   if (tp >= 0) h += sec("Ýoluň ädimleri", '<span data-ni>' + (tp + 1) + ' / ' + k.L.length + '</span>', '<ol class="my-st">' + k.L.map((s, n) => {
@@ -2215,8 +2215,8 @@ function renderTrack() {
         lb("Şu tapgyryň senesi (boş bolsa - şu gün)", inp("sene", t.tapgyr >= 0 ? (t.seneler || {})[t.tapgyr] : "", "", "date")) +
         '<div class="f2">' + lb("Gämi", inp("gami", t.gami, "MSC MOMBASA")) + lb("Konteýner", inp("konteyner", t.konteyner, "TXGU4201953")) + '</div>' +
         lb("Lot (auksion + lot)", inp("lot", t.lot, "IAAI 46136093")) +
-        '<div class="f2">' + lb("Gämi ugraýar", inp("ugrayar", t.ugrayar, "", "date")) + lb("Poti-ä takmynan (sene)", inp("poti", t.poti, "", "date")) + '</div>' +
-        lb("Poti takmynan (tekst, meselem «ýanwaryň ahyry»)", inp("poti_txt", t.poti_txt, "hökman däl")) +
+        '<div class="f2">' + lb("Gämi ugraýar", inp("ugrayar", t.ugrayar, "", "date")) + lb("Gruziýa porty (sene)", inp("poti", t.poti, "", "date")) + '</div>' +
+        lb("Gruziýa porty (tekst, meselem «ýanwaryň ahyry»)", inp("poti_txt", t.poti_txt, "hökman däl")) +
         lb("Bellik (müşderi görýär, hökman däl)", inp("bellik", t.bellik, "Meselem: konteýnere ýüklendi, gämä garaşýar")) +
         '<div style="margin-top:10px"><small style="color:var(--muted);font-size:12px">Suratlar (müşderi görýär; diňe hakyky suratlar)</small><div data-pl>' + phList(x) + '</div>' +
         '<label class="abtn sm ghost" style="margin-top:6px;cursor:pointer">+ Surat goş<input type="file" accept="image/*" multiple hidden data-pu></label></div>' +
