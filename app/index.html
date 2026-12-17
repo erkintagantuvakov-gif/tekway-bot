@@ -2149,13 +2149,16 @@ function myMap(c, tp) {
     '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="var(--accent)" opacity=".35"><animate attributeName="r" values="7;20;7" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;0;.45" dur="2s" repeatCount="indefinite"/></circle>' +
     '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="var(--accent)" stroke="#fff" stroke-width="2.5"/></svg>';
 }
-/* tölegler: Hüseýiniň programmasyndaky hasap-fakturalar (faktura + setirler). Bir maşyn bolsa - hemmesi;
-   birnäçe maşyn bolsa - maşynyň VIN-ine berkidilenler + entek maşyna berkidilmedikler. */
+/* tölegler: Hüseýiniň programmasyndaky hasap-fakturalar (faktura + setirler).
+   17.12 (Erkin): her faktura diňe öz maşynynda. Muhasebede faktura.masyn = maşyn karty (153.xx),
+   kartyň adyndaky VIN bize f.vin bolup gelýär. Öň «bir maşyn bolsa hemmesi» düzgüni sebäpli
+   Merdanyň Expedition fakturasy Corolla sahypasynda çykdy (Expedition entek onuň VIN sanawynda ýokdy).
+   Indi: VIN-li faktura diňe şol VIN-li maşynda; VIN-siz faktura diňe müşderiniň ýeke maşyny bolsa. */
 function myPay(c, j, tp) {
   const pay = j.pay;
   if (!pay) return "";
   if (pay.err) return {h: '<div style="color:var(--muted);font-size:14px">Töleg maglumaty häzir açylmady. Soňrak gaýtadan synanyşyň.</div>', gal: 0, n: 0};
-  const one = (j.cars || []).length <= 1, F = (pay.fakturalar || []).filter(f => one || !f.vin || f.vin === c.vin);
+  const one = (j.cars || []).length <= 1, F = (pay.fakturalar || []).filter(f => f.vin ? f.vin === c.vin : one);
   const tot = F.reduce((s, f) => s + (+f.jemi || 0), 0), paid = F.reduce((s, f) => s + (+f.tolenen || 0), 0), gal = Math.max(0, tot - paid);
   const pp = tot > 0 ? Math.round(paid / tot * 100) : 0;
   let h = '';
