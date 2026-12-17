@@ -1387,6 +1387,43 @@ class H(http.server.SimpleHTTPRequestHandler):
             _fails[ip] = fl
             time.sleep(1)
             return self._json(401, {"err": "Login ýa-da parol nädogry"})
+        if path == "/api/my/parol":
+            # 17.12: müşderi/işgär öz parolyny özi çalyşýar (Erkin "Goý"). Köne parol hökman barlanýar.
+            # tv +1 - admin reset ýaly, beýleki enjamlardaky köne girişler ýapylýar; şu enjama täze token berilýär.
+            u = tok_user(self.headers.get("X-Tek-Token"))
+            if not u:
+                return self._json(401, {"err": "giriş gerek"})
+            if u.get("id") == "0":
+                return self._json(400, {"err": "Admin paroly Railway-de (TEK_ADMIN_PASS) çalyşylýar"})
+            fk = "pw|%s|%s" % (u.get("id"), self._ip())   # login limiterinden aýry: 15 minutda 6 nädogry köne parol
+            now = time.time()
+            fl = [t for t in _fails.get(fk, []) if now - t < 900]
+            if len(fl) >= 6:
+                return self._json(429, {"err": "Köp synanyşyk. 15 minutdan soň gaýtadan."})
+            try:
+                b = json.loads(raw or b"{}")
+            except Exception:
+                return self._json(400, {"err": "nädogry maglumat"})
+            old_p, new_p = str(b.get("old") or ""), str(b.get("new") or "")
+            if len(new_p) < 6 or len(new_p) > 200:
+                return self._json(400, {"err": "Täze parol azyndan 6 belgi bolmaly"})
+            if new_p == old_p:
+                return self._json(400, {"err": "Täze parol köne paroldan tapawutly bolmaly"})
+            with _ulock:
+                lst = u_load()
+                rec = next((x for x in lst if x.get("id") == u.get("id") and x.get("active")), None)
+                if not rec:
+                    return self._json(401, {"err": "giriş gerek"})
+                if not pw_ok(old_p, rec.get("ph", "")):
+                    fl.append(now)
+                    _fails[fk] = fl
+                    time.sleep(1)
+                    return self._json(403, {"err": "Köne parol nädogry"})
+                rec["ph"] = pw_hash(new_p)
+                rec["tv"] = int(rec.get("tv") or 0) + 1
+                u_save(lst)
+            _fails.pop(fk, None)
+            return self._json(200, {"ok": 1, "t": tok_make(rec)})
         if path == "/api/ev":
             try:
                 b = json.loads(raw[:600] or b"{}")

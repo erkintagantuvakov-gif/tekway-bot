@@ -592,6 +592,12 @@ html,body{overflow-x:clip}
 .fld label{font-size:12.5px;font-weight:700;color:var(--muted)}
 .fld .inp,.fld select.inp,.fld textarea.inp{width:100%}
 .fld textarea.inp{height:80px;padding:10px 12px;resize:vertical;font-family:inherit}
+/* 17.12: şahsy kabinetde «Paroly çalyşmak» formasy */
+.my-pw-box{margin-top:14px}
+.my-pw-box[hidden]{display:none}
+.my-pw-err{color:#e5484d;font-size:13px;font-weight:600;min-height:18px;margin:-4px 0 8px}
+.my-pw-row{display:flex;gap:8px;flex-wrap:wrap}
+.my-pw-row .abtn{flex:1}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .photos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
 /* 09.12: täze maşyn formy - uly plitkalar (telefonda aňsat) */
@@ -949,6 +955,8 @@ const RU_RE = [
 
 /* 10.12: işgär sahypalary üçin rus terjimesi */
 Object.assign(RU, {"Täze maşyn": "Новая машина", "Surat goş": "Добавить фото", "10-a çenli · birinji surat esasy bolýar": "до 10 фото · первое — главное", "öňden · gapdal · yzdan · salon · km · motor": "спереди · сбоку · сзади · салон · пробег · мотор", "· ★ esasy et": "· ★ сделать главным", "Goş": "Добавить", "Maşyn": "Машина", "Marka": "Марка", "Model": "Модель", "Ýyl": "Год", "Motor, L": "Мотор, л", "Geçen ýoly, km": "Пробег, км", "Reňki": "Цвет", "Saýlaň": "Выберите", "— saýlaň —": "— выберите —", "Ýeri (müşderi görýär)": "Место (видит клиент)", "🇦🇪 BAE": "🇦🇪 ОАЭ", "Baha we satuw": "Цена и продажа", "Baha, USD (jemi)": "Цена, USD (итого)", "Ýagdaýy": "Статус", "Satuwda": "В продаже", "Satyldy": "Продано", "Müşderä görünýärmi?": "Видно клиенту?", "✅ Hawa — satuwda": "✅ Да — в продаже", "⏳ Ýok — barlagda": "⏳ Нет — на проверке", "Bellik (müşderi görýär)": "Примечание (видит клиент)", "Meselem: 1 eýeli, hasabat bar, degmedik": "Например: 1 владелец, без ДТП", "Müşderi görmeýär (diňe TEK)": "Клиент не видит (только TEK)", "Takyk ýeri (müşderä diňe 🇦🇪 BAE görünýär)": "Точное место (клиенту видно только 🇦🇪 ОАЭ)", "17 belgi": "17 символов", "Satyjy (at / telefon)": "Продавец (имя / телефон)", "Satyjynyň bahasy, USD": "Цена продавца, USD", "Içki bellik": "Внутренняя заметка", "Meselem: 500$ arzanlap biler": "Например: может уступить 500$", "Ýatda sakla": "Сохранить", "Poz": "Удалить", "Hakykatdanam poz?": "Точно удалить?", "Gözle…": "Поиск…", "Köp saýlanýan": "Популярные", "Hemme markalar A–Z": "Все марки A–Z", "Tapylmady": "Не найдено", "sanawda ýok bolsa özüňiz ýazyň": "если нет в списке — впишите сами", "Sanawda ýok bolsa, ýokarda ýazyň — «goş» çykar.": "Если нет в списке — напишите выше, появится «добавить».", "⏳ Ýatda saklanyňyzdan soň Admin barlap çykarýar.": "⏳ После сохранения админ проверит и опубликует.", "Goşan maşynyňyz ilki ⏳ Barlagda bolýar. Admin barlap çykarýar.": "Добавленная машина сначала ⏳ на проверке. Админ проверит и опубликует.", "Maşyn goş": "Добавить машину", "Dubaý bazaryna täze bildiriş": "Новое объявление на рынок Дубая", "satuwda": "в продаже", "Barlagda": "На проверке", "⏳ Barlagda": "⏳ На проверке", "Admin barlaýar": "Проверяет админ", "tassyklamaly": "нужно одобрить", "Müşderi maşynlary": "Машины клиентов", "treking": "трекинг", "Statistika": "Статистика", "şu gün WhatsApp": "WhatsApp сегодня", "Ulanyjylar": "Пользователи", "işgär / müşderi": "сотрудник / клиент", "Çykmak": "Выйти", "Düzet": "Изменить", "Çykar": "Опубликовать", "Hakykatdanam?": "Точно?", "Işgär": "Сотрудник", "Admin": "Админ", "Barlagda maşyn ýok.": "Нет машин на проверке.", "Entek satylan ýok.": "Пока нет проданных.", "Satuwda maşyn ýok. «Maşyn goş» basyň.": "Нет машин в продаже. Нажмите «Добавить машину».", "Ätiýaçlyk nusga (JSON) ýükle": "Скачать резервную копию (JSON)", "🔒 VIN her auksion maşynynyň öz sahypasynda görünýär. Gözlegde VIN-iň soňky sanlaryny ýazyp hem tapyp bilersiňiz.": "🔒 VIN виден на странице каждой машины аукциона. Можно искать и по последним цифрам VIN.", "Ýatda saklandy — müşderilere görünýär": "Сохранено — видно клиентам", "Ýatda saklandy — Admin barlansoň çykar": "Сохранено — появится после проверки админом", "Ýatda saklandy — gizlin (barlagda)": "Сохранено — скрыто (на проверке)", "Çykdy — müşderilere görünýär": "Опубликовано — видно клиентам", "Marka, model, ýyl we baha hökman": "Марка, модель, год и цена обязательны", "Ilki markany saýlaň": "Сначала выберите марку", "Suratlar ýüklenýär — garaşyň": "Фото загружаются — подождите", "Ak": "Белый", "Gara": "Чёрный", "Kümüş": "Серебристый", "Çal": "Серый", "Gök": "Синий", "Gyzyl": "Красный", "Goňur": "Коричневый", "Bej": "Бежевый", "Ýaşyl": "Зелёный", "Başga": "Другой", "VIN (müşderi görýär)": "VIN (видит клиент)", "Spesifikasiýa": "Спецификация", "Komplektasiýa": "Комплектация", "Meselem: XLE, Limited, Sport": "Например: XLE, Limited, Sport", "GCC (Haliji)": "GCC (Залив)", "Amerikan": "Американка", "Kanada": "Канадка", "Koreý": "Корейка", "Ýapon": "Японка", "Ýewropa": "Европейка", "Hytaý": "Китайка", "Marka we model": "Марка и модель", "Ýörediji": "Привод", "Probeg": "Пробег", "Karobka": "Коробка", "Reňk": "Цвет", "Kuzow": "Кузов", "Motor": "Мотор", "Ýangyç": "Топливо", "Airbaglar": "Подушки", "Düşündiriş": "Описание", "Düşündiriş (müşderi görýär)": "Описание (видит клиент)", "VIN · basyň — göçürilýär": "VIN · нажмите — скопируется", "Baha soraň": "Цену уточните", "Sedan": "Седан", "Krossower": "Кроссовер", "Jip (SUV)": "Джип (SUV)", "Miniwen": "Минивэн", "Hetçbek": "Хэтчбек", "Pikap": "Пикап", "Kupe": "Купе", "Uniwersal": "Универсал", "Mikroawtobus": "Микроавтобус", "Awtomat": "Автомат", "Mehanika": "Механика", "Wariator (CVT)": "Вариатор (CVT)", "Robot": "Робот", "FWD — öňki": "FWD — передний", "AWD — doly": "AWD — полный", "4WD — doly": "4WD — полный", "RWD — yzky": "RWD — задний", "Benzin": "Бензин", "Gibrid": "Гибрид", "Elektrik": "Электро", "Dizel": "Дизель", "Gaz": "Газ", "Zawod reňki": "Родная краска", "Reňklenen": "Крашена", "Çykmadyk": "Не срабатывали", "Çykan": "Срабатывали", "Karta ssylkasy (Google Maps)": "Ссылка на карту (Google Maps)", "📍 Häzirki ýerimi goý": "📍 Моё текущее место", "🗺 Kartada aç": "🗺 Открыть на карте", "📍 Ýer tapylýar…": "📍 Определяю место…", "Ýer goýuldy ✓": "Место добавлено ✓", "Meselem: Şarja, Sajaa, 5-nji köçe": "Например: Шарджа, Саджа, 5-я улица", "VIN göçür": "Копировать VIN", "VIN göçürildi": "VIN скопирован"});
+/* 17.12: parol çalyşmak (şahsy kabinet) */
+Object.assign(RU, {"Paroly çalyşmak": "Сменить пароль", "Köne parol": "Старый пароль", "Täze parol": "Новый пароль", "Täze paroly gaýtadan": "Повторите новый пароль", "Parol çalşyldy": "Пароль изменён", "Ýatyr": "Отмена", "azyndan 6 belgi": "минимум 6 символов", "Täze parol azyndan 6 belgi bolmaly": "Новый пароль — минимум 6 символов", "Täze parollar gabat gelmeýär": "Новые пароли не совпадают", "Täze parol köne paroldan tapawutly bolmaly": "Новый пароль должен отличаться от старого", "Köne parol nädogry": "Старый пароль неверный", "Köp synanyşyk. 15 minutdan soň gaýtadan.": "Слишком много попыток. Повторите через 15 минут."});
 RU_RE.push([/^login: (.+)$/, "логин: $1"], [/^👁 (\d+) gezek · 💬 (\d+) WhatsApp$/, "👁 $1 просм. · 💬 $2 WhatsApp"], [/^(.+) · (.+) goşdy(.*)$/, "$1 · добавил(а) $2$3"], [/^Düzet · (.+)$/, "Изменить · $1"], [/^Suratlar (\d+)\/10$/, "Фото $1/10"], [/^(.+) · model$/, "$1 · модель"], [/^«(.+)» goş$/, "Добавить «$1»"]);
 function trK(k) {
   const r = RU[k]; if (r !== undefined) return r;
@@ -2050,9 +2058,34 @@ function renderCab() {
     '<div class="ibox" style="margin-bottom:14px"><h3 style="margin:0 0 4px">Salam, ' + esc(me.name || me.login || "") + '!</h3>' +
     '<div style="color:var(--muted);font-size:13px">' + esc(ROLE_TK[me.role] || "") + ' · login: ' + esc(me.login || "") + '</div></div>' +
     '<div id="cMy"><div class="ibox" style="color:var(--muted);font-size:14px">Ýüklenýär…</div></div>' +
-    '<div class="arow2" style="margin-top:14px"><button class="abtn ghost" id="cHome">' + ic("car") + 'Maşynlara geç</button><button class="abtn ghost" id="cOut">Çykmak</button></div></div>';
+    '<div class="arow2" style="margin-top:14px"><button class="abtn ghost" id="cHome">' + ic("car") + 'Maşynlara geç</button><button class="abtn ghost" id="cPw">Paroly çalyşmak</button><button class="abtn ghost" id="cOut">Çykmak</button></div>' +
+    /* 17.12 (Erkin «Goý»): müşderi öz parolyny özi çalyşýar. Server köne paroly barlaýar we beýleki enjamlardaky girişleri ýapýar. */
+    '<form class="ibox my-pw-box" id="myPw" hidden autocomplete="on"><h3>Paroly çalyşmak</h3>' +
+    '<input type="text" name="username" autocomplete="username" value="' + esc(me.login || "") + '" hidden>' +
+    '<div class="fld"><label>Köne parol</label><input class="inp" type="password" id="myPwO" autocomplete="current-password" required></div>' +
+    '<div class="fld"><label>Täze parol</label><input class="inp" type="password" id="myPwN" autocomplete="new-password" minlength="6" required placeholder="azyndan 6 belgi"></div>' +
+    '<div class="fld"><label>Täze paroly gaýtadan</label><input class="inp" type="password" id="myPwR" autocomplete="new-password" minlength="6" required></div>' +
+    '<div class="my-pw-err" id="myPwE"></div>' +
+    '<div class="my-pw-row"><button class="abtn" type="submit" id="myPwS">Ýatda sakla</button><button class="abtn ghost" type="button" id="myPwC">Ýatyr</button></div></form></div>';
   $("#aBack").onclick = closeAdmin; $("#cHome").onclick = closeAdmin;
   $("#cOut").onclick = () => { setTok(""); VINS = null; MYJ = null; closeAdmin(); };
+  const pwBox = $("#myPw"), pwErr = t => { $("#myPwE").textContent = t || ""; };
+  $("#cPw").onclick = () => { pwBox.hidden = !pwBox.hidden; pwErr(""); if (!pwBox.hidden) { pwBox.scrollIntoView({behavior: "smooth", block: "start"}); $("#myPwO").focus(); } };
+  $("#myPwC").onclick = () => { pwBox.reset(); pwErr(""); pwBox.hidden = true; };
+  pwBox.onsubmit = async ev => {
+    ev.preventDefault();
+    const o = $("#myPwO").value, n = $("#myPwN").value, r = $("#myPwR").value;
+    if (n.length < 6) return pwErr("Täze parol azyndan 6 belgi bolmaly");
+    if (n !== r) return pwErr("Täze parollar gabat gelmeýär");
+    if (n === o) return pwErr("Täze parol köne paroldan tapawutly bolmaly");
+    const b = $("#myPwS"); b.disabled = true; pwErr("");
+    try {
+      const j = await api("/api/my/parol", {old: o, new: n});
+      if (j.t) setTok(j.t);       /* server tv-ni artdyrdy - köne token işlemeýär, täzesini saklaýarys */
+      pwBox.reset(); pwBox.hidden = true; toast("Parol çalşyldy");
+    } catch (e) { if (e.message !== "giriş") pwErr(e.message); }
+    b.disabled = false;
+  };
   if (MYJ) drawMy(MYJ);
   api("/api/my").then(j => { MYJ = j; if (ADM === "cab" && MYCAR < 0) drawMy(j); })
     .catch(e => { if ($("#cMy") && !MYJ) $("#cMy").innerHTML = '<div class="ibox" style="color:var(--muted);font-size:14px">Maglumat açylmady. Soňrak gaýtadan synanyşyň.</div>'; });
