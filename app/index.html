@@ -310,11 +310,11 @@ html,body{overflow-x:clip}
 .my-ct>span{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .my-bar{height:5px;border-radius:5px;background:var(--line);margin-top:9px;overflow:hidden}.my-bar i{display:block;height:100%;background:var(--accent);border-radius:5px}.my-bar.ok i{background:#22C55E}
 /* 17.12 (Erkin tassyklady): status nyşany - her ädimiň öz reňki we nyşany */
-.my-st{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:4px 10px 4px 4px;border-radius:999px;font-size:12.5px;font-weight:700;margin-top:6px;color:var(--c);background:var(--b)}
-.my-st>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.my-st .ic{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--b)}
-.my-st .ic svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.my-st .dot{flex:none;width:7px;height:7px;border-radius:50%;background:currentColor;animation:mydot 1.6s infinite}
+.my-pill{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:4px 10px 4px 4px;border-radius:999px;font-size:12.5px;font-weight:700;margin-top:6px;color:var(--c);background:var(--b)}
+.my-pill>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.my-pill .ic{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--b)}
+.my-pill .ic svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.my-pill .dot{flex:none;width:7px;height:7px;border-radius:50%;background:currentColor;animation:mydot 1.6s infinite}
 @keyframes mydot{0%,100%{opacity:1}50%{opacity:.25}}
 .my-ct>.my-sub{color:var(--muted);font-size:12px;margin-top:5px}
 .my-cr{flex:none;display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12.5px;font-weight:700}.my-cr em{font-style:normal;white-space:nowrap}.my-cr em.ok{color:#22C55E}.my-cr .i{width:16px;height:16px}
@@ -2087,7 +2087,7 @@ const MY_STY = {
 };
 function myPill(c, k) {
   const s = (MY_STY[c.yol] || MY_STY["ABŞ"])[k.tp] || ["#8b90a0", "#1f2229", "box", 0];
-  return '<div class="my-st" style="--c:' + s[0] + ';--b:' + s[1] + '"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + MY_IC[s[2]] + '</svg></i>' +
+  return '<div class="my-pill" style="--c:' + s[0] + ';--b:' + s[1] + '"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + MY_IC[s[2]] + '</svg></i>' +
     '<span>' + esc(k.st) + '</span>' + (s[3] ? '<i class="dot"></i>' : '') + '</div>';
 }
 /* pilläniň aşagynda bir gysga setir (diňe ABŞ ýoly, sene bar bolsa) */
