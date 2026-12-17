@@ -882,7 +882,7 @@ const RU = {
 "Şahsy kabinet":"Личный кабинет","Maşynlarym":"Мои машины",
 "Tölegler":"Платежи","Jemi baha":"Общая цена","Tölendi":"Оплачено","Galan":"Осталось","Töleg taryhy":"История платежей",
 "Auksionda alyndy":"Куплена на аукционе",
-"ABŞ portuna geldi":"Прибыла в порт США","Konteýnerde":"В контейнере","Türkmenistanda tabşyryldy":"Передана в Туркменистане",
+"ABŞ portuna geldi":"Прибыла в порт США","Konteýnerde":"В контейнере","Türkmenistanda tabşyryldy":"Передана в Туркменистане","Türkmenistana özümiz äkidýäris":"Сами доставляем в Туркменистан",
 "ABŞ":"США","ABŞ porty":"Порт США","Gruziýa portuna ýolda":"В пути в порт Грузии","Gruziýa porty":"Порт Грузии","Türkmenistan":"Туркменистан","Dubaý":"Дубай","Dubaý porty":"Порт Дубая",
 "Gruziýa":"Грузия","Türkmenbaşy":"Туркменбаши","gutardy":"завершено","ädim":"этап","Maşyn":"Машина",
 "Ýük maglumaty":"Данные груза","VIN, gämi, konteýner":"VIN, судно, контейнер","Gämi":"Судно","Konteýner":"Контейнер","Lot":"Лот",
@@ -2051,8 +2051,11 @@ const dmy = d => d ? d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4) 
 /* ýeri: ädim boýunça gysga ýer ady (sanawda we kartada) */
 const MY_YER = {"ABŞ": ["ABŞ", "ABŞ porty", "ABŞ porty", "Gruziýa portuna ýolda", "Gruziýa porty", "Türkmenistan"],
                 "Dubaý": ["Dubaý", "Dubaý", "Dubaý porty", "Ýolda", "Türkmenistan", "Türkmenistan"]};
+/* 17.12 (Erkin): ABŞ ýoly adatça «Gruziýa portunda» bilen gutarýar. «Türkmenistanda tabşyryldy» ädimi
+   diňe admin «Türkmenistana özümiz äkidýäris» (c.tm) belgisini goýsa görünýär. Indeksler üýtgemeýär - köne maglumat işleýär. */
 function myCarInfo(c, Y) {
-  const L = Y[c.yol] || [], tp = c.tapgyr;
+  let L = Y[c.yol] || [], tp = c.tapgyr;
+  if (c.yol === "ABŞ" && !c.tm && L.length > 5) { L = L.slice(0, 5); if (tp > 4) tp = 4; }
   return {L, tp, done: L.length && tp >= L.length - 1, pct: tp < 0 ? 0 : Math.round((tp + 1) / L.length * 100),
           st: tp < 0 ? "" : L[tp], yer: tp < 0 ? "" : ((MY_YER[c.yol] || [])[tp] || "")};
 }
@@ -2066,9 +2069,9 @@ function drawMy(j) {
     h += '<button class="my-car" data-i="' + i + '"><div class="my-ci">' + ic("car") + '</div><div class="my-ct">' +
       '<b data-ni>' + esc(c.ady || "Maşyn · VIN …" + c.vin6) + '</b>' +
       (k.tp < 0 ? '<span>Tapgyr maglumaty entek girizilmedi.</span>'
-        : '<span><span>' + esc(k.st) + '</span>' + (k.yer && !k.done ? ' · <span>' + esc(k.yer) + '</span>' : '') + '</span>') +
-      '<div class="my-bar' + (k.done ? ' ok' : '') + '"><i style="width:' + k.pct + '%"></i></div></div>' +
-      '<div class="my-cr">' + (k.done ? '<em class="ok">✓ <span>gutardy</span></em>' : k.tp >= 0 ? '<em><span data-ni>' + (k.tp + 1) + ' / ' + k.L.length + '</span> <span>ädim</span></em>' : '') + ic("chev") + '</div></button>';
+        : '<span><span>' + esc(k.st) + '</span></span>') + '</div>' +
+      /* 17.12 (Erkin): sanawda «3 / 6 ädim» we progress zolagy aýryldy - diňe häzirki ýagdaý */
+      '<div class="my-cr">' + ic("chev") + '</div></button>';
   });
   el.innerHTML = h;
   el.querySelectorAll(".my-car").forEach(b => b.onclick = () => { MYCAR = +b.dataset.i; drawCar(MYCAR); window.scrollTo(0, 0); });
@@ -2092,15 +2095,16 @@ function myPos(c, tp) {
   return R[MY_POTI];
 }
 function myMap(c, tp) {
-  const p = myPos(c, tp).map(v => v.toFixed(1)), R = MY_RT, pt = i => R[i][0] + "," + R[i][1];
+  /* 17.12: TM belgisi ýok bolsa ýol Gruziýada gutarýar (Türkmenbaşy görkezilmeýär) */
+  const p = myPos(c, tp).map(v => v.toFixed(1)), R = c.tm ? MY_RT : MY_RT.slice(0, MY_POTI + 1), pt = i => R[i][0] + "," + R[i][1];
   return '<svg class="my-map" viewBox="60 60 700 190" role="img" aria-label="Maşynyň ýoly">' +
     '<rect x="60" y="60" width="700" height="190" fill="#0E1A24"/>' +
     '<path d="' + MY_LAND + '" fill="#1E2530" stroke="#2A3340" stroke-width="1" stroke-linejoin="round"/>' +
     '<polyline points="' + R.map((x, i) => pt(i)).join(" ") + '" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="7 6" stroke-linecap="round" opacity=".9"/>' +
-    [0, MY_POTI, R.length - 1].map(i => '<circle cx="' + R[i][0] + '" cy="' + R[i][1] + '" r="4" fill="#0E1A24" stroke="var(--accent)" stroke-width="2"/>').join("") +
+    [...new Set([0, MY_POTI, R.length - 1])].map(i => '<circle cx="' + R[i][0] + '" cy="' + R[i][1] + '" r="4" fill="#0E1A24" stroke="var(--accent)" stroke-width="2"/>').join("") +
     '<g class="my-lbl"><text x="66" y="' + (R[0][1] + 26) + '">ABŞ porty</text>' +
     '<text x="' + R[MY_POTI][0] + '" y="' + (R[MY_POTI][1] - 14) + '" text-anchor="middle">Gruziýa</text>' +
-    '<text x="' + (R[R.length - 1][0] + 8) + '" y="' + (R[R.length - 1][1] + 26) + '" text-anchor="end">Türkmenbaşy</text></g>' +
+    (c.tm ? '<text x="' + (R[R.length - 1][0] + 8) + '" y="' + (R[R.length - 1][1] + 26) + '" text-anchor="end">Türkmenbaşy</text>' : '') + '</g>' +
     '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="var(--accent)" opacity=".35"><animate attributeName="r" values="7;20;7" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;0;.45" dur="2s" repeatCount="indefinite"/></circle>' +
     '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="var(--accent)" stroke="#fff" stroke-width="2.5"/></svg>';
 }
@@ -2212,6 +2216,8 @@ function renderTrack() {
         lb("Maşyn ady", inp("ady", t.ady, "2025 Toyota Corolla")) +
         '<div class="f2" style="margin-top:8px"><select class="inp" data-f="yol">' + Object.keys(Y).map(y => '<option' + (y === t.yol ? ' selected' : '') + '>' + y + '</option>').join("") + '</select>' +
         '<select class="inp" data-f="tapgyr">' + (t.tapgyr < 0 ? '<option value="-1">— saýla —</option>' : '') + L.map((s, i) => '<option value="' + i + '"' + (i === t.tapgyr ? ' selected' : '') + '>' + (i + 1) + '. ' + esc(s) + '</option>').join("") + '</select></div>' +
+        /* 17.12 (Erkin): goýulmasa müşderi ABŞ ýolunda diňe Gruziýa portuna çenli görýär */
+        '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;cursor:pointer"><input type="checkbox" data-f="tm"' + (t.tm ? ' checked' : '') + '> Türkmenistana özümiz äkidýäris</label>' +
         lb("Şu tapgyryň senesi (boş bolsa - şu gün)", inp("sene", t.tapgyr >= 0 ? (t.seneler || {})[t.tapgyr] : "", "", "date")) +
         '<div class="f2">' + lb("Gämi", inp("gami", t.gami, "MSC MOMBASA")) + lb("Konteýner", inp("konteyner", t.konteyner, "TXGU4201953")) + '</div>' +
         lb("Lot (auksion + lot)", inp("lot", t.lot, "IAAI 46136093")) +
@@ -2241,7 +2247,7 @@ function renderTrack() {
     f("yol").onchange = () => { const L = Y[f("yol").value] || []; f("tapgyr").innerHTML = L.map((s, i) => '<option value="' + i + '">' + (i + 1) + '. ' + esc(s) + '</option>').join(""); };
     box.querySelector("[data-s]").onclick = async () => {
       if (+f("tapgyr").value < 0) return toast("Tapgyry saýlaň");
-      const g = n => f(n).value.trim(), tp = +f("tapgyr").value, body = {vin:x, yol:f("yol").value, tapgyr:tp, suratlar:PH[x]};
+      const g = n => f(n).value.trim(), tp = +f("tapgyr").value, body = {vin:x, yol:f("yol").value, tapgyr:tp, tm:f("tm").checked, suratlar:PH[x]};
       ["ady", "gami", "konteyner", "lot", "ugrayar", "poti", "poti_txt", "bellik"].forEach(n => body[n] = g(n));
       if (g("sene")) body.seneler = {[tp]: g("sene")};
       try { await api("/api/admin/track", body); TRK = await api("/api/admin/track"); toast("Saklandy"); renderTrack(); } catch (e) { toast(e.message); }

@@ -424,6 +424,8 @@ def t_clean(r, old):
             "ugrayar": dt("ugrayar"), "poti": dt("poti"), "poti_txt": g("poti_txt", 40),
             "suratlar": sur,
             "bellik": g("bellik", 300),
+            # 17.12 (Erkin): «Türkmenistana özümiz äkidýäris» - diňe şu bolsa müşderi TM ädimini/Türkmenbaşyny görýär
+            "tm": bool(r.get("tm", old.get("tm", False))),
             "cesme": str(r.get("cesme", old.get("cesme", "el")))[:20],
             "tazelenen": int(time.time() * 1000), "v": TV}
 
@@ -465,7 +467,7 @@ def my_data(u):
                      "konteyner": t.get("konteyner", ""), "gami": t.get("gami", ""), "lot": t.get("lot", ""),
                      "ugrayar": t.get("ugrayar", ""), "poti": t.get("poti", ""), "poti_txt": t.get("poti_txt", ""),
                      "suratlar": [dict(x, f="/m/" + x["f"]) for x in t.get("suratlar") or []],
-                     "bellik": t.get("bellik", ""),
+                     "bellik": t.get("bellik", ""), "tm": bool(t.get("tm")),
                      "tazelenen": t.get("tazelenen", 0)})
     pay = _pay_musderi(muh_oka(u.get("mk") or []))
     return {"cars": cars, "pay": pay, "yollar": YOLLAR}
