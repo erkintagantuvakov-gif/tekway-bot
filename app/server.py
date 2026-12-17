@@ -358,36 +358,54 @@ def can_vin(u):
 # Tapgyrlar: Caucasus kabinetinden (ýa admin el bilen). Töleg: Hüseýiniň muhasebe programmasyndan.
 # Ulanyjyda: "mk" = muhasebe kart kodlary (120.01.xxx, 340.01.xxx), "vins" = maşynlarynyň VIN-leri.
 TJSON = os.path.join(os.path.dirname(UJSON), "tracking.json")
-_tlock = threading.Lock()
+_tlock = threading.RLock()   # 17.12: t_load hem bu gulpy alýar (migrasiýany ýazmak üçin)
 # 16.12 (Erkin tassyklady): ABŞ ýoly 8 ädimden 6 ädime düşdi - müşderi üçin gysga we düşnükli.
 # Köne ýazgylar t_load-da täze sanawa geçirilýär (TV2 belgisi), şonuň üçin tracking.json-y el bilen düzetmek gerek däl.
+# 17.12 (Erkin tassyklady): ABŞ ýolunyň başyna 3 ädim - utuldy / tölendi / alyndy (jemi 8, TM ädimi diňe tm belgisi bilen).
 YOLLAR = {
-    "ABŞ": ["Auksionda alyndy", "ABŞ portuna geldi", "Konteýnerde", "Deňizde", "Gruziýa portunda",
-            "Türkmenistanda tabşyryldy"],
+    "ABŞ": ["Auksionda utuldy", "Auksiona tölendi", "Auksiondan alyndy", "ABŞ portuna geldi", "Konteýnerde",
+            "Deňizde", "Gruziýa portunda", "Türkmenistanda tabşyryldy"],
     "Dubaý": ["Auksionda alyndy", "Ussahanada", "Porta ugradyldy", "Ýolda", "Türkmenistana geldi", "Tabşyryldy"],
 }
-_ABS_KONE = {0: 0, 1: 0, 2: 1, 3: 3, 4: 4, 5: 4, 6: 4, 7: 5}   # köne 8 ädim -> täze 6 ädim
-TV = 2
+_ABS_KONE = {0: 0, 1: 0, 2: 1, 3: 3, 4: 4, 5: 4, 6: 4, 7: 5}   # v1: köne 8 ädim -> 6 ädim (16.12)
+_ABS_6_8 = lambda k: 0 if k == 0 else k + 2                       # v2: 6 ädim -> täze 8 ädim (17.12)
+TV = 3
 VIN_RE = re.compile(r"^[A-HJ-NPR-Z0-9]{11,17}$")
 MK_RE = re.compile(r"^(120|340)\.\d{2}\.\d{3}$")
 _mcache = {}
 
 
+def _t_gec(r, f, keys):
+    """tapgyr we seneler açarlaryny f bilen täze indekse geçirýär (seneler: şol ädime düşen iň soňky sene galýar)."""
+    tp = int(r.get("tapgyr", 0))
+    r["tapgyr"] = f(tp) if tp >= 0 else -1
+    sen = {}
+    for k, v in sorted((r.get("seneler") or {}).items(), key=lambda kv: int(kv[0]) if str(kv[0]).isdigit() else -1):
+        if str(k).isdigit() and int(k) in keys:
+            sen[str(f(int(k)))] = v
+    r["seneler"] = sen
+
+
 def t_load():
-    try:
-        d = json.load(open(TJSON, encoding="utf-8"))
-    except Exception:
-        return {}
-    for r in d.values():
-        if r.get("v") != TV and r.get("yol", "ABŞ") == "ABŞ":
-            r["tapgyr"] = _ABS_KONE.get(int(r.get("tapgyr", 0)), 0) if int(r.get("tapgyr", 0)) >= 0 else -1
-            sen = {}
-            for k, v in sorted((r.get("seneler") or {}).items(), key=lambda kv: int(kv[0])):
-                if str(k).isdigit() and int(k) in _ABS_KONE:
-                    sen[str(_ABS_KONE[int(k)])] = v       # şol täze ädime düşen iň soňky sene galýar
-            r["seneler"] = sen
-        r["v"] = TV
-    return d
+    with _tlock:
+        try:
+            d = json.load(open(TJSON, encoding="utf-8"))
+        except Exception:
+            return {}
+        n = 0
+        for r in d.values():
+            if r.get("v") == TV:
+                continue
+            if r.get("yol", "ABŞ") == "ABŞ":
+                if r.get("v") not in (2,):                 # v ýok / v1: ilki 8 -> 6
+                    _t_gec(r, lambda k: _ABS_KONE.get(k, 0), _ABS_KONE)
+                _t_gec(r, _ABS_6_8, range(6))              # soň 6 -> täze 8
+            r["v"] = TV
+            n += 1
+        if n:
+            t_save(d)                                      # bir gezek: indiki okamalarda v == TV
+            print("[track] migration v%d: %d records" % (TV, n), flush=True)
+        return d
 
 
 def t_save(d):
@@ -1333,7 +1351,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                     if not VIN_RE.match(v):
                         continue
                     old = tr.get(v) or {}
-                    # el bilen goýlan soňky tapgyrlar (TM-e geldi, Tabşyryldy) Caucasus tarapyndan yza süýşürilmeýär
+                    # el bilen goýlan has soňky tapgyr (meselem Gruziýa portunda, TM-de tabşyryldy) awtomat täzelenme bilen yza süýşürilmeýär
                     if old.get("cesme") == "el" and int(old.get("tapgyr", -1)) > int(r.get("tapgyr", -1)):
                         continue
                     r = dict(r, yol="ABŞ", cesme="caucasus")

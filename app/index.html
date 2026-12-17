@@ -889,7 +889,7 @@ const RU = {
 "Parol":"Пароль","Login ýa-da parol nädogry":"Неверный логин или пароль","Köp synanyşyk. 15 minutdan soň gaýtadan.":"Слишком много попыток. Повторите через 15 минут.",
 "Şahsy kabinet":"Личный кабинет","Maşynlarym":"Мои машины",
 "Tölegler":"Платежи","Jemi baha":"Общая цена","Tölendi":"Оплачено","Galan":"Осталось","Töleg taryhy":"История платежей",
-"Auksionda alyndy":"Куплена на аукционе",
+"Auksionda alyndy":"Куплена на аукционе","Auksionda utuldy":"Выиграна на аукционе","Auksiona tölendi":"Оплачена аукциону","Auksiondan alyndy":"Забрана с аукциона",
 "ABŞ portuna geldi":"Прибыла в порт США","Konteýnerde":"В контейнере","Türkmenistanda tabşyryldy":"Передана в Туркменистане","Türkmenistana özümiz äkidýäris":"Сами доставляем в Туркменистан",
 "ABŞ":"США","ABŞ porty":"Порт США","Gruziýa portuna ýolda":"В пути в порт Грузии","Gruziýa porty":"Порт Грузии","Türkmenistan":"Туркменистан","Dubaý":"Дубай","Dubaý porty":"Порт Дубая",
 "Gruziýa":"Грузия","Türkmenbaşy":"Туркменбаши","gutardy":"завершено","ädim":"этап","Maşyn":"Машина",
@@ -2057,19 +2057,22 @@ function renderCab() {
 const usd0 = n => "$" + Math.round(+n || 0).toLocaleString("en-US").replace(/,/g, " ");
 const dmy = d => d ? d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4) : "";
 /* ýeri: ädim boýunça gysga ýer ady (sanawda we kartada) */
-const MY_YER = {"ABŞ": ["ABŞ", "ABŞ porty", "ABŞ porty", "Gruziýa portuna ýolda", "Gruziýa porty", "Türkmenistan"],
+const MY_YER = {"ABŞ": ["ABŞ", "ABŞ", "ABŞ", "ABŞ porty", "ABŞ porty", "Gruziýa portuna ýolda", "Gruziýa porty", "Türkmenistan"],
                 "Dubaý": ["Dubaý", "Dubaý", "Dubaý porty", "Ýolda", "Türkmenistan", "Türkmenistan"]};
 /* 17.12 (Erkin): ABŞ ýoly adatça «Gruziýa portunda» bilen gutarýar. «Türkmenistanda tabşyryldy» ädimi
-   diňe admin «Türkmenistana özümiz äkidýäris» (c.tm) belgisini goýsa görünýär. Indeksler üýtgemeýär - köne maglumat işleýär. */
+   diňe admin «Türkmenistana özümiz äkidýäris» (c.tm) belgisini goýsa görünýär.
+   17.12: ABŞ ýoly 8 ädim (0 utuldy, 1 tölendi, 2 alyndy, 3 ABŞ porty, 4 konteýner, 5 deňiz, 6 Gruziýa, 7 TM). */
 function myCarInfo(c, Y) {
   let L = Y[c.yol] || [], tp = c.tapgyr;
-  if (c.yol === "ABŞ" && !c.tm && L.length > 5) { L = L.slice(0, 5); if (tp > 4) tp = 4; }
+  if (c.yol === "ABŞ" && !c.tm && L.length > 7) { L = L.slice(0, 7); if (tp > 6) tp = 6; }
   return {L, tp, done: L.length && tp >= L.length - 1, pct: tp < 0 ? 0 : Math.round((tp + 1) / L.length * 100),
           st: tp < 0 ? "" : L[tp], yer: tp < 0 ? "" : ((MY_YER[c.yol] || [])[tp] || "")};
 }
 /* 17.12 (Erkin): sanawda status nyşany. [reňk, fon, nyşan, hereketde (ýanyp-sönýän nokat)] */
 const MY_IC = {
   hammer: '<path d="M14 4l6 6M11 7l6 6M12.5 5.5l-7 7M4 20l7-7"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
+  coin: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/>',
   wh: '<path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-7h10v7"/>',
   box: '<rect x="2" y="6" width="20" height="12" rx="1"/><path d="M6 6v12M10 6v12M14 6v12M18 6v12"/>',
   ship: '<path d="M2 18c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/><path d="M4 14l2-5h12l2 5"/><path d="M12 9V4"/>',
@@ -2080,7 +2083,7 @@ const MY_IC = {
   truck: '<path d="M2 7h11v9H2zM13 10h4l3 3v3h-7"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>'
 };
 const MY_STY = {
-  "ABŞ": [["#f2c14b", "#2a2412", "hammer", 1], ["#8fa8ff", "#1c2236", "wh", 1], ["#3fd1c4", "#122a2a", "box", 1],
+  "ABŞ": [["#f2c14b", "#2a2412", "trophy", 1], ["#ffb347", "#2e2210", "coin", 1], ["#c9a7ff", "#251c33", "truck", 1], ["#8fa8ff", "#1c2236", "wh", 1], ["#3fd1c4", "#122a2a", "box", 1],
           ["#3fb4ff", "#0f2333", "ship", 1], ["#4fd17a", "#14291a", "anchor", 0], ["#4fd17a", "#14291a", "flag", 0]],
   "Dubaý": [["#f2c14b", "#2a2412", "hammer", 1], ["#ff9f5a", "#2e1d10", "wrench", 1], ["#8fa8ff", "#1c2236", "wh", 1],
             ["#3fb4ff", "#0f2333", "truck", 1], ["#4fd17a", "#14291a", "flag", 0], ["#4fd17a", "#14291a", "check", 0]]
@@ -2094,10 +2097,10 @@ function myPill(c, k) {
 function mySub(c, k) {
   if (c.yol !== "ABŞ") return "";
   const sub = (t, d) => '<span class="my-sub"><span>' + t + '</span> <span data-ni>' + d.slice(8, 10) + "." + d.slice(5, 7) + '</span></span>';
-  const g4 = (c.seneler || {})[4] || c.poti;
-  if (k.tp <= 2 && c.ugrayar) return sub("Gämi ugraýar:", c.ugrayar);
-  if (k.tp === 3 && c.poti) return sub("Gruziýa portuna takmynan:", c.poti);
-  if (k.tp === 4 && g4) return sub("Gruziýa portuna geldi:", g4);
+  const g6 = (c.seneler || {})[6] || c.poti;
+  if (k.tp <= 4 && c.ugrayar) return sub("Gämi ugraýar:", c.ugrayar);
+  if (k.tp === 5 && c.poti) return sub("Gruziýa portuna takmynan:", c.poti);
+  if (k.tp === 6 && g6) return sub("Gruziýa portuna geldi:", g6);
   return "";
 }
 function drawMy(j) {
@@ -2123,9 +2126,9 @@ const MY_LAND = "M86 270l-1 1-2-3-2-2 1-3 2 0 2 4 0 3zM84 255l-5 1 0-2 2 0 3 0 0
 const MY_RT = [[102.6, 172.2], [171.8, 182.4], [269.9, 191.8], [368.1, 197.9], [438.8, 201.3], [490.8, 189.9], [525.2, 191.8], [564.4, 204], [593.9, 191.8], [595.8, 175.4], [608.6, 169], [618.4, 159.7], [647.9, 156.4], [670.7, 162.1], [687.1, 165], [710.7, 173.5], [726.2, 175.9]], MY_POTI = 13;
 function myPos(c, tp) {
   const R = MY_RT;
-  if (tp <= 2) return R[0];
-  if (tp === 4) return R[MY_POTI];
-  if (tp >= 5) return R[R.length - 1];
+  if (tp <= 4) return R[0];
+  if (tp === 6) return R[MY_POTI];
+  if (tp >= 7) return R[R.length - 1];
   /* deňizde: ugraýan seneden Poti-ä çenli (bilinmese +35 gün) ýoluň näçe bölegi geçdi */
   const t0 = c.ugrayar ? Date.parse(c.ugrayar) : NaN, t1 = c.poti ? Date.parse(c.poti) : (t0 + 35 * 864e5);
   let f = isNaN(t0) ? .5 : Math.max(.03, Math.min(.97, (Date.now() - t0) / Math.max(1, t1 - t0)));
@@ -2177,7 +2180,7 @@ function myPay(c, j, tp) {
         '<div class="mrow"><span>Galan</span><b data-ni style="color:' + (g > 0 ? 'var(--amber)' : 'var(--good)') + '">' + usd0(g) + '</b></div></div>';
     });
   } else h += '<div style="color:var(--muted);font-size:14px;padding:4px 2px 2px">Entek hasap-faktura berilmedi.</div>';
-  if (c.yol === "ABŞ" && tp < 4)
+  if (c.yol === "ABŞ" && tp < 6)
     h += '<div class="my-fak my-next"><div class="my-fh"><div><b>Indiki hasap-faktura</b><small>Maşyn Gruziýa gelende</small></div><em class="no">Entek berilmedi</em></div>' +
       '<div style="color:var(--muted);font-size:13px;line-height:1.45">Hasap-faktura berlen badyna şu ýerde görüner.</div></div>';
   return {h, gal, n: F.length};
@@ -2195,13 +2198,13 @@ function drawCar(i) {
   const ts = c.tazelenen ? new Date(c.tazelenen) : null;
   h += '<div class="my-now"><small>HÄZIR</small><b>' + (tp < 0 ? 'Tapgyr maglumaty entek girizilmedi.' : esc(k.st)) + '</b>' +
     (c.bellik ? '<p data-ni>' + esc(c.bellik) + '</p>' : '') +
-    (abs && tp >= 0 && tp < 4 && (c.ugrayar || c.poti || c.poti_txt) ? '<div class="my-2c">' +
+    (abs && tp >= 0 && tp < 6 && (c.ugrayar || c.poti || c.poti_txt) ? '<div class="my-2c">' +
       '<div><small>Gämi ugraýar</small><b data-ni>' + (c.ugrayar ? dmy(c.ugrayar) : "—") + '</b></div>' +
       '<div><small>Gruziýa portuna takmynan</small><b data-ni>' + esc(c.poti_txt || (c.poti ? dmy(c.poti) : "—")) + '</b></div></div>' : '') +
     (ts ? '<div class="my-upd"><span>Soňky täzelenme:</span> <span data-ni>' + ts.toLocaleDateString("ru-RU") + ' ' + ts.toLocaleTimeString("ru-RU", {hour: "2-digit", minute: "2-digit"}) + '</span></div>' : '') + '</div>';
   /* c) karta (diňe ABŞ ýoly) */
   if (abs && tp >= 0)
-    h += '<div class="my-mapc"><div class="my-mh"><b>Maşynyň ýoly</b><span><span>häzir:</span> <span>' + esc(["ABŞ porty", "ABŞ porty", "ABŞ porty", "Deňizde", "Gruziýa porty", "Türkmenbaşy"][tp] || "") + '</span></span></div>' +
+    h += '<div class="my-mapc"><div class="my-mh"><b>Maşynyň ýoly</b><span><span>häzir:</span> <span>' + esc(["ABŞ", "ABŞ", "ABŞ", "ABŞ porty", "ABŞ porty", "Deňizde", "Gruziýa porty", "Türkmenbaşy"][tp] || "") + '</span></span></div>' +
       myMap(c, tp) + '</div>';
   /* d) ädimler */
   if (tp >= 0) h += sec("Ýoluň ädimleri", '<span data-ni>' + (tp + 1) + ' / ' + k.L.length + '</span>', '<ol class="my-st">' + k.L.map((s, n) => {
