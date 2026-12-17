@@ -430,7 +430,8 @@ def t_clean(r, old):
 
 def muh_oka(kodlar):
     """Hüseýiniň programmasyndan müşderiniň tölegleri (60 sek keş)."""
-    kodlar = [k for k in kodlar if MK_RE.match(k)]
+    # 17.12 (Erkin): müşderi diňe öz 120 kartyny görýär - 340/üpjünçi maglumaty soralmaýar
+    kodlar = [k for k in kodlar if MK_RE.match(k) and k.startswith("120.")]
     if not kodlar:
         return None
     key = ",".join(kodlar)
@@ -466,8 +467,23 @@ def my_data(u):
                      "suratlar": [dict(x, f="/m/" + x["f"]) for x in t.get("suratlar") or []],
                      "bellik": t.get("bellik", ""),
                      "tazelenen": t.get("tazelenen", 0)})
-    pay = muh_oka(u.get("mk") or [])
+    pay = _pay_musderi(muh_oka(u.get("mk") or []))
     return {"cars": cars, "pay": pay, "yollar": YOLLAR}
+
+
+def _pay_musderi(p):
+    """17.12 (Erkin): müşderä diňe TEK-iň oňa beren hasap-fakturalary we öz tölegi gidýär.
+    Üpjünçi (Caucasus, auksion...) tölegleri, galyndylary, hasap kodlary we atlary gitmeýär."""
+    if not p:
+        return p
+    if p.get("err"):
+        return {"err": p["err"]}
+    fs = []
+    for f in p.get("fakturalar") or []:
+        d = {k: f.get(k) for k in ("no", "sene", "jemi", "tolenen", "tolenen_sene", "vin")}
+        d["setirler"] = [{"at": str(x.get("at") or ""), "summa": x.get("summa")} for x in f.get("setirler") or []]
+        fs.append(d)
+    return {"ok": True, "fakturalar": fs}
 
 
 def m_clean(r, old):
