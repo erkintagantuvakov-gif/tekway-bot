@@ -1305,7 +1305,9 @@ function sortList(r) {
   const s = S.sort, k = s[0] === "p" ? (x => x.usd) : (x => x.y * 1e7 + x.usd);
   /* 06.12 (Erkin): suratly maşynlar öňde (köp suratly has ýokarda), suratsyzlar aşakda; içinde saýlanan tertip */
   const t = x => x.src === "auc" ? x.ptier : 2;
-  return r.sort((a, b) => (t(b) - t(a)) || (s[1] === "+" ? k(a) - k(b) : k(b) - k(a)));
+  /* 19.12 (Erkin): ýarygijeden soň gündelik auksion gutarýar (garalýar) - şonda Dubaý Copart-yň geljek lotlary ilki, gutaranlar aşakda */
+  const td = dubaiDay(0), live = x => x.cop ? (!x.date || x.date >= td ? 1 : 0) : (x.src === "auc" && isStale() ? 0 : 1);
+  return r.sort((a, b) => (live(b) - live(a)) || (t(b) - t(a)) || (s[1] === "+" ? k(a) - k(b) : k(b) - k(a)));
 }
 const fCount = F => F.a.size + F.b.size + (F.md ? F.md.size : 0) + (F.y0 || F.y1 ? 1 : 0) + (F.p0 || F.p1 ? 1 : 0) + (F.tm ? 1 : 0) + (F.ph ? 1 : 0);
 const countBy = (list, key) => { const m = {}; list.forEach(x => { const v = x[key]; if (v) m[v] = (m[v] || 0) + 1; }); return m; };
@@ -1526,7 +1528,8 @@ function renderCars() {
   if (S.src === "auc" && S.asub !== "cop" && isStale()) {
     const yest = DB.date === dubaiDay(-1);
     h += '<div class="stale">' + ic("clock") + '<div><b>Şu günki (' + fmtDate(dubaiDay(0)).slice(0, 5) + ') maşynlar irden goşulýar.</b>' +
-      '<span>Aşakdakylar ' + (yest ? "düýnki" : fmtDate(DB.date)) + ' (' + fmtDate(DB.date).slice(0, 5) + ') auksionlar — olar eýýäm gutardy.</span></div></div>';
+      '<span>Aşakdakylar ' + (yest ? "düýnki" : fmtDate(DB.date)) + ' (' + fmtDate(DB.date).slice(0, 5) + ') auksionlar — olar eýýäm gutardy.' +
+      (ITEMS.cop.length && S.asub === "all" ? ' Ýokarda — <b>Dubaý Copart</b>-yň geljek auksiony, olara häzir hem ýüz tutup bolýar.' : '') + '</span></div></div>';
   }
   h += (S.src !== "auc" ? heroMkt() : S.asub === "cop" ? heroCop() : heroAuc(ITEMS.auc, S.asub === "all" && ITEMS.cop.length)) + quickHTML(list);
   h += '<div class="rbar"><div class="cnt">' + res.length + ' <span>maşyn' + (res.length !== list.length ? " / " + list.length : "") + '</span></div>' +
