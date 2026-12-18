@@ -967,10 +967,66 @@ Object.assign(RU, {"Täze maşyn": "Новая машина", "Surat goş": "Д�
 /* 17.12: parol çalyşmak (şahsy kabinet) */
 Object.assign(RU, {"Paroly çalyşmak": "Сменить пароль", "Köne parol": "Старый пароль", "Täze parol": "Новый пароль", "Täze paroly gaýtadan": "Повторите новый пароль", "Parol çalşyldy": "Пароль изменён", "Ýatyr": "Отмена", "azyndan 6 belgi": "минимум 6 символов", "Täze parol azyndan 6 belgi bolmaly": "Новый пароль — минимум 6 символов", "Täze parollar gabat gelmeýär": "Новые пароли не совпадают", "Täze parol köne paroldan tapawutly bolmaly": "Новый пароль должен отличаться от старого", "Köne parol nädogry": "Старый пароль неверный", "Köp synanyşyk. 15 minutdan soň gaýtadan.": "Слишком много попыток. Повторите через 15 минут."});
 RU_RE.push([/^login: (.+)$/, "логин: $1"], [/^👁 (\d+) gezek · 💬 (\d+) WhatsApp$/, "👁 $1 просм. · 💬 $2 WhatsApp"], [/^(.+) · (.+) goşdy(.*)$/, "$1 · добавил(а) $2$3"], [/^Düzet · (.+)$/, "Изменить · $1"], [/^Suratlar (\d+)\/10$/, "Фото $1/10"], [/^(.+) · model$/, "$1 · модель"], [/^«(.+)» goş$/, "Добавить «$1»"]);
+/* 18.12 (Erkin: «rusça geçireňde türkmençe ýazgylar galmasyn»): tutuş programma barlandy, sözlükde ýok ýazgylar goşuldy */
+Object.assign(RU, {
+  "BAE": "ОАЭ", "Surat garaşylýar": "Фото ожидается", "Diňe suratly": "Только с фото", "Diňe suratly maşynlar": "Только машины с фото", "ähli modeller": "все модели", "Modeller": "Модели", "Markalar": "Марки",
+  "Şuny diýjek bolduňyzmy?": "Возможно, вы имели в виду:", "ýüklenýär…": "загрузка…", "Maşynlar ýüklenýär…": "Загружаем машины…", "Göçürildi": "Скопировано", "Göçürildi ✓": "Скопировано ✓", "Lot göçürildi": "Лот скопирован",
+  "Göçürip bolmady — VIN-iň üstüne uzak basyp saýlaň": "Не удалось скопировать — нажмите на VIN и удерживайте", "Işgär paneli": "Панель сотрудника", "NUSGA": "ОБРАЗЕЦ",
+  "Copart-yň BAE-däki auksion maşynlary şu ýerde bolar: surat, baha, auksion senesi. Bölüm taýýar bolanda aýratyn habar bereris.": "Здесь будут машины с аукциона Copart в ОАЭ: фото, цена, дата аукциона. Когда раздел будет готов, сообщим отдельно.",
+  /* serwer we internet ýalňyşlyklary */
+  "giriş": "Войдите заново", "giriş gerek": "Войдите заново", "nädogry maglumat": "Неверные данные", "Admin paroly Railway-de (TEK_ADMIN_PASS) çalyşylýar": "Пароль админа меняется в Railway (TEK_ADMIN_PASS)", "Bu diňe admin üçin": "Только для админа",
+  "Failed to fetch": "Нет связи. Проверьте интернет.", "Load failed": "Нет связи. Проверьте интернет.", "NetworkError when attempting to fetch resource.": "Нет связи. Проверьте интернет.",
+  "faýl uly": "файл слишком большой", "ölçeg": "неверный размер", "doly gelmedi": "файл загружен не полностью", "diňe JPG/WebP": "только JPG/WebP", "tapylmady": "не найдено", "ýok": "не найдено", "surat": "фото", "surat okalmady": "не удалось прочитать фото",
+  "Model, ýyl we baha hökman": "Модель, год и цена обязательны", "Bu kod eýýäm bar": "Такой код уже есть",
+  /* hasap-faktura setirleri (muhasebe db.py SETIR_ATLARY) */
+  "Awans": "Аванс", "Maşyn bahasy (auksion)": "Цена машины (аукцион)", "Maşyn bahasy": "Цена машины", "Hyzmat haky": "Оплата услуг", "Hyzmat": "Услуга", "Bejerme / zapças": "Ремонт / запчасти", "Ýük (shipping)": "Доставка (shipping)", "Perewod çykdajysy": "Расходы на перевод", "Gümrük": "Таможня",
+  /* surat ýerleri we bellikler (admin ýazýar) */
+  "Ohio": "Огайо", "Auksiondan alnanda": "При вывозе с аукциона", "Stoýankada": "На стоянке", "stoýankada": "на стоянке", "ABŞ portunda": "В порту США", "konteýnere ýüklendi": "погружена в контейнер", "Konteýnere ýüklendi": "Погружена в контейнер", "gämä garaşýar": "ожидает судно", "Gämä garaşýar": "Ожидает судно", "Porta geldi": "Прибыла в порт", "Gämä ýüklendi": "Погружена на судно", "Gämi ugrady": "Судно отплыло",
+  /* işgär sahypalary */
+  "Baha ýok — «Düzet» basyp goýuň": "Нет цены — нажмите «Изменить» и укажите", "Satyldy diýip bellendi": "Отмечено как проданное", "Pozuldy": "Удалено", "Aýyr": "Убрать", "Esasy et": "Сделать главным",
+  "Telefon ýeri bermeýär — ssylkany el bilen goýuň": "Телефон не даёт место — вставьте ссылку вручную", "Ýer alynmady — rugsat beriň ýa-da ssylkany el bilen goýuň": "Место не определено — дайте доступ или вставьте ссылку вручную",
+  "Serwer diski birikdirilmedi.": "Диск сервера не подключён.", "Goşulan maşynlar täze deploýda pozulyp biler. Pawele aýdyň.": "Добавленные машины могут удалиться при обновлении. Сообщите Павлу."
+});
+const AY_RU = {"ýanwar":"январ","fewral":"феврал","mart":"март","aprel":"апрел","maý":"ма","iýun":"июн","iýul":"июл","awgust":"август","sentýabr":"сентябр","oktýabr":"октябр","noýabr":"ноябр","dekabr":"декабр"};
+const ayRu = (m, pre) => { const k = m.toLowerCase(), r = AY_RU[k]; return pre + r + (/^(mart|awgust)$/.test(k) ? "а" : "я"); };
+const AY_P = "(ýanwar|fewral|mart|aprel|maý|iýun|iýul|awgust|sentýabr|oktýabr|noýabr|dekabr)";
+RU_RE.push(
+  [/^(\S+–\S+) ýyl$/, "$1 г."], [/^(\d+) model saýlandy$/, "моделей выбрано: $1"], [/^(\d+) model$/, "моделей: $1"], [/^«(.+)» tapylmady$/, "«$1» не найдено"],
+  [/^Kod: (.+)$/, "Код: $1"], [/^([\d,]+) km$/, "$1 км"], [/^(\d{4}) · ([\d,]+) km$/, "$1 · $2 км"], [/^([\d.]+) L$/, "$1 л"],
+  [/^(VIN göçürildi|Lot göçürildi|Göçürildi): (.+)$/, (m, a, b) => RU[a] + ": " + b], [/^Maşyn · VIN (.+)$/, "Машина · VIN $1"],
+  [/^Ýalňyşlyk (\d+)$/, "Ошибка $1"], [/^Surat ýüklenmedi: (.+)$/, (m, a) => "Фото не загрузилось: " + trK(a)], [/^Ýüklenýär… (\d+)$/, "Загрузка… $1"], [/^🔒 satyjy (.+)$/, "🔒 продавец $1"],
+  [/^Salam, ?!$/, "Здравствуйте!"], [/^(.+) · Dubaý (auksion|bazary)$/, (m, a, b) => a + " · " + RU["Dubaý " + b]],
+  [/^(\S+) auksiony?$/, "Аукцион $1"],
+  [new RegExp("^" + AY_P + "y?ň (başy|ortasy|ahyry)$", "i"), (m, a, b) => ayRu(a, {"başy":"начало ", "ortasy":"середина ", "ahyry":"конец "}[b.toLowerCase()])],
+  [new RegExp("^(\\d{1,2}(?:[–-]\\d{1,2})?)(?:-nj[iy])? " + AY_P + "$", "i"), (m, d, a) => ayRu(a, d + " ")]
+);
 function trK(k) {
   const r = RU[k]; if (r !== undefined) return r;
   for (const [re, rp] of RU_RE) if (re.test(k)) return k.replace(re, rp);
   return k;
+}
+const trR = s => LANG === "ru" ? trK(String(s == null ? "" : s)) : s;   /* birleşdirilýän ýazgylar üçin: bölegi aýratyn terjime et */
+/* 18.12: admin ýazan erkin tekst (surat ýeri, bellik, satuw düşündirişi). Bölek-bölek sözlükden alynýar.
+   Bir bölegi näbelli türkmençe bolsa şol sözlem türkmençe galýar - ýarym-ýarty garyşyk tekst çykmasyn. */
+const TM_HARP = /[äňöüýžşç]/i;
+function trParts(s, sep) {
+  if (trK(s) !== s) return trK(s);
+  const p = s.split(sep).map((x, i) => { if (i % 2) return x; const k = x.trim(), r = k ? trK(k) : k; return {x, k, r}; });
+  if (p.some(o => o.k && o.r === o.k && TM_HARP.test(o.k))) return s;
+  return p.map(o => typeof o === "string" ? o : o.k ? o.x.replace(o.k, () => o.r) : o.x).join("");
+}
+const trCap = s => { s = String(s == null ? "" : s); return LANG === "ru" && s ? trParts(s.trim(), /(\s*[(),;·:]\s*|\s[–—-]\s)/) : s; };
+const NOTE_RU = {"Ýagdaýy":"Состояние", "Kemçiligi":"Недостатки", "Komplektasiýa":"Комплектация", "Öndürilen wagty":"Дата выпуска",
+  "maşyn arassa, motor we karobka gowy işleýär.":"машина чистая, мотор и коробка работают хорошо.", "motor we karobka gowy işleýär.":"мотор и коробка работают хорошо.", "Tekerler täze.":"Шины новые.",
+  "yzky oturgyçlar ýok, goşmaça alyp goýmaly.":"нет задних сидений, их нужно докупить и поставить.", "12/2022 (model ýyly 2023).":"12/2022 (модельный год 2023).",
+  "kuzowda urgy ýok, reňklenen detal ýok.":"кузов без ударов, крашеных деталей нет.", "40th Anniversary (ýubileý görnüşi).":"40th Anniversary (юбилейная версия).",
+  "Bu modelden 6 sany bar, saýlap bolýar.":"Есть 6 таких машин, можно выбрать.", "motor we karobka gowy, kondisioner işleýär, tekerler täze.":"мотор и коробка в хорошем состоянии, кондиционер работает, шины новые.",
+  "ownuk urgylar bar (agyr däl), 1–2 detal reňklenen.":"есть мелкие вмятины (несерьёзные), 1–2 детали крашены.", "Bahasynda ylalaşyp bolýar.":"Возможен торг."};
+function trNote(s) {
+  s = String(s == null ? "" : s); if (LANG !== "ru") return s;
+  const one = x => NOTE_RU[x] || trCap(x);
+  return s.split("\n").map(ln => { const m = ln.match(/^([^:.]{2,30}):\s*(.+)$/), lab = m && NOTE_RU[m[1].trim()], body = lab ? m[2] : ln;
+    return (lab ? lab + ": " : "") + body.replace(/([.!?])\s+/g, "$1\n").split("\n").map( /* lookbehind ulanma: köne iPhone-da tutuş skript döwülýär */x => one(x.trim())).join(" "); }).join("\n");
 }
 function trS(s) { const k = s.trim(); if (!k) return s; const r = trK(k); return r === k ? s : s.replace(k, r); }
 function trEl(root) {
@@ -1032,7 +1088,7 @@ const PH = "data:image/svg+xml," + encodeURIComponent(
   "<rect x='50' y='150' width='300' height='55' rx='24' fill='#2A2A35'/><path d='M108 152 L148 108 Q156 100 170 100 H252 Q266 100 276 110 L314 152Z' fill='#2A2A35'/>" +
   "<path d='M128 150 L156 118 Q160 113 168 113 H205 V150Z M215 113 H248 Q256 113 262 119 L292 150 H215Z' fill='#16161D'/>" +
   "<circle cx='120' cy='205' r='25' fill='#1E1E26' stroke='#2A2A35' stroke-width='9'/><circle cx='280' cy='205' r='25' fill='#1E1E26' stroke='#2A2A35' stroke-width='9'/>" +
-  "<text x='200' y='266' text-anchor='middle' font-family='sans-serif' font-size='15' font-weight='700' fill='#5E5E68' letter-spacing='4'>NUSGA SURAT</text></svg>");
+  "<text x='200' y='266' text-anchor='middle' font-family='sans-serif' font-size='15' font-weight='700' fill='#5E5E68' letter-spacing='4'>" + (LANG === "ru" ? "ОБРАЗЕЦ ФОТО" : "NUSGA SURAT") + "</text></svg>");
 /* Dubai bazary: admin paneli taýýar bolýança NUSGA ýazgylar (hakyky däl) */
 const DEMO_MKT = [
   {code:"DXB-001", b:"Toyota", m:"Camry SE", y:2023, engine:"2.5", usd:21500, km:38000, color:"Ak", loc:"Dubaý, Al Aweer", status:"Satuwda"},
@@ -1210,7 +1266,7 @@ function card(it) {
 }
 /* 16.12 (Erkin): bazar kartoçkasynda gysga häsiýet setiri - meňzeş maşynlar tapawutlansyn */
 function mSpec(it) {
-  const a = [it.engine ? it.engine + " L" : "", it.gear || "", it.spec ? String(it.spec).split(" ")[0] : "", it.trim || ""].filter(Boolean);
+  const a = [it.engine ? it.engine + " L" : "", it.gear || "", it.spec ? String(it.spec).split(" ")[0] : "", it.trim || ""].filter(Boolean).map(trR);
   return a.length ? '<div class="csp">' + esc(a.join(" · ")) + '</div>' : "";
 }
 function bindCards(host) {
@@ -1421,7 +1477,7 @@ const HOW_A_RU = [
 ];
 const HOW_B_RU = [
   ["Вы вносите аванс", "<b>20%</b> от цены машины, которую хотите купить, в день аукциона <b>до полудня</b>. Пример: для машины за $10 000 аванс — $2 000. <b>Вся работа начинается после поступления аванса.</b>"],
-  ["Выберите машину", "Нажмите на понравившуюся машину в приложении и на кнопку «Спросить в WhatsApp»."],
+  ["Выберите машину", "Нажмите на понравившуюся машину в приложении и на кнопку «Интересуюсь этой машиной»."],
   ["Примерно считаем стоимость и согласуем лимит", "Мы говорим, во сколько примерно обойдётся машина, максимальную цену назначаете вы. Точные расходы становятся известны после того, как машина попадёт в мастерскую."],
   ["Проверяем машину", "Проверяем машину на месте: повреждения, состояние и документы. Отправляем вам реальные фото и видео машины."],
   ["Торгуемся на аукционе", "От вашего имени, до согласованной цены."],
@@ -1556,7 +1612,7 @@ function renderMe(loaded) {
     '<div class="ibox"><h3>Programma</h3><button class="lrow" id="shareRow"><div class="ic">' + ic("share") + '</div>Programmany paýlaş<span>›</span></button>' +
       (isStandalone() ? "" : '<button class="lrow" id="instRow"><div class="ic">' + ic("add") + '</div>Telefonyň ekranyna goş<span>›</span></button>') + '</div>' +
     '<div class="ibox"><h3>Sazlamalar</h3>' +
-    '<button class="lrow" id="langT" data-ni><div class="ic">🌐</div>Dil / Язык<span>' + (LANG === "ru" ? "Русский" : "Türkmençe") + ' ›</span></button>' +
+    '<button class="lrow" id="langT" data-ni><div class="ic">🌐</div>' + (LANG === "ru" ? "Язык" : "Dil / Язык") + '<span>' + (LANG === "ru" ? "Русский" : "Türkmençe") + ' ›</span></button>' +
     '<button class="lrow" id="themeT"><div class="ic">' + ic("moon") + '</div>Tema<span>' + (light ? "Ýagty" : "Garaňky") + '</span></button>' +
     '<div class="lrow"><div class="ic">' + ic("clock") + '</div>Maglumat<span>' + fmtDate(DB.date) + ' · ' + ITEMS.auc.length + ' maşyn</span></div>' +
     (me && isMkt() ? '<button class="lrow out" id="pOut"><div class="ic">' + ic("x") + '</div>Çykmak<span></span></button>' : '') + '</div>';
@@ -1618,7 +1674,7 @@ function waText(it) {
       (it.usd ? "\n💰 Старт: " + nf(it.aed) + " AED (~" + nf(it.usd) + " $)" : "\n💰 Без стартовой цены");
     return "Здравствуйте! Интересует эта машина с рынка Дубая 👇\n" + carUrl(it) +
       "\n\n🚗 " + it.y + " " + it.b + " " + it.m +
-      "\n🆔 " + it.code + (it.km ? " · " + nf(it.km) + " km" : "") + (it.loc ? " · " + it.loc : "") +
+      "\n🆔 " + it.code + (it.km ? " · " + nf(it.km) + " км" : "") + (it.loc ? " · " + trK(it.loc) : "") +
       "\n💰 Цена в Дубае: " + nf(it.usd) + " $" +
       "\n\nПодскажите полную цену до Ашхабада.";
   }
@@ -1727,7 +1783,7 @@ function openDetail(id) {
       mt("tag", it.trim, "Komplektasiýa") +
       yn(it.paint, "Zawod reňki", "Reňki") + yn(it.airbag, "Çykmadyk", "Airbaglar") + '</div>' +
       (it.vin ? '<div class="mt w vin" id="mVinT">' + ic("note") + '<div class="t"><b>' + esc(it.vin) + '</b><small>VIN · basyň — göçürilýär</small></div><span class="cp" id="mVin" data-v="' + esc(it.vin) + '">' + ic("copy") + '</span></div>' : "") +
-      (it.note ? '<div class="mdesc"><small>Düşündiriş</small><p>' + esc(it.note) + '</p></div>' : "") +
+      (it.note ? '<div class="mdesc"><small>Düşündiriş</small><p>' + esc(trNote(it.note)) + '</p></div>' : "") +
       '<div class="mtrust">' +
         (/^Hawa/.test(it.seen || "") ? '<div>' + ic("okc") + '<span>Maşyny TEK-iň işgäri ýerinde gördi</span></div>' +
         '<div>' + ic("okc") + '<span>Suratlar hakyky — şu maşynyň özi</span></div>' : '') +
@@ -1778,7 +1834,7 @@ function openDetail(id) {
   $("#dShare").onclick = async () => {
     const url = carUrl(it); /* 16.12: bazar maşyny hem /c/ - WhatsApp-da öz suraty çyksyn */
     const title = it.y + " " + it.b + " " + it.m;
-    const txt = title + " · " + (it.src === "auc" ? "Dubaý auksion, " + fmtDate(DB.date) + " " + it.time : "Dubaý bazary") + "\nTEK Auto Market";
+    const txt = title + " · " + (it.src === "auc" ? trR("Dubaý auksion") + ", " + fmtDate(DB.date) + " " + it.time : trR("Dubaý bazary")) + "\nTEK Auto Market";
     try { if (navigator.share) { await navigator.share({title, text:txt, url}); return; } } catch (e) { return; }
     try { await navigator.clipboard.writeText(txt + "\n" + url); $("#dShare").innerHTML = ic("check"); toast("Ssylka göçürildi — islän ýeriňize goýuň"); } catch (e) {}
   };
@@ -2161,7 +2217,7 @@ function drawMy(j) {
   cars.forEach((c, i) => {
     const k = myCarInfo(c, Y);
     h += '<button class="my-car" data-i="' + i + '"><div class="my-ci">' + ic("car") + '</div><div class="my-ct">' +
-      '<b data-ni>' + esc(c.ady || "Maşyn · VIN …" + c.vin6) + '</b>' +
+      '<b data-ni>' + esc(c.ady ? trCap(c.ady) : trR("Maşyn · VIN …" + c.vin6)) + '</b>' +
       /* 17.12 (Erkin): birmeňzeş maşynlar bulaşmaz ýaly doly VIN + göçürmek */
       (c.vin ? '<div class="my-vin" role="button" data-vin="' + esc(c.vin) + '"><span class="my-vint" data-ni>VIN ' + esc(c.vin) + '</span>' + ic("copy") + '</div>' : '') +
       (k.tp < 0 ? '<span>Tapgyr maglumaty entek girizilmedi.</span>'
@@ -2227,7 +2283,7 @@ function myPay(c, j, tp) {
       const g = Math.max(0, (+f.jemi || 0) - (+f.tolenen || 0)), st = g < .01 ? 1 : f.tolenen > 0 ? 2 : 0;
       h += '<div class="my-fak"><div class="my-fh"><div><b><span>Hasap-faktura №</span> <span data-ni>' + esc(f.no) + '</span></b><small data-ni>' + dmy(f.sene) + '</small></div>' +
         '<em class="' + ["no", "ok", "pt"][st] + '">' + ["Tölenmedi", "✓ Tölendi", "Bölekleýin tölendi"][st] + '</em></div>' +
-        (f.setirler || []).map(s => '<div class="mrow"><span>' + esc(s.at) + '</span><b data-ni>' + usd0(s.summa) + '</b></div>').join("") +
+        (f.setirler || []).map(s => '<div class="mrow"><span>' + esc(trCap(s.at)) + '</span><b data-ni>' + usd0(s.summa) + '</b></div>').join("") +
         '<div class="mrow my-tot"><span>Jemi</span><b data-ni>' + usd0(f.jemi) + '</b></div>' +
         (f.tolenen > 0 ? '<div class="mrow"><span><span>Tölendi</span>' + (f.tolenen_sene ? ' · <span data-ni>' + dmy(f.tolenen_sene) + '</span>' : '') + '</span><b data-ni style="color:var(--good)">' + usd0(f.tolenen) + '</b></div>' : '') +
         '<div class="mrow"><span>Galan</span><b data-ni style="color:' + (g > 0 ? 'var(--amber)' : 'var(--good)') + '">' + usd0(g) + '</b></div></div>';
@@ -2250,10 +2306,10 @@ function drawCar(i) {
   /* b) häzir */
   const ts = c.tazelenen ? new Date(c.tazelenen) : null;
   h += '<div class="my-now"><small>HÄZIR</small><b>' + (tp < 0 ? 'Tapgyr maglumaty entek girizilmedi.' : esc(k.st)) + '</b>' +
-    (c.bellik ? '<p data-ni>' + esc(c.bellik) + '</p>' : '') +
+    (c.bellik ? '<p data-ni>' + esc(trNote(c.bellik)) + '</p>' : '') +
     (abs && tp >= 0 && tp < 6 && (c.ugrayar || c.poti || c.poti_txt) ? '<div class="my-2c">' +
       '<div><small>Gämi ugraýar</small><b data-ni>' + (c.ugrayar ? dmy(c.ugrayar) : "—") + '</b></div>' +
-      '<div><small>Gruziýa portuna takmynan</small><b data-ni>' + esc(c.poti_txt || (c.poti ? dmy(c.poti) : "—")) + '</b></div></div>' : '') +
+      '<div><small>Gruziýa portuna takmynan</small><b data-ni>' + esc(trCap(c.poti_txt) || (c.poti ? dmy(c.poti) : "—")) + '</b></div></div>' : '') +
     (ts ? '<div class="my-upd"><span>Soňky täzelenme:</span> <span data-ni>' + ts.toLocaleDateString("ru-RU") + ' ' + ts.toLocaleTimeString("ru-RU", {hour: "2-digit", minute: "2-digit"}) + '</span></div>' : '') + '</div>';
   /* c) karta (diňe ABŞ ýoly) */
   if (abs && tp >= 0)
@@ -2284,7 +2340,7 @@ function drawCar(i) {
   v.innerHTML = admBar(c.ady || "Maşyn", true) + '<div class="adm my">' + h + '</div>';
   $("#aBack").onclick = () => { MYCAR = -1; renderCab(); window.scrollTo(0, 0); };
   v.querySelectorAll(".my-vinr").forEach(x => x.onclick = e => { e.stopPropagation(); e.preventDefault(); copyTxt(x.dataset.vin, "VIN göçürildi", true); });
-  const caps = FL.map(s => { const g = s.tp >= 0 && s.tp < k.L.length ? s.tp : -1, t = g < 0 ? "" : gT(g); return [LANG === "ru" ? trK(t) : t, s.at || ""]; });
+  const caps = FL.map(s => { const g = s.tp >= 0 && s.tp < k.L.length ? s.tp : -1, t = g < 0 ? "" : gT(g); return [trR(t), trCap(s.at)]; });
   v.querySelectorAll(".my-phr [data-pi]").forEach(b => b.onclick = () => openLb(FL.map(s => s.f), +b.dataset.pi, caps));
   v.querySelectorAll(".my-phl").forEach(a => a.onclick = e => { e.preventDefault(); const g = $("#myPh" + a.dataset.go); if (g) g.scrollIntoView({behavior:"smooth", block:"start"}); });
 }
@@ -2715,8 +2771,9 @@ async function shareApp() {
     : "TEK Auto Market — Dubaý auksionlaryndan we bazaryndan maşynlar, her gün täzelenýär 👇";
   try { if (navigator.share) { await navigator.share({title:"TEK Auto Market", text, url:SITE + "/"}); return; } } catch (e) { return; }
   try { await navigator.clipboard.writeText(text + "\n" + SITE + "/"); toast("Ssylka göçürildi — islän ýeriňize goýuň"); }
-  catch (e) { prompt("Ssylkany göçüriň:", SITE + "/"); }
+  catch (e) { prompt(L("Ssylkany göçüriň:", "Скопируйте ссылку:"), SITE + "/"); }
 }
+if (LANG === "ru") document.title = trK(document.title);   /* /c/<kod> sahypasynyň ady serwerden türkmençe gelýär */
 $("#appShare").onclick = shareApp;
 $("#langBtn").textContent = LANG === "ru" ? "TM" : "RU";
 $("#langBtn").onclick = () => setLang(LANG === "ru" ? "tm" : "ru");
