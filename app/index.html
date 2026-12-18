@@ -725,6 +725,29 @@ body.adm-as-on{padding-top:calc(44px + env(safe-area-inset-top,0px))}
 .subseg button{flex:1;min-width:0;height:50px;line-height:1.15;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
 .subseg button em{display:block;font-style:normal;opacity:.65;font-size:11.5px;font-weight:500}
 .subseg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+/* ===== TÄZE ÝYL 2027 BAŞY (18.12) — öçürmek: JS-de NY_SON senesi ýa ?ny=0; doly aýyrmak: BAŞY..SONY arasyny poz ===== */
+.ny .top0 .trow{position:relative;height:64px;padding-top:8px}
+.ny-hat{position:absolute;left:-3px;top:5px;width:22px;height:17px;pointer-events:none;transform:rotate(-12deg);z-index:2;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.ny-lights{height:16px;margin-top:-4px;display:flex;justify-content:center;overflow:hidden;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='10'%3E%3Cpath d='M0 1.5 Q18 9 36 1.5' fill='none' stroke='%2355556a' stroke-width='1.2'/%3E%3C/svg%3E") repeat-x 0 0/36px 10px}
+.ny-lights i{flex:0 0 36px;position:relative}
+.ny-lights i::before{content:"";position:absolute;left:15px;top:4px;width:6px;height:3px;border-radius:1px;background:#55556a}
+.ny-lights i::after{content:"";position:absolute;left:14px;top:6px;width:8px;height:10px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;
+  background:var(--b);box-shadow:0 0 8px 1px var(--b);animation:nyTw 2.6s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes nyTw{0%,100%{opacity:1}50%{opacity:.35;box-shadow:0 0 2px 0 var(--b)}}
+#nySnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+.ny-card{position:relative;overflow:hidden;margin:12px 0 2px;border-radius:18px;padding:14px 44px 14px 16px;
+  background:radial-gradient(120% 140% at 100% 0%,rgba(0,174,239,.28),transparent 60%),linear-gradient(135deg,#0E1A2B,#0A0A0C 70%);
+  border:1px solid rgba(0,174,239,.35);color:#fff;display:flex;align-items:center;gap:14px}
+.ny-card .yr{font:800 34px/1 var(--display);letter-spacing:-.5px;background:linear-gradient(180deg,#fff,#9FE3FF);-webkit-background-clip:text;background-clip:text;color:transparent;flex:0 0 auto}
+.ny-card .tx b{display:block;font:800 16px/1.25 var(--display)}
+.ny-card .tx span{display:block;font-size:13px;color:#B9C3D0;margin-top:3px}
+.ny-card .ch{display:inline-block;margin-top:7px;font:700 11.5px var(--display);color:#0A0A0C;background:#F5B841;border-radius:999px;padding:3px 9px}
+.ny-card .x{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#B9C3D0;background:rgba(255,255,255,.06)}
+.ny-card .x svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round}
+.ny-card .fl{position:absolute;right:-18px;bottom:-22px;width:96px;height:96px;opacity:.12;stroke:#fff;stroke-width:1.6;fill:none;stroke-linecap:round}
+@media (prefers-reduced-motion:reduce){.ny-lights i::after{animation:none}}
+/* ===== TÄZE ÝYL 2027 SONY ===== */
 </style>
 </head>
 <body>
@@ -2923,6 +2946,64 @@ Promise.all([fetch("data.json").then(r => r.json()).then(withTassyk), loadMkt(),
   $("#view").innerHTML = '<div class="empty"><div class="big">' + ic("alert") + '</div><h3>Maglumat açylmady</h3>Interneti barlap, sahypany täzeden açyň.</div>';
   renderTabbar();
 });
+/* ===== TÄZE ÝYL 2027 BAŞY (18.12, Erkin) — NY_SON-dan soň özi öçýär; synag üçin ?ny=0 / ?ny=1 ===== */
+(() => {
+  const NY_SON = new Date("2027-01-14T23:59:59+05:00");   /* Köne Täze ýyldan soň awtomatik öçýär */
+  const qp = new URLSearchParams(location.search).get("ny");
+  if (qp === "0" || (qp !== "1" && new Date() > NY_SON)) return;
+  const root = document.documentElement; root.classList.add("ny");
+  const ru = typeof LANG !== "undefined" && LANG === "ru";
+  /* 1) logoda Täze ýyl telpegi */
+  const row = document.querySelector(".top0 .trow");
+  if (row) row.insertAdjacentHTML("afterbegin",
+    '<svg class="ny-hat" viewBox="0 0 30 24" aria-hidden="true"><path d="M3 19 C6 8 14 2 22 4 C26 5 27 9 26 13 C24 10 21 9 18 10 C15 11 14 15 14 19 Z" fill="#E11D2A"/>' +
+    '<path d="M2 18.5 Q14 15 16 19.5 L16 22.5 Q8 20 2.5 22.5 Z" fill="#fff"/><circle cx="26.3" cy="14.2" r="3" fill="#fff"/></svg>');
+  /* 2) sözbaşynyň aşagynda çyralar */
+  const top0 = document.querySelector(".top0");
+  if (top0) {
+    const C = ["#00AEEF", "#F5B841", "#E11D2A", "#FFFFFF", "#12B76A"];
+    let h = '<div class="ny-lights" aria-hidden="true">';
+    for (let i = 0; i < 60; i++) h += '<i style="--b:' + C[i % C.length] + ';--d:' + ((i * 0.37) % 2.6).toFixed(2) + 's"></i>';
+    top0.insertAdjacentHTML("beforeend", h + "</div>");
+  }
+  /* 3) gutlag kartoçkasy (× bilen ýapylýar, bir gezek) */
+  let shut = false; try { shut = localStorage.getItem("tek-ny27") === "x"; } catch (e) {}
+  const view = document.getElementById("view");
+  if (!shut && view) {
+    const d = Math.ceil((new Date("2027-01-01T00:00:00+05:00") - new Date()) / 864e5);
+    const chip = d > 0 ? (ru ? "До Нового года " + d + " дн." : "Täze ýyla " + d + " gün galdy") : "";
+    const card = document.createElement("div"); card.className = "wrap"; card.id = "nyWrap";
+    card.innerHTML = '<div class="ny-card"><div class="yr">2027</div><div class="tx"><b>' +
+      (ru ? "С Новым годом!" : "Täze ýylyňyz gutly bolsun!") + '</b><span>' +
+      (ru ? "Пусть машина вашей мечты станет вашей в новом году. TEK Auto Market" : "Arzuwyňyzdaky maşyn täze ýylda siziňki bolsun. TEK Auto Market") + '</span>' +
+      (chip ? '<i class="ch">' + chip + '</i>' : "") + '</div>' +
+      '<svg class="fl" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2 3-2M9 20.5l3-2 3 2"/></svg>' +
+      '<button class="x" aria-label="Ýap"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>';
+    card.querySelector(".x").onclick = () => { card.remove(); try { localStorage.setItem("tek-ny27", "x"); } catch (e) {} };
+    view.parentNode.insertBefore(card, view);
+  }
+  /* 4) ýeňil gar (hereket azaltmak sazlamasy bolsa ýok) */
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = document.createElement("canvas"); cv.id = "nySnow"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
+  const cx = cv.getContext("2d"); let W, H, F = [], last = 0, dpr = Math.min(devicePixelRatio || 1, 2);
+  const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.min(55, Math.round(W / 14)); while (F.length < n) F.push(mk(true)); F.length = n; };
+  const mk = any => ({x: Math.random() * W, y: any ? Math.random() * H : -6, r: 1 + Math.random() * 2.2, v: .35 + Math.random() * .7, s: Math.random() * 6.28, o: .35 + Math.random() * .5});
+  addEventListener("resize", size); size();
+  const step = t => {
+    requestAnimationFrame(step);
+    if (document.hidden || t - last < 33) return; last = t;
+    const light = root.getAttribute("data-theme") === "light";
+    cx.clearRect(0, 0, W, H); cx.fillStyle = light ? "#7FC8E8" : "#FFFFFF";
+    for (const f of F) {
+      f.y += f.v; f.s += .02; f.x += Math.sin(f.s) * .35;
+      if (f.y > H + 6) Object.assign(f, mk(false));
+      cx.globalAlpha = f.o; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
+    }
+  };
+  requestAnimationFrame(step);
+})();
+/* ===== TÄZE ÝYL 2027 SONY ===== */
 </script>
 </body>
 </html>
