@@ -596,6 +596,16 @@ html,body{overflow-x:clip}
 .li .n span{font-size:12px;color:var(--muted)}
 .li .p{font:800 15px var(--display);color:var(--accent-txt);white-space:nowrap}
 .li.sold{opacity:.55}
+/* 18.12: «Müşderi gözi bilen gör» (admin) */
+.adm-as-li{flex-wrap:wrap}
+.adm-as-btn{flex:1 0 100%}
+.adm-as-bar{position:fixed;left:0;right:0;top:0;z-index:30;background:#FFC83D;color:#1b1400;padding-top:env(safe-area-inset-top,0px)}
+.adm-as-in{height:44px;max-width:760px;margin:0 auto;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:13.5px}
+.adm-as-in span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-as-in button{flex:0 0 auto;height:32px;padding:0 12px;border-radius:9px;background:rgba(0,0,0,.14);color:inherit;font:800 13px var(--display)}
+body.adm-as-on{padding-top:calc(44px + env(safe-area-inset-top,0px))}
+.adm-as-on #view .ovbar{top:calc(44px + env(safe-area-inset-top,0px));padding-top:0}
+.adm-as-on #view .abtn:disabled{opacity:.4;pointer-events:none}
 .fld{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .fld label{font-size:12.5px;font-weight:700;color:var(--muted)}
 .fld .inp,.fld select.inp,.fld textarea.inp{width:100%}
@@ -1960,9 +1970,14 @@ function newCar() { AF = {code:"", b:"", m:"", y:"", engine:"", spec:"", trim:""
 async function openAdmin() {
   $(".top0").hidden = true; $("#hTools").hidden = true; $(".tabbar").hidden = true;
   document.body.style.paddingBottom = "0";
-  const go = ADM_GO; ADM_GO = "";
+  let go = ADM_GO; ADM_GO = "";
   ADM = !getTok() ? "login" : isMkt() ? "dash" : "cab";
   if (ADM !== "dash") return renderAdmin();
+  const as = go ? null : asGet();   /* 18.12: müşderi gözi — dil çalşylyp sahypa täzelenen bolsa dowam et */
+  if (as && as.back) { asPut(null); go = "users"; }
+  else if (as && as.id && isAdm()) {
+    try { return await asOpen(as.id, as.lang); } catch (e) { asEnd(); if (ADM === "login") return; toast(e.message); }
+  }
   $("#view").innerHTML = admBar("Dubaý bazary", true) + '<div class="adm" style="color:var(--muted)">Ýüklenýär…</div>';
   try {
     if (go === "new") { newCar(); return; }
@@ -1978,12 +1993,14 @@ async function openAdmin() {
 function closeAdmin() {
   ADM = null; $(".top0").hidden = false; $(".tabbar").hidden = false; document.body.style.paddingBottom = "";
   if (location.hash === "#admin") history.replaceState(null, "", location.pathname);
+  if (asEnd()) { location.reload(); return; }   /* telefonyň «yza» düwmesi bilen çyksa hem müşderi görnüşi ýapylýar */
   loadMkt().then(() => { buildMkt(); render(); });
 }
 const admBar = (title, back) => '<div class="ovbar"><div class="in"><button class="icobtn" id="aBack" aria-label="Yza">' + ic(back ? "back" : "x") + '</button><b>' + esc(title) + '</b>' +
   '<svg class="logo sp" viewBox="0 0 784 488" style="height:30px"><use href="#tekLogo"/></svg></div></div>';
 
 function renderAdmin() {
+  if (ASU && ADM !== "cab") asEnd();
   const v = $("#view"); v.className = ""; v.style.padding = "0";
   if (["login", "cab", "dash", "form"].includes(ADM)) delete v.dataset.ni; else v.dataset.ni = "1";   /* 10.12: işgär sahypalary hem terjime edilýär */   /* admin bölümi terjime edilmeýär */
   if (ADM === "login") {
@@ -2120,8 +2137,39 @@ function renderTeklip() {
    ilki maşynlaryň sanawy, basylsa maşyn sahypasy (ýük maglumaty, häzir, karta, ädimler, suratlar, tölegler).
    «Auksion VIN-leri» düwmesi müşderi kabinetinden aýryldy (Erkin: «gerek däl») — diňe admin/işgär görýär. */
 let MYJ = null, MYCAR = -1;
+/* 18.12 (Erkin «goýaly»): «Müşderi gözi bilen gör» — admin müşderiniň kabinetini parolsyz görýär (diňe okamak).
+   Adminiň öz tokeni üýtgemeýär, maglumat /api/admin/as_user-den gelýär. Dil çalşylanda sahypa täzeden
+   açylýar (setLang), şonuň üçin ýagdaý sessionStorage-de saklanýar; çykanda adminiň öz dili yzyna gelýär. */
+let ASU = null;   /* {id, user, lang} ýa-da null */
+const asGet = () => { try { return JSON.parse(sessionStorage.getItem("tek-as") || "null"); } catch (e) { return null; } };
+const asPut = o => { try { o ? sessionStorage.setItem("tek-as", JSON.stringify(o)) : sessionStorage.removeItem("tek-as"); } catch (e) {} };
+async function asOpen(id, lang) {
+  const j = await api("/api/admin/as_user?id=" + encodeURIComponent(id));
+  ASU = {id, user: j.user || {}, lang: lang || LANG}; asPut({id, lang: ASU.lang});
+  MYJ = j; MYCAR = -1; ADM = "cab";
+  let b = $("#admAsBar"); if (!b) { b = document.createElement("div"); b.id = "admAsBar"; b.className = "adm-as-bar"; b.dataset.ni = "1"; document.body.appendChild(b); }
+  b.innerHTML = '<div class="adm-as-in"><span>Admin: <b>' + esc(ASU.user.name || ASU.user.login || "") + '</b> hökmünde görýärsiň</span>' +
+    '<button id="admAsLang">' + (LANG === "ru" ? "TM" : "RU") + '</button><button id="admAsBack">‹ Yza</button></div>';
+  $("#admAsBack").onclick = asBack;
+  $("#admAsLang").onclick = () => setLang(LANG === "ru" ? "tm" : "ru");
+  document.body.classList.add("adm-as-on");
+  renderAdmin(); window.scrollTo(0, 0);
+}
+/* görnüşi ýapýar; adminiň dili çalşan bolsa true gaýtarýar (sahypany täzelemeli) */
+function asEnd() {
+  if (!ASU) { asPut(null); return false; }
+  const l = ASU.lang; ASU = null; MYJ = null; MYCAR = -1; asPut(null);
+  document.body.classList.remove("adm-as-on"); const b = $("#admAsBar"); if (b) b.remove();
+  if (l === LANG) return false;
+  try { localStorage.setItem("tek-lang", l); } catch (e) {}
+  return true;
+}
+function asBack() {
+  if (asEnd()) { asPut({back: 1}); location.reload(); return; }
+  goAdm("users"); window.scrollTo(0, 0);
+}
 function renderCab() {
-  const v = $("#view"), me = getMe() || {};
+  const v = $("#view"), me = (ASU ? ASU.user : getMe()) || {};
   if (MYCAR >= 0 && MYJ && (MYJ.cars || [])[MYCAR]) return drawCar(MYCAR);
   MYCAR = -1;
   v.innerHTML = admBar("Şahsy kabinet", false) + '<div class="adm">' +
@@ -2137,6 +2185,10 @@ function renderCab() {
     '<div class="fld"><label>Täze paroly gaýtadan</label><input class="inp" type="password" id="myPwR" autocomplete="new-password" minlength="6" required></div>' +
     '<div class="my-pw-err" id="myPwE"></div>' +
     '<div class="my-pw-row"><button class="abtn" type="submit" id="myPwS">Ýatda sakla</button><button class="abtn ghost" type="button" id="myPwC">Ýatyr</button></div></form></div>';
+  if (ASU) {   /* müşderi gözi: ýazýan/çykarýan düwmeler öçük, maglumat eýýäm ýüklendi */
+    ["#cHome", "#cPw", "#cOut"].forEach(s => { $(s).disabled = true; });
+    $("#aBack").onclick = asBack; return drawMy(MYJ || {});
+  }
   $("#aBack").onclick = closeAdmin; $("#cHome").onclick = closeAdmin;
   $("#cOut").onclick = () => { setTok(""); VINS = null; MYJ = null; closeAdmin(); };
   const pwBox = $("#myPw"), pwErr = t => { $("#myPwE").textContent = t || ""; };
@@ -2432,12 +2484,14 @@ function renderUsers() {
   const v = $("#view");
   v.innerHTML = admBar("Ulanyjylar · " + USERS.length, true) + '<div class="adm">' +
     '<div class="arow2"><button class="abtn" id="uAdd">+ Täze ulanyjy</button></div>' +
-    '<div class="lst">' + USERS.map(u => '<div class="li' + (u.active ? '' : ' sold') + '"><div class="n" style="margin-left:4px"><b>' + esc(u.name || u.login) + '</b>' +
+    '<div class="lst">' + USERS.map(u => '<div class="li adm-as-li' + (u.active ? '' : ' sold') + '"><div class="n" style="margin-left:4px"><b>' + esc(u.name || u.login) + '</b>' +
       '<span>' + esc(ROLE_TK[u.role] || u.role) + ' · ' + esc(u.login) + (u.phone ? ' · ' + esc(u.phone) : '') + (u.vin ? ' · 🔒 VIN' : '') + (u.active ? '' : ' · ýapyk') + '</span></div>' +
-      '<button class="abtn ghost sm" data-ue="' + esc(u.id) + '">Düzet</button></div>').join("") + '</div>' +
+      '<button class="abtn ghost sm" data-ue="' + esc(u.id) + '">Düzet</button>' +
+      (u.role === "musderi" ? '<button class="abtn ghost sm adm-as-btn" data-as="' + esc(u.id) + '">👁 Müşderi gözi bilen gör</button>' : '') + '</div>').join("") + '</div>' +
     (USERS.length ? '' : '<div class="empty">Entek ulanyjy ýok. «Täze ulanyjy» basyp müşderi ýa-da işgär goşuň.</div>') + '</div>';
   $("#aBack").onclick = closeAdmin;
   $("#uAdd").onclick = () => { UF = {login:"", name:"", phone:"", role:"musderi", vin:false, active:true, note:"", isNew:true}; ADM = "uform"; renderAdmin(); };
+  v.querySelectorAll("[data-as]").forEach(b => b.onclick = async () => { b.disabled = true; try { await asOpen(b.dataset.as); } catch (e) { b.disabled = false; toast(e.message); } });
   v.querySelectorAll("[data-ue]").forEach(b => b.onclick = () => { UF = Object.assign({}, USERS.find(u => u.id === b.dataset.ue)); ADM = "uform"; renderAdmin(); });
 }
 function renderUForm() {

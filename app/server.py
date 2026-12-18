@@ -1175,6 +1175,20 @@ class H(http.server.SimpleHTTPRequestHandler):
             if not tok_ok(self.headers.get("X-Tek-Token")):
                 return self._json(401, {"err": "giriş gerek"})
             return self._json(200, {"users": [u_pub(x) for x in u_load()]})
+        if path == "/api/admin/as_user":
+            # 18.12 (Erkin «goýaly»): admin müşderiniň kabinetini onuň gözi bilen görýär - paroly gerek däl.
+            # Diňe okamak: token berilmeýär, hiç zat ýazylmaýar; parol heşi we admin belligi gitmeýär.
+            a = tok_user(self.headers.get("X-Tek-Token"))
+            if not a:
+                return self._json(401, {"err": "giriş gerek"})
+            if a.get("role") != "admin":
+                return self._json(403, {"err": "Bu diňe admin üçin"})
+            from urllib.parse import parse_qs
+            uid = (parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "").get("id") or [""])[0]
+            x = next((x for x in u_load() if x.get("id") == uid), None)
+            if not x:
+                return self._json(404, {"err": "tapylmady"})
+            return self._json(200, dict(my_data(x), user={k: x.get(k) for k in ("name", "login", "role")}))
         if path in ("/api/admin/vin", "/api/vin"):
             u = tok_user(self.headers.get("X-Tek-Token"))
             if not u:
