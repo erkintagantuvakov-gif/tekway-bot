@@ -308,7 +308,7 @@ def pw_ok(p, stored):
 
 
 def u_pub(u):
-    return {k: u.get(k) for k in ("id", "login", "name", "phone", "role", "vin", "active", "created", "note", "mk", "vins")}
+    return {k: u.get(k) for k in ("id", "login", "name", "phone", "role", "vin", "active", "created", "note", "mk", "vins", "muh")}
 
 
 def tok_make(u=None):
@@ -481,6 +481,57 @@ def muh_oka(kodlar):
         return c[1] if c else {"err": "töleg maglumaty häzir açylmady"}
     _mcache[key] = (time.time(), d)
     return d
+
+
+# ===== 18.12: BIR GAPY (Erkin: «hemme zat bir ýerde») =====
+# Işgär tekautomarket.com-a bir gezek girýär. Kassa/Zakaz/Faktura basanda muhasebe programmasyna
+# 60 sekuntlyk bir gezeklik açar bilen parolsyz geçýär (gol: APP_API_KEY, iki serwerde şol bir).
+# Pul maglumaty muhasebede galýar; bu ýerde diňe gysga sanlar görkezilýär.
+MUH_RE = re.compile(r"^[a-z0-9._-]{2,30}$")
+MUH_YOL = {"zakaz": "/zakaz", "kassa": "/yazgy", "kassam": "/kassam", "faktura": "/faktura", "hasabat": "/"}
+_pcache = {}
+
+
+def muh_ady(u):
+    if not u or u.get("role") not in ("admin", "isgar"):
+        return ""
+    if u.get("id") == "0":
+        m = os.environ.get("MUH_ADMIN", "erkin").strip().lower()
+    else:
+        m = str(u.get("muh") or "").strip().lower()
+    return m if MUH_RE.match(m) else ""
+
+
+def muh_panel(ady):
+    c = _pcache.get(ady)
+    if c and time.time() - c[0] < 30:
+        return c[1]
+    url = os.environ.get("MUHASEBE_URL", "https://tek-muhasebe-production.up.railway.app").rstrip("/")
+    ak = os.environ.get("APP_API_KEY", "")
+    if len(ak) < 24:
+        return {"ok": False, "err": "baglanyşyk sazlanmadyk"}
+    try:
+        import urllib.request
+        from urllib.parse import quote
+        rq = urllib.request.Request(url + "/api/app/panel?ady=" + quote(ady), headers={"X-App-Key": ak})
+        d = json.loads(urllib.request.urlopen(rq, timeout=10).read().decode("utf-8"))
+    except Exception as e:
+        print("[muh panel] %s" % e, flush=True)
+        return c[1] if c else {"ok": False, "err": "bugalteriýa häzir açylmady"}
+    _pcache[ady] = (time.time(), d)
+    return d
+
+
+def muh_sso(ady, yol, panel):
+    import base64
+    ak = os.environ.get("APP_API_KEY", "")
+    if len(ak) < 24:
+        return ""
+    pub = (os.environ.get("MUHASEBE_PUBLIC_URL") or os.environ.get("MUHASEBE_URL")
+           or "https://tek-muhasebe-production.up.railway.app").rstrip("/")
+    msg = "|".join([ady, yol, panel, str(int(time.time()) + 60), secrets.token_hex(12)])
+    b = base64.urlsafe_b64encode(msg.encode()).decode().rstrip("=")
+    return pub + "/sso?t=" + b + "." + hmac.new(ak.encode(), ("sso|" + b).encode(), hashlib.sha256).hexdigest()
 
 
 def my_data(u):
@@ -1173,6 +1224,28 @@ class H(http.server.SimpleHTTPRequestHandler):
             if not tok_ok(self.headers.get("X-Tek-Token")):
                 return self._json(401, {"err": "giriş gerek"})
             return self._json(200, s_ozet())
+        if path in ("/api/admin/panel", "/api/admin/sso"):
+            # 18.12: işgär paneli (bugalteriýadan sanlar) we Kassa/Zakaz-a awtomat giriş
+            a = tok_mkt(self.headers.get("X-Tek-Token"))
+            if not a:
+                return self._json(401, {"err": "giriş gerek"})
+            m = muh_ady(a)
+            if not m:
+                return self._json(200, {"ok": False, "err": "baglanmadyk"})
+            if path == "/api/admin/panel":
+                return self._json(200, muh_panel(m))
+            from urllib.parse import parse_qs
+            b = (parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "").get("b") or [""])[0]
+            if b not in MUH_YOL:
+                return self._json(400, {"err": "bölüm ýok"})
+            host = str(self.headers.get("Host") or "")
+            host = host if re.match(r"^[A-Za-z0-9.-]+(:\d+)?$", host) else "tekautomarket.com"
+            sch = "http" if host.startswith(("localhost", "127.")) else "https"
+            url = muh_sso(m, MUH_YOL[b], "%s://%s/#panel" % (sch, host))
+            if not url:
+                return self._json(500, {"err": "baglanyşyk sazlanmadyk"})
+            print("[sso] %s -> %s" % (a.get("login"), b), flush=True)
+            return self._json(200, {"ok": True, "url": url})
         if path == "/api/admin/users":
             if not tok_ok(self.headers.get("X-Tek-Token")):
                 return self._json(401, {"err": "giriş gerek"})
@@ -1518,7 +1591,9 @@ class H(http.server.SimpleHTTPRequestHandler):
                             "role": role, "vin": bool(b.get("vin")) or role == "admin", "active": b.get("active", True) is not False,
                             "note": str(b.get("note") or "")[:300],
                             "mk": [k for k in re.split(r"[\s,;]+", str(b.get("mk") or "")) if MK_RE.match(k)][:10],
-                            "vins": [v for v in re.split(r"[\s,;]+", str(b.get("vins") or "").upper()) if VIN_RE.match(v)][:30]})
+                            "vins": [v for v in re.split(r"[\s,;]+", str(b.get("vins") or "").upper()) if VIN_RE.match(v)][:30],
+                            # 18.12: bugalteriýa (muhasebe) logini - işgär panelinden Kassa/Zakaz awtomat açylýar
+                            "muh": (lambda m: m if MUH_RE.match(m) and role != "musderi" else "")(str(b.get("muh") or "").strip().lower())})
                 if p:
                     rec["ph"] = pw_hash(p)
                     rec["tv"] = int(rec.get("tv") or 0) + (1 if old else 0)   # parol üýtgese köne girişler ýapylýar
