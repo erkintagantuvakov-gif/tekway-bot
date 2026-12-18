@@ -534,6 +534,137 @@ def muh_sso(ady, yol, panel):
     return pub + "/sso?t=" + b + "." + hmac.new(ak.encode(), ("sso|" + b).encode(), hashlib.sha256).hexdigest()
 
 
+# ===== 18.12: ZAKAZLAR (muhasebe-den göçürildi, Erkin: «pul bilen baglanyşyksyz zatlar TEK Auto-da») =====
+import zakaz_tek as ZK
+ZK_FAYL = re.compile(r"^z\d+_[0-9a-f]{16}\.(jpg|png|webp)$")
+
+
+def zk_isgarler():
+    r = [{"id": "0", "name": os.environ.get("ADMIN_ADY", "Erkin")}]
+    for x in u_load():
+        if x.get("role") in ("admin", "isgar") and x.get("active"):
+            r.append({"id": x["id"], "name": x.get("name") or x.get("login")})
+    return r
+
+
+ZK.ISGARLER = zk_isgarler
+try:
+    ZK.gur()
+except Exception as e:
+    print("[zakaz] baza açylmady: %s" % e, flush=True)
+
+
+def zk_u(a):
+    return {"id": a.get("id"), "doly": (os.environ.get("ADMIN_ADY", "Erkin") if a.get("id") == "0" else (a.get("name") or a.get("login"))),
+            "ady": a.get("login") or "admin"}
+
+
+def zk_get(path, q, a):
+    """GET /api/zk/... — diňe işgär/admin."""
+    g = lambda k, d="": (q.get(k) or [d])[0]
+    uid = a.get("id")
+    if path == "/api/zk/meta":
+        return {"tapgyr": ZK.TAPGYR, "sonky": ZK.SONKY, "garas": ZK.GARASYLYAR, "ikon": ZK.IKON, "isleg_at": ZK.ISLEG_AT,
+                "etmeli": ZK.ETMELI, "kanallar": ZK.kanallar(), "adamlar": ZK.adamlar(), "musderiler": ZK.onki_musderiler(),
+                "men": "u:%s" % uid, "admin": a.get("role") == "admin", "ru": ZK.RU}
+    if path == "/api/zk/list":
+        gg, ara = g("g", "acyk"), g("ara")[:60]
+        out = {"g": gg, "garas": [], "yapyk": []}
+        if gg == "hemme":
+            L = ZK.sanaw(ara=ara, yapyk_hem=True)
+            L.sort(key=lambda z: z["yapyk"])
+        elif gg == "men":
+            L = ZK.acyklar(jogapkar_id=uid, ara=ara)
+        elif gg in ZK.GORNUS:
+            L = [z for z in ZK.sanaw(gornus=gg, ara=ara)]
+            out["yapyk"] = ZK.yapylanlar(gg)
+        else:
+            out["g"] = "acyk"
+            L = ZK.acyklar(ara=ara)
+            out["garas"] = sorted([z for z in ZK.sanaw(ara=ara) if z["garas"]], key=lambda z: -z["gun"])
+        out["liste"] = L
+        out["sany"] = {"acyk": len(ZK.acyklar()), "men": ZK.sanlar(uid)}
+        return out
+    if path == "/api/zk/one":
+        try:
+            z, t = ZK.al(int(g("id", "0")))
+        except ValueError:
+            z, t = None, []
+        if not z:
+            return None
+        return {"z": z, "taryh": t}
+    return None
+
+
+def zk_post(path, b, a, raw=b"", ctype=""):
+    u = zk_u(a)
+    adm = a.get("role") == "admin"
+    ii = lambda k: int(b.get(k) or 0)
+    if path == "/api/zk/new":
+        return {"id": ZK.doret(b, u)}
+    if path == "/api/zk/edit":
+        ZK.duzelt(ii("id"), b, u); return {"id": ii("id")}
+    if path == "/api/zk/tapgyr":
+        ZK.tapgyr_uytget(ii("id"), str(b.get("taze") or ""), u); return {"id": ii("id")}
+    if path == "/api/zk/bellik":
+        ZK.bellik_gos(ii("id"), str(b.get("tekst") or ""), u); return {"id": ii("id")}
+    if path == "/api/zk/setir":
+        ZK.setir_gos(ii("id"), str(b.get("tekst") or ""), u); return {"id": ii("id")}
+    if path == "/api/zk/setir_belle":
+        zid, ok = ZK.setir_belle(ii("sid"), u); return {"id": zid, "ok": ok}
+    if path == "/api/zk/setir_edit":
+        return {"id": ZK.setir_duzelt(ii("sid"), b, u)}
+    if path == "/api/zk/setir_poz":
+        return {"id": ZK.setir_poz(ii("sid"), u)}
+    if path == "/api/zk/surat":
+        ZK.surat_gos(ii("id"), raw, ctype, u); return {"id": ii("id")}
+    if path == "/api/zk/surat_poz":
+        return {"id": ZK.surat_poz(ii("sid"), u, adm)}
+    if not adm:
+        raise PermissionError("Bu diňe admin üçin")
+    if path == "/api/zk/poz":
+        ZK.poz(ii("id"), u); return {"ok": 1}
+    if path == "/api/zk/kanal":
+        ZK.kanal_gos(str(b.get("ady") or ""), bool(b.get("arkaly")), u); return {"kanallar": ZK.kanallar()}
+    if path == "/api/zk/kanal_amal":
+        ZK.kanal_uytget(ii("kid"), str(b.get("amal") or ""), u); return {"kanallar": ZK.kanallar()}
+    if path == "/api/zk/import":
+        return zk_import(bool(b.get("force")))
+    return None
+
+
+def zk_import(force=False):
+    """Muhasebe-däki ähli zakazlary (suratlary bilen) şu ýere göçürýär. Bir gezeklik."""
+    if not force and not ZK.bos_mu():
+        raise ValueError("Bu ýerde eýýäm zakaz bar — gaýtadan göçürmek üçin force")
+    url = os.environ.get("MUHASEBE_URL", "https://tek-muhasebe-production.up.railway.app").rstrip("/")
+    ak = os.environ.get("APP_API_KEY", "")
+    if len(ak) < 24:
+        raise ValueError("baglanyşyk sazlanmadyk")
+    import urllib.request
+
+    def al(p):
+        return urllib.request.urlopen(urllib.request.Request(url + p, headers={"X-App-Key": ak}), timeout=60).read()
+    d = json.loads(al("/api/app/zakaz_export").decode("utf-8"))
+    madm = os.environ.get("MUH_ADMIN", "erkin").strip().lower()
+    bag = {str(x.get("muh") or "").lower(): x["id"] for x in u_load()
+           if x.get("muh") and x.get("role") in ("admin", "isgar")}
+
+    def ul_acar(ady):
+        ady = (ady or "").lower()
+        return "0" if ady == madm else bag.get(ady)
+
+    def surat(sid):
+        try:
+            return al("/api/app/zakaz_surat/%d" % int(sid))
+        except Exception as e:
+            print("[zakaz import] surat %s: %s" % (sid, e), flush=True)
+            return None
+    n = ZK.import_et(d, surat, ul_acar)
+    print("[zakaz import] %s" % n, flush=True)
+    return {"ok": 1, "n": n}
+
+
 def my_data(u):
     tr = t_load()
     cars = []
@@ -1224,6 +1355,30 @@ class H(http.server.SimpleHTTPRequestHandler):
             if not tok_ok(self.headers.get("X-Tek-Token")):
                 return self._json(401, {"err": "giriş gerek"})
             return self._json(200, s_ozet())
+        if path.startswith("/zs/"):                 # 18.12: zakaz suratlary (ady tötänleýin, 16 hex)
+            fn = path[4:]
+            fp = os.path.join(ZK.surat_papka(), fn)
+            if not ZK_FAYL.match(fn) or not os.path.isfile(fp):
+                self.send_error(404, "Not found")
+                return
+            body = open(fp, "rb").read()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/" + ("jpeg" if fn.endswith(".jpg") else fn.rsplit(".", 1)[1]))
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path.startswith("/api/zk/"):
+            a = tok_mkt(self.headers.get("X-Tek-Token"))
+            if not a:
+                return self._json(401, {"err": "giriş gerek"})
+            from urllib.parse import parse_qs
+            try:
+                r = zk_get(path, parse_qs(self.path.split("?", 1)[1] if "?" in self.path else ""), a)
+            except Exception as e:
+                print("[zakaz] %s %s" % (path, e), flush=True)
+                return self._json(500, {"err": "ýalňyşlyk"})
+            return self._json(200, r) if r is not None else self._json(404, {"err": "tapylmady"})
         if path in ("/api/admin/panel", "/api/admin/sso"):
             # 18.12: işgär paneli (bugalteriýadan sanlar) we Kassa/Zakaz-a awtomat giriş
             a = tok_mkt(self.headers.get("X-Tek-Token"))
@@ -1528,6 +1683,25 @@ class H(http.server.SimpleHTTPRequestHandler):
             except Exception:
                 pass
             return self._json(200, {"ok": 1})
+        if path.startswith("/api/zk/"):            # 18.12: zakazlar (işgär/admin)
+            a = tok_mkt(self.headers.get("X-Tek-Token"))
+            if not a:
+                return self._json(401, {"err": "giriş gerek"})
+            ct = str(self.headers.get("Content-Type") or "")
+            try:
+                b = {} if path == "/api/zk/surat" else json.loads(raw or b"{}")
+                if path == "/api/zk/surat":
+                    from urllib.parse import parse_qs
+                    b = {"id": (parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "").get("id") or ["0"])[0]}
+                r = zk_post(path, b, a, raw, ct)
+            except PermissionError as e:
+                return self._json(403, {"err": str(e)})
+            except ValueError as e:
+                return self._json(400, {"err": str(e)})
+            except Exception as e:
+                print("[zakaz] %s %s" % (path, e), flush=True)
+                return self._json(500, {"err": "ýalňyşlyk: %s" % e})
+            return self._json(200, dict(r, ok=1)) if r is not None else self._json(404, {"err": "ýok"})
         if not path.startswith("/api/admin/"):
             return self._json(404, {"err": "ýok"})
         # 09.12: işgär diňe Dubaý bazaryna maşyn/surat goşup bilýär (çykarmak we pozmak - diňe admin)
