@@ -1675,6 +1675,38 @@ class H(http.server.SimpleHTTPRequestHandler):
                 u_save(lst)
             _fails.pop(fk, None)
             return self._json(200, {"ok": 1, "t": tok_make(rec)})
+        if path == "/api/lead":
+            # 18.12 (Erkin «bolýa»): saýtdaky «Maşyn tapyp beriň» formasy -> Zakazlarda täze zakaz (kanal «Saýt»).
+            try:
+                b = json.loads(raw[:4000] or b"{}")
+            except Exception:
+                return self._json(400, {"err": "nädogry maglumat"})
+            if str(b.get("w") or ""):            # bot tutýan gizlin meýdan
+                return self._json(200, {"ok": 1})
+            ady = re.sub(r"\s+", " ", str(b.get("ady") or "")).strip()[:60]
+            tel = re.sub(r"[^\d+]", "", str(b.get("tel") or ""))[:20]
+            if len(ady) < 2 or len(re.sub(r"\D", "", tel)) < 7:
+                return self._json(400, {"err": "ady_tel"})
+            ip, now = self._ip(), time.time()
+            fk = "lead|" + ip
+            fl = [t for t in _fails.get(fk, []) if now - t < 3600]
+            if len(fl) >= 5:
+                return self._json(429, {"err": "kop"})
+            _fails[fk] = fl + [now]
+            kod = re.sub(r"[^A-Za-z0-9-]", "", str(b.get("kod") or ""))[:30]
+            bel = "Saýtdan gelen sargyt" + (" · dil: " + str(b.get("l"))[:2] if b.get("l") else "")
+            if kod:
+                bel += "\nMaşyn: https://%s/c/%s" % (self.headers.get("Host") or "tekautomarket.com", kod)
+            f = {"gornus": "Maşyn", "musderi": ady, "telefon": tel, "kanal": "Saýt",
+                 "isleg": str(b.get("isleg") or "")[:300], "byujet": str(b.get("byujet") or "")[:40],
+                 "bellik": (str(b.get("bellik") or "")[:500] + ("\n" if b.get("bellik") else "") + bel).strip(),
+                 "jg": [ZK.HEMME]}
+            try:
+                zid = ZK.doret(f, {"id": "sayt", "ady": "sayt", "doly": "Saýt"})
+            except Exception as e:
+                print("[lead] %s" % e, flush=True)
+                return self._json(500, {"err": "ýazylmady"})
+            return self._json(200, {"ok": 1, "id": zid})
         if path == "/api/ev":
             try:
                 b = json.loads(raw[:600] or b"{}")

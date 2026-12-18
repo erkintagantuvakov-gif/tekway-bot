@@ -185,6 +185,8 @@ def gur():
         for i, k in enumerate(KANAL):
             c.execute("INSERT INTO zakaz_kanal(ady,arkaly,tertip) VALUES(?,?,?)",
                       (k, 1 if k in ARKALY_KANAL else 0, i))
+    # 18.12: saýtdaky sargyt formasy (/api/lead) şu kanal bilen ýazýar
+    c.execute("INSERT OR IGNORE INTO zakaz_kanal(ady,arkaly,tertip) VALUES('Saýt',0,99)")
     # Logini ýok işgärler (Erkin 27.11: «Çary biziň täze işgärimiz»)
     c.execute("INSERT OR IGNORE INTO zakaz_adam(ady) VALUES('Çary')")
     _adam_birlesdir(c)
