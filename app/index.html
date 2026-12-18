@@ -2909,6 +2909,13 @@ $("#appShare").onclick = shareApp;
 $("#langBtn").textContent = LANG === "ru" ? "TM" : "RU";
 $("#langBtn").onclick = () => setLang(LANG === "ru" ? "tm" : "ru");
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="https://wa.me"],a[href^="https://api.whatsapp.com"]'); if (a) { if (a.dataset.wk) ev("wa", a.dataset.wk); else ev("wag"); } }, true);
+/* 18.12: kart suraty açylmasa (serwer täzelenýärkä, internet kesilse) 3 gezek gaýtadan synanyş */
+document.addEventListener("error", e => {
+  const im = e.target; if (!im || im.tagName !== "IMG" || !im.closest(".ph")) return;
+  const src = im.getAttribute("src") || ""; if (!src || src.startsWith("data:")) return;
+  const n = +(im.dataset.rt || 0); if (n >= 3) return; im.dataset.rt = n + 1;
+  setTimeout(() => { if (!im.isConnected) return; const b = src.replace(/[?&]rt=\d+$/, ""); im.src = b + (b.includes("?") ? "&" : "?") + "rt=" + (n + 1); }, [2000, 6000, 15000][n]);
+}, true);
 /* 02.12: logony 2 sekunt basyp saklasaň - admin paneli */
 (() => { const lg = document.querySelector(".top0 .logo, .top0 svg"); if (!lg) return; let t = 0;
   const st = () => { t = setTimeout(() => { location.hash = "#admin"; }, 2000); }, sp = () => clearTimeout(t);
