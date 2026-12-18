@@ -720,6 +720,11 @@ body.adm-as-on{padding-top:calc(44px + env(safe-area-inset-top,0px))}
 .splash .bar i{display:block;width:40%;height:100%;background:var(--accent);animation:ld 1.1s ease-in-out infinite}
 @keyframes ld{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 18.12: Dubaý auksion içindäki düwmeler */
+.subseg{display:flex;gap:8px;margin:12px 0 4px}
+.subseg button{flex:1;min-width:0;height:50px;line-height:1.15;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.subseg button em{display:block;font-style:normal;opacity:.65;font-size:11.5px;font-weight:500}
+.subseg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 </style>
 </head>
 <body>
@@ -977,6 +982,14 @@ Object.assign(RU, {"Täze maşyn": "Новая машина", "Surat goş": "Д�
 /* 17.12: parol çalyşmak (şahsy kabinet) */
 Object.assign(RU, {"Paroly çalyşmak": "Сменить пароль", "Köne parol": "Старый пароль", "Täze parol": "Новый пароль", "Täze paroly gaýtadan": "Повторите новый пароль", "Parol çalşyldy": "Пароль изменён", "Ýatyr": "Отмена", "azyndan 6 belgi": "минимум 6 символов", "Täze parol azyndan 6 belgi bolmaly": "Новый пароль — минимум 6 символов", "Täze parollar gabat gelmeýär": "Новые пароли не совпадают", "Täze parol köne paroldan tapawutly bolmaly": "Новый пароль должен отличаться от старого", "Köne parol nädogry": "Старый пароль неверный", "Köp synanyşyk. 15 minutdan soň gaýtadan.": "Слишком много попыток. Повторите через 15 минут."});
 RU_RE.push([/^login: (.+)$/, "логин: $1"], [/^👁 (\d+) gezek · 💬 (\d+) WhatsApp$/, "👁 $1 просм. · 💬 $2 WhatsApp"], [/^(.+) · (.+) goşdy(.*)$/, "$1 · добавил(а) $2$3"], [/^Düzet · (.+)$/, "Изменить · $1"], [/^Suratlar (\d+)\/10$/, "Фото $1/10"], [/^(.+) · model$/, "$1 · модель"], [/^«(.+)» goş$/, "Добавить «$1»"]);
+/* 18.12: Copart UAE */
+Object.assign(RU, {"Göni auksion": "Живой аукцион", "Dubaý Copart": "Copart Дубай", "Copart auksionlary": "Аукционы Copart", "hepdede 2 gezek · duşenbe we penşenbe": "2 раза в неделю · пн и чт",
+  "Duş": "Пн", "Siş": "Вт", "Çar": "Ср", "Pen": "Чт", "Ann": "Пт", "Şen": "Сб", "Ýek": "Вс","Onlaýn auksion": "Онлайн-аукцион", "Baha auksionda kesgitlenýär": "Цена определяется на аукционе", "Probeg": "Пробег", "Zeper": "Повреждение",
+  "Goşmaça zeper": "Доп. повреждение", "Lot": "Лот", "Öňi urlan": "Удар спереди", "Yzy urlan": "Удар сзади", "Gapdaly urlan": "Удар сбоку",
+  "Hemme ýeri urlan": "Повреждения по всему кузову", "Suw basan": "Утопленник", "Doly urgusy": "Град", "Mehaniki näsazlyk": "Механика",
+  "Adaty könelme": "Обычный износ", "Ownuk çyzyk/çökük": "Мелкие царапины/вмятины", "Agdarylan": "Перевёрнут", "Ýanan": "Горел",
+  "Motory ýanan": "Горел двигатель", "Içi ýanan": "Горел салон", "Aşagy urlan": "Повреждено днище", "Üsti urlan": "Повреждена крыша",
+  "Sökülen": "Разукомплектован", "Rama zeper": "Повреждение рамы", "Ýarym abatlanan": "Частично отремонтирован"});
 /* 18.12 (Erkin: «rusça geçireňde türkmençe ýazgylar galmasyn»): tutuş programma barlandy, sözlükde ýok ýazgylar goşuldy */
 Object.assign(RU, {
   "BAE": "ОАЭ", "Surat garaşylýar": "Фото ожидается", "Diňe suratly": "Только с фото", "Diňe suratly maşynlar": "Только машины с фото", "ähli modeller": "все модели", "Modeller": "Модели", "Markalar": "Марки",
@@ -1057,7 +1070,7 @@ if (LANG === "ru") {
   const start = () => { trEl(document.body); mo.observe(document.body, {childList:true, subtree:true, characterData:true}); };
   document.body ? start() : addEventListener("DOMContentLoaded", start);
 }
-const S = {src:"auc", tab:"cars", q:"", sort:"y-", layout:"grid", F:emptyF(), shown:PAGE};
+const S = {src:"auc", asub:"all", cday:"", tab:"cars", q:"", sort:"y-", layout:"grid", F:emptyF(), shown:PAGE};
 let FAV = new Set();
 try { FAV = new Set(JSON.parse(localStorage.getItem("tek-fav") || "[]")); } catch (e) {}
 const saveFav = () => { try { localStorage.setItem("tek-fav", JSON.stringify([...FAV])); } catch (e) {} };
@@ -1080,12 +1093,26 @@ function locOf(r, full) {
   const em = MAP[r.toLowerCase()];
   return full && em ? r + ", " + em : r;
 }
+/* 18.12 (Erkin): "Dubaý Copart" - Copart UAE-niň geljek auksionlary (data.json "cop"), öz senesi bilen */
+const WD = ["Ýek", "Duş", "Siş", "Çar", "Pen", "Ann", "Şen"];
+const dayLbl = d => d && d.length === 8 ? WD[new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8))).getUTCDay()] + " " + d.slice(6, 8) + "." + d.slice(4, 6) : "";
+function fromCop(c) {
+  const o = fromAuc(c);
+  return Object.assign(o, {id:"c:" + c.k, cop:true, date:c.d || "", full:"", short:"Copart · " + dayLbl(c.d).slice(4)});
+}
+function curList() {
+  if (S.src !== "auc") return ITEMS[S.src] || [];
+  if (S.asub === "cop") return S.cday ? ITEMS.cop.filter(x => x.date === S.cday) : ITEMS.cop;
+  return S.asub === "day" ? ITEMS.auc : ITEMS.auc.concat(ITEMS.cop);
+}
 const shortAuc = a => { let x = String(a || "").replace(/\s+(Cars?\s+)?Auctions?$/i, ""); if (x === x.toUpperCase()) x = x.toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase()); return x; };
 function fromAuc(c) {
   const [b, m] = normBrand(c.b, c.m), aed = +c.p || 0;
   const o = {id:"a:" + c.k, src:"auc", code:c.k, b, m, y:+c.y || 0, aed, usd:aed / DB.rate, img:c.tw || (c.th ? c.th + "?w=720" : c.th), pk:c.pk || "",
     full:c.i ? "/ci/" + String(c.i).replace(/^car_images\//, "").split("/").map(encodeURIComponent).join("/") : "", auc:c.a, short:shortAuc(c.a), branch:c.r, time:c.t, page:c.g,
-    x:Array.isArray(c.x) ? c.x : [], xn:+c.xn || 0, xp:+c.xp || 0};
+    x:Array.isArray(c.x) ? c.x : [], xn:+c.xn || 0, xp:+c.xp || 0,
+    /* 18.12 (Erkin): Copart UAE - probeg, zeper (lot diňe admin .v-de) */
+    cop:/copart/i.test(c.a || ""), km:+c.km || 0, dm:c.dm || "", d2:c.d2 || ""};
   /* 06.12 (Erkin): auksionyň öz suraty bar bolsa - kartda ilkinji şol (daşyndan öňi), katalog sahypasy galereýada ikinji */
   o.hp = o.xn > 1;
   o.ptier = o.xn >= 5 ? 2 : o.hp ? 1 : 0;
@@ -1193,16 +1220,16 @@ function tmTime(t) { /* Dubaý +1 sagat = TM wagty */
   const [h, mi] = t.split(":").map(Number);
   return String((h + 1) % 24).padStart(2, "0") + ":" + String(mi).padStart(2, "0");
 }
-function aucTs(t) {
-  const d = DB.date; if (!d || !t) return null;
+function aucTs(t, d) {
+  d = d || DB.date; if (!d || !t) return null;
   const [h, mi] = t.split(":").map(Number);
   return Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8), h - 4, mi); /* Dubaý = UTC+4 */
 }
-function status(t, compact) {
-  const ts = aucTs(t); if (ts == null) return {c:"gray", txt:""};
+function status(t, compact, d) {
+  const ts = aucTs(t, d); if (ts == null) return {c:"gray", txt:""};
   const diff = ts - Date.now(), min = Math.round(diff / 60000);
   /* 02.12 (Erkin): auksionyň haçan gutarýany belli däl - şol gün ýarygijä çenli "dowam edýär", ýarygijeden soň "Gutardy" */
-  if (diff <= 0) return isStale() ? {c:"gray", txt:"Gutardy"} : {c:"red", txt:compact ? "Dowam edýär" : "Auksion dowam edýär"};
+  if (diff <= 0) return (d ? diff < -8 * 3600e3 : isStale()) ? {c:"gray", txt:"Gutardy"} : {c:"red", txt:compact ? "Dowam edýär" : "Auksion dowam edýär"};
   if (min < 60) return {c:"red", txt:min + (compact ? " min" : " min galdy")};
   const h = Math.floor(min / 60), m = min % 60;
   if (h >= 24) return {c:"green", txt:Math.floor(h / 24) + (compact ? " gün" : " gün galdy")};
@@ -1210,15 +1237,15 @@ function status(t, compact) {
 }
 function tickTimers() {
   document.querySelectorAll("[data-t]").forEach(el => {
-    const s = status(el.dataset.t, el.dataset.c === "1");
+    const s = status(el.dataset.t, el.dataset.c === "1", el.dataset.d);
     if (el.classList.contains("pill")) { el.className = "pill st-" + s.c; el.innerHTML = (el.dataset.c === "1" ? ic("clock") : "") + s.txt; }
-    else { const w = el.querySelector(".tx"); if (w) w.textContent = el.dataset.t + " · " + s.txt; el.style.color = "var(--" + ({green:"good", amber:"amber", red:"alert", gray:"muted"})[s.c] + ")"; }
+    else { const w = el.querySelector(".tx"); if (w) w.textContent = (el.dataset.d ? dayLbl(el.dataset.d) + " · " : "") + el.dataset.t + " · " + s.txt; el.style.color = "var(--" + ({green:"good", amber:"amber", red:"alert", gray:"muted"})[s.c] + ")"; }
   });
 }
 
 /* ---------- header / tabs ---------- */
 function renderSeg() {
-  const n = {auc:ITEMS.auc.length, mkt:ITEMS.mkt.length};
+  const n = {auc:ITEMS.auc.length + ITEMS.cop.length, mkt:ITEMS.mkt.length};
   $("#seg").innerHTML =
     '<button data-src="auc" class="' + (S.src === "auc" ? "on" : "") + '">Dubaý auksion <em>' + n.auc + '</em></button>' +
     '<button data-src="mkt" class="' + (S.src === "mkt" ? "on" : "") + '">Dubaý bazary ' + (n.mkt ? '<em>' + n.mkt + '</em>' : '<span class="soon">Ýakynda</span>') + '</button>';
@@ -1253,15 +1280,15 @@ function card(it) {
   const fav = FAV.has(it.id);
   let foot = "";
   if (it.src === "auc") {
-    const s = status(it.time, true);
-    foot = '<div class="when" data-c="1" data-t="' + esc(it.time) + '" style="color:var(--' + ({green:"good", amber:"amber", red:"alert", gray:"muted"})[s.c] + ')"><i class="dot"></i><span class="tx" style="color:var(--muted)">' + esc(it.time) + " · " + s.txt + '</span></div>';
+    const s = status(it.time, true, it.date);
+    foot = '<div class="when" data-c="1" data-t="' + esc(it.time) + '"' + (it.date ? ' data-d="' + esc(it.date) + '"' : "") + ' style="color:var(--' + ({green:"good", amber:"amber", red:"alert", gray:"muted"})[s.c] + ')"><i class="dot"></i><span class="tx" style="color:var(--muted)">' + esc((it.date ? dayLbl(it.date) + " · " : "") + it.time) + " · " + s.txt + '</span></div>';
   } else {
     foot = '<div class="when">' + ic("pin") + '<span>' + esc(String(it.loc || "BAE").replace(/\u{1F1E6}\u{1F1EA}\s*/u, "")) + '</span></div>';
   }
-  const meta = it.src === "auc" ? it.y + (it.branch ? '<span class="loc">' + ic("pin") + esc(locOf(it.branch)) + '</span>' : "") : it.y + " · " + nf(it.km) + " km";
+  const meta = it.src === "auc" ? it.y + (it.cop && it.km ? " · " + nf(it.km) + " km" : "") + (it.branch ? '<span class="loc">' + ic("pin") + esc(locOf(it.branch)) + '</span>' : "") : it.y + " · " + nf(it.km) + " km";
   const tag = it.src === "mkt" ? (it.status === "Satyldy" ? '<span class="tagtl sold">SATYLDY</span>' : it.demo ? '<span class="tagtl">NUSGA</span>' : "") : "";
   const cs = "";
-  const past = it.src === "auc" && isStale();
+  const past = it.src === "auc" && !it.cop && isStale();
   return '<article class="card' + (past ? " past" : "") + '" data-id="' + esc(it.id) + '" tabindex="0" role="button" aria-label="' + esc(it.y + " " + it.b + " " + it.m) + '">' +
     '<div class="ph"><img loading="lazy" decoding="async" data-pk="' + esc(it.pk || "") + '" data-code="' + esc(it.code) + '" src="' + thumbOf(it) + '" alt="">' + tag + cs + (past ? '<span class="pastb">Gutardy</span>' : "") +
     '<button class="favb' + (fav ? " on" : "") + '" data-fav="' + esc(it.id) + '" aria-label="Halanlaryma goş">' + ic("heart") + '</button>' +
@@ -1270,7 +1297,9 @@ function card(it) {
     (it.src === "auc" && !it.hp && !past ? '<span class="waitb">' + ic("cam") + 'Surat garaşylýar</span>' : "") + '</div>' +
     '<div class="cb"><div class="meta">' + meta + '</div><div class="ctl">' + esc(it.b + " " + it.m) + '</div>' +
     (it.src === "mkt" ? mSpec(it) : "") +
-    (it.usd ? '<div class="prc">$' + nf(it.usd) + '<small>' + nf(it.aed) + ' AED' + (it.src === "auc" ? " · başlangyç" : " · Dubaýda") + '</small></div>'
+    (it.cop && it.dm ? '<div class="csp">' + esc([it.dm, it.d2 !== it.dm ? it.d2 : ""].filter(Boolean).join(" · ")) + '</div>' : "") +
+    (it.cop && !it.usd ? '<div class="prc" style="font-size:15px">Onlaýn auksion<small>Baha auksionda kesgitlenýär</small></div>' :
+     it.usd ? '<div class="prc">$' + nf(it.usd) + '<small>' + nf(it.aed) + ' AED' + (it.src === "auc" ? " · başlangyç" : " · Dubaýda") + '</small></div>'
             : '<div class="prc" style="font-size:15px;color:var(--good)">Başlangyç baha ýok<small>0 AED-den başlaýar</small></div>') +
     foot + '</div></article>';
 }
@@ -1294,7 +1323,24 @@ function toggleFav(id) {
 }
 
 /* ---------- cars tab ---------- */
-function heroAuc(list) {
+/* 18.12 (Erkin): Dubaý auksion içinde - Hemmesi · Göni auksion · Dubaý Copart */
+function subSeg() {
+  const t = [["all", "Hemmesi", ITEMS.auc.length + ITEMS.cop.length], ["day", "Göni auksion", ITEMS.auc.length], ["cop", "Dubaý Copart", ITEMS.cop.length]];
+  return '<div class="subseg">' + t.map(([k, l, n]) => '<button data-asub="' + k + '" class="' + (S.asub === k ? "on" : "") + '">' + l + ' <em>' + n + '</em></button>').join("") + '</div>';
+}
+function heroCop() {
+  const by = {};
+  ITEMS.cop.forEach(x => { (by[x.date] = by[x.date] || {n:0, t:x.time}).n++; });
+  const rows = Object.entries(by).sort((a, b) => a[0].localeCompare(b[0]));
+  return '<section class="sect" style="margin-top:4px"><div class="sh"><h2>Copart auksionlary</h2><span class="shd">hepdede 2 gezek · duşenbe we penşenbe</span></div>' +
+    '<div class="rwrap" style="--ay:36px"><button class="rarr l" aria-label="Çepe">' + ic("chev") + '</button><button class="rarr r" aria-label="Saga">' + ic("chev") + '</button><div class="rail">' +
+    '<button class="acirc' + (S.cday ? "" : " on") + '" data-cday=""><span class="c" style="border-color:var(--accent)">' + ic("grid") + '</span><b>Hemmesi</b><span class="t2">' + ITEMS.cop.length + ' maşyn</span></button>' +
+    rows.map(([d, v]) => { const st = status(v.t, true, d);
+      return '<button class="acirc' + (S.cday === d ? " on" : "") + '" data-cday="' + esc(d) + '"><span class="c" style="border-color:var(--' + ({green:"good", amber:"amber", red:"alert", gray:"line"})[st.c] + ');font-size:13px;font-weight:800">' + esc(d.slice(6, 8) + "." + d.slice(4, 6)) + '</span>' +
+        '<b>' + esc(dayLbl(d).slice(0, 3)) + '</b><span class="t2">' + esc(v.t) + ' · ' + v.n + '</span></button>'; }).join("") + '</div></div></section>' +
+    '<div class="warn" style="margin:4px 0 8px">' + ic("alert") + '<div><b>Copart — onlaýn auksion.</b> Maşynlar auksiondan birnäçe gün öň çykýar: wagtyňyz bar, saýlaň we bize ýazyň. Baha auksionda kesgitlenýär. Köpüsi urlan (salvage) — zeperine serediň.</div></div>';
+}
+function heroAuc(list, copBtn) {
   const by = {};
   list.forEach(x => { const k = x.auc + "|" + x.branch; (by[k] = by[k] || {n:0, t:x.time, short:x.short, branch:x.branch, auc:x.auc}).n++; });
   const rows = Object.entries(by).sort((a, b) => (a[1].t || "").localeCompare(b[1].t || ""));
@@ -1314,7 +1360,7 @@ function heroAuc(list) {
         (lg(v.auc) ? '<span class="c lg" style="border-color:var(--' + RC[st.c] + ')"><img src="' + lg(v.auc) + '" alt=""></span>'
                    : '<span class="c" style="border-color:var(--' + RC[st.c] + ')">' + esc(ini(v.short)) + '</span>') +
         '<b>' + esc(v.short) + '</b><span class="t2">' + esc(v.t) + ' · ' + v.n + '</span></button>';
-    }).join("") + '</div></div></section>';
+    }).join("") + (copBtn ? '<button class="acirc" data-asub="cop" aria-label="Dubaý Copart"><span class="c" style="border-color:var(--accent);font-weight:800">C</span><b>Dubaý Copart</b><span class="t2">' + ITEMS.cop.length + ' maşyn</span></button>' : "") + '</div></div></section>';
 }
 function heroMkt() {
   return '<section class="hero"><svg class="wm" viewBox="0 0 1000 1000"><use href="#tekE"/></svg>' +
@@ -1377,15 +1423,16 @@ function renderCars() {
     $("#goAuc").onclick = () => { S.src = "auc"; S.F = emptyF(); scrollTo(0, 0); render(); };
     return;
   }
-  const list = ITEMS[S.src];
+  const list = curList();
   const res = sortList(filt(list, S.F, S.q));
   let h = "";
-  if (S.src === "auc" && isStale()) {
+  if (S.src === "auc" && ITEMS.cop.length) h += subSeg();
+  if (S.src === "auc" && S.asub !== "cop" && isStale()) {
     const yest = DB.date === dubaiDay(-1);
     h += '<div class="stale">' + ic("clock") + '<div><b>Şu günki (' + fmtDate(dubaiDay(0)).slice(0, 5) + ') maşynlar irden goşulýar.</b>' +
       '<span>Aşakdakylar ' + (yest ? "düýnki" : fmtDate(DB.date)) + ' (' + fmtDate(DB.date).slice(0, 5) + ') auksionlar — olar eýýäm gutardy.</span></div></div>';
   }
-  h += (S.src === "auc" ? heroAuc(list) : heroMkt()) + quickHTML(list);
+  h += (S.src !== "auc" ? heroMkt() : S.asub === "cop" ? heroCop() : heroAuc(ITEMS.auc, S.asub === "all" && ITEMS.cop.length)) + quickHTML(list);
   h += '<div class="rbar"><div class="cnt">' + res.length + ' <span>maşyn' + (res.length !== list.length ? " / " + list.length : "") + '</span></div>' +
     '<select class="sort" id="sort" aria-label="Tertip">' +
     [["y-", "Täzeden köne"], ["y+", "Köneden täze"], ["p+", "Arzandan gymmada"], ["p-", "Gymmatdan arzana"]]
@@ -1411,6 +1458,8 @@ function renderCars() {
   new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !$("#more").hidden) { S.shown += PAGE; page(); } }), {rootMargin:"600px"}).observe($("#more"));
 
   v.querySelectorAll("[data-auc]").forEach(b => b.onclick = () => { const a = b.dataset.auc; S.F.a.has(a) ? S.F.a.delete(a) : S.F.a.add(a); resetPage(); });
+  v.querySelectorAll("[data-asub]").forEach(b => b.onclick = () => { S.asub = b.dataset.asub; S.cday = ""; S.F.a.clear(); resetPage(); });
+  v.querySelectorAll("[data-cday]").forEach(b => b.onclick = () => { S.asub = "cop"; S.cday = b.dataset.cday; resetPage(); });
   v.querySelectorAll("[data-aucall]").forEach(b => b.onclick = () => { if (S.F.a.size) { S.F.a.clear(); resetPage(); } });
   v.querySelectorAll("[data-brand]").forEach(b => b.onclick = () => { const x = b.dataset.brand; S.F.b.has(x) ? S.F.b.delete(x) : S.F.b.add(x); resetPage(); });
   v.querySelectorAll("[data-y22]").forEach(b => b.onclick = () => { const on = S.F.y0 === "2022" && !S.F.y1; S.F.y0 = on ? "" : "2022"; S.F.y1 = ""; resetPage(); });
@@ -1434,7 +1483,7 @@ function renderFav() {
   const v = $("#view");
   const all = allItems();
   const have = new Set(all.map(x => x.id));
-  const gone = [...FAV].filter(id => id.startsWith("a:") && !have.has(id));
+  const gone = [...FAV].filter(id => /^[ac]:/.test(id) && !have.has(id));
   if (gone.length) { gone.forEach(id => FAV.delete(id)); saveFav(); }
   const notice = gone.length ? '<div class="warn">' + ic("clock") + '<div>' + gone.length + ' halan maşynyň auksiony geçdi — sanawdan aýryldy.</div></div>' : "";
   const list = all.filter(x => FAV.has(x.id));
@@ -1680,7 +1729,7 @@ function waText(it) {
   if (LANG === "ru") {
     if (it.src === "auc") return "Здравствуйте! Интересует эта машина 👇\n" + carUrl(it) +
       "\n\n🚗 " + it.y + " " + it.b + " " + it.m +
-      "\n🆔 " + it.code + " · " + it.auc + ", " + fmtDate(DB.date) + " " + it.time +
+      "\n🆔 " + it.code + " · " + it.auc + ", " + fmtDate(it.date || DB.date) + " " + it.time +
       (it.usd ? "\n💰 Старт: " + nf(it.aed) + " AED (~" + nf(it.usd) + " $)" : "\n💰 Без стартовой цены");
     return "Здравствуйте! Интересует эта машина с рынка Дубая 👇\n" + carUrl(it) +
       "\n\n🚗 " + it.y + " " + it.b + " " + it.m +
@@ -1692,7 +1741,7 @@ function waText(it) {
   if (it.src === "auc") {
     return "Salam! Şu maşyn bilen gyzyklanýaryn 👇\n" + carUrl(it) +
       "\n\n🚗 " + it.y + " " + it.b + " " + it.m +
-      "\n🆔 " + it.code + " · " + it.auc + ", " + fmtDate(DB.date) + " " + it.time +
+      "\n🆔 " + it.code + " · " + it.auc + ", " + fmtDate(it.date || DB.date) + " " + it.time +
       (it.usd ? "\n💰 Başlangyç: " + nf(it.aed) + " AED (~" + nf(it.usd) + " $)" : "\n💰 Başlangyç baha ýok");
   }
   return "Salam! Dubaý bazaryndaky şu maşyn bilen gyzyklanýaryn 👇\n" + carUrl(it) +
@@ -1767,7 +1816,8 @@ function openDetail(id) {
   const it = findItem(id); if (!it) return;
   ev("view", it.code);
   /* 02.12: goşmaça suratlar (auksion saýty / katalog) - galanlary WhatsApp arkaly */
-  const gal = it.src === "auc"
+  const gal = it.cop ? Array.from({length:Math.max(1, it.xp)}, (_, i) => "/p/" + encodeURIComponent(it.code) + "/" + i + ".jpg")
+    : it.src === "auc"
     ? (() => { const real = it.x.concat(Array.from({length:it.xp}, (_, i) => "/p/" + encodeURIComponent(it.code) + "/" + i + ".jpg")), cat = it.full || it.cardImg || thumbOf(it);
         return [cat].concat(real); })()
     : (it.photos && it.photos.length ? it.photos : [it.full || thumbOf(it)]);
@@ -1775,12 +1825,15 @@ function openDetail(id) {
   const fav = FAV.has(it.id);
   let mid = "";
   if (it.src === "auc") {
-    const s = status(it.time);
-    mid += '<div class="cdown"><div class="ic st-' + s.c + '">' + ic("clock") + '</div><div><b>' + fmtDate(DB.date) + ', ' + esc(it.time) + '</b>' +
-      '<span class="pill st-' + s.c + '" data-t="' + esc(it.time) + '" style="display:inline-block;margin-top:4px">' + s.txt + '</span></div></div>' +
-      '<div class="spec">' + row("Auksion", it.auc) + row("Ýeri", "📍 " + locOf(it.branch, true)) + row("Ýyl", it.y) + row("Sene", fmtDate(DB.date)) +
-      row("Sagat", it.time + " Dubaý · " + tmTime(it.time) + " TM") + row("Kod", it.code) + '</div>' +
-      '<div class="warn">' + ic("alert") + '<div>' + (isStale() ? '<b>Bu auksion gutardy.</b> ' : '') + 'Baha auksionyň <b>başlangyç</b> bahasy — maşynyň satylýan bahasy däl. Oýunda baha ýokarlanýar.</div></div>';
+    const s = status(it.time, false, it.date), dd = fmtDate(it.date || DB.date);
+    mid += '<div class="cdown"><div class="ic st-' + s.c + '">' + ic("clock") + '</div><div><b>' + dd + ', ' + esc(it.time) + '</b>' +
+      '<span class="pill st-' + s.c + '" data-t="' + esc(it.time) + '"' + (it.date ? ' data-d="' + esc(it.date) + '"' : "") + ' style="display:inline-block;margin-top:4px">' + s.txt + '</span></div></div>' +
+      '<div class="spec">' + row("Auksion", it.auc) + row("Ýeri", "📍 " + locOf(it.branch, true)) + row("Ýyl", it.y) + row("Sene", dd) +
+      row("Sagat", it.time + " Dubaý · " + tmTime(it.time) + " TM") +
+      (it.cop ? row("Probeg", it.km ? nf(it.km) + " km" : "") + row("Zeper", it.dm) + row("Goşmaça zeper", it.d2 !== it.dm ? it.d2 : "") : "") +
+      row("Kod", it.code) + '</div>' +
+      (it.cop ? '<div class="warn">' + ic("alert") + '<div>' + '<b>Copart — onlaýn auksion.</b> Copart başlangyç bahany görkezmeýär, baha auksionda kesgitlenýär. Maşynlaryň köpüsi urlan (salvage) — zeperine serediň.</div></div>' :
+      '<div class="warn">' + ic("alert") + '<div>' + (isStale() ? '<b>Bu auksion gutardy.</b> ' : '') + 'Baha auksionyň <b>başlangyç</b> bahasy — maşynyň satylýan bahasy däl. Oýunda baha ýokarlanýar.</div></div>');
   } else {
     /* 10.12 (Erkin): TMCars ýaly tertipli plitkalar, TEK stilinde */
     const mt = (icn, val, lbl, cls) => val ? '<div class="mt' + (cls ? " " + cls : "") + '">' + ic(icn) + '<div class="t"><b>' + esc(val) + '</b><small>' + lbl + '</small></div></div>' : "";
@@ -1811,15 +1864,15 @@ function openDetail(id) {
       (gal.length > 1 ? '<button class="sarr l" data-sa="-1" aria-label="Öňki">‹</button><button class="sarr r" data-sa="1" aria-label="Indiki">›</button><span class="scnt" id="dCnt">1 / ' + gal.length + '</span>' : '') + '</div>' +
     (gal.length > 1 ? '<div class="gal" id="dGal">' + gal.map((p, i) => '<img data-pi="' + i + '" loading="lazy"' + (i ? '' : ' class="on"') + ' src="' + esc(p) + '" alt="">').join("") + '</div>' : "") +
     '<div class="dbody"><div class="badges">' +
-      (it.src === "auc" ? '<span class="bdg2 acc">' + ic("gavel") + 'Dubaý auksion</span><span class="bdg2">' + esc(it.short) + '</span>'
+      (it.src === "auc" ? '<span class="bdg2 acc">' + ic("gavel") + (it.cop ? 'Dubaý Copart' : 'Dubaý auksion') + '</span><span class="bdg2">' + esc(it.short) + '</span>'
                         : '<span class="bdg2 acc">' + ic("store") + 'Dubaý bazary</span>' + (it.status === "Satyldy" ? '<span class="bdg2" style="color:#FF5A64">Satyldy</span>' : "")) +
     '</div>' + (it.src !== "auc" ? '<div class="mhead"><div class="dtitle">' + esc(it.b + " " + it.m + (it.trim ? " " + it.trim : "")) + ', ' + it.y + '</div>' +
       '<div class="pr">' + (it.usd ? '$' + nf(it.usd) + '<small>' + nf(it.aed) + ' AED</small>' : 'Baha soraň') + '</div>' +
       '<div class="meta"><span>' + ic("pin") + 'BAE</span>' + (it.addedAt ? '<span>' + ic("cal") + mDate(it.addedAt) + '</span>' : '') + (it.vw >= 30 ? '<span>' + ic("eye") + nf(it.vw) + '</span>' : '') + '</div></div>' +
       '<div class="pinfo">' + ic("dollar") + '<div><b>Baha — Dubaýdaky bahasy</b><span>Ýol we gümrük aýratyn hasaplanýar. Aşgabada çenli doly bahasyny ýazyp bereris.</span></div></div>'
       : '<div><div class="dyr">' + it.y + '</div><div class="dtitle">' + esc(it.b + " " + it.m) + '</div></div>') +
-    (it.src !== "auc" ? '' : '<div class="pricebox"><div class="lbl">' + (it.src === "auc" ? "Başlangyç baha" : "Bahasy") + '</div>' +
-      (it.usd ? '<div class="big">$' + nf(it.usd) + '</div><div class="aed">' + nf(it.aed) + ' AED</div>'
+    (it.src !== "auc" ? '' : '<div class="pricebox"><div class="lbl">' + (it.cop ? "Baha" : it.src === "auc" ? "Başlangyç baha" : "Bahasy") + '</div>' +
+      (it.cop && !it.usd ? '<div class="big" style="font-size:24px">Onlaýn auksion</div><div class="aed">Baha auksionda kesgitlenýär</div>' : it.usd ? '<div class="big">$' + nf(it.usd) + '</div><div class="aed">' + nf(it.aed) + ' AED</div>'
               : '<div class="big" style="color:var(--good);font-size:24px">Başlangyç baha ýok</div><div class="aed">Auksion 0 AED-den başlaýar</div>') + '</div>') +
     (it.src === "auc" && VINS && VINS[it.code] ? vinBox(it, VINS[it.code]) : '') +
     /* 02.12 (Erkin): düwme ýokarda - ekrany süýşürmezden görünsin */
@@ -1844,7 +1897,7 @@ function openDetail(id) {
   $("#dShare").onclick = async () => {
     const url = carUrl(it); /* 16.12: bazar maşyny hem /c/ - WhatsApp-da öz suraty çyksyn */
     const title = it.y + " " + it.b + " " + it.m;
-    const txt = title + " · " + (it.src === "auc" ? trR("Dubaý auksion") + ", " + fmtDate(DB.date) + " " + it.time : trR("Dubaý bazary")) + "\nTEK Auto Market";
+    const txt = title + " · " + (it.src === "auc" ? trR(it.cop ? "Dubaý Copart" : "Dubaý auksion") + ", " + fmtDate(it.date || DB.date) + " " + it.time : trR("Dubaý bazary")) + "\nTEK Auto Market";
     try { if (navigator.share) { await navigator.share({title, text:txt, url}); return; } } catch (e) { return; }
     try { await navigator.clipboard.writeText(txt + "\n" + url); $("#dShare").innerHTML = ic("check"); toast("Ssylka göçürildi — islän ýeriňize goýuň"); } catch (e) {}
   };
@@ -1858,7 +1911,7 @@ function openFilter(focus) {
   if (focus === "b") setTimeout(() => { const el = $("#fsB"); if (el) el.scrollIntoView({block:"start"}); }, 60);
 }
 function renderFilter(keepFind) {
-  const list = ITEMS[S.src];
+  const list = curList();
   const f = $("#filter");
   const n = filt(list, DF, S.q).length;
   const years = [...new Set(list.map(x => x.y))].filter(Boolean).sort((a, b) => b - a);
@@ -2675,7 +2728,7 @@ function lev(a, b) {
   return p[b.length];
 }
 function sugData() {
-  const list = ITEMS[S.src] || [], bc = {}, mc = {};
+  const list = curList(), bc = {}, mc = {};
   list.forEach(x => { bc[x.b] = (bc[x.b] || 0) + 1; const m = mb(x); if (m) { const k = x.b + "|" + m; mc[k] = (mc[k] || 0) + 1; } });
   return {bc, mc};
 }
@@ -2854,6 +2907,7 @@ const withTassyk = d => fetch("/api/surat_tassyk").then(r => r.json()).then(t =>
 Promise.all([fetch("data.json").then(r => r.json()).then(withTassyk), loadMkt(), loadVins()]).then(([d]) => {
   DB = Object.assign({rate:3.67, repo:""}, d);
   ITEMS.auc = (d.cars || []).map(fromAuc);
+  ITEMS.cop = (d.cop || []).map(fromCop);
   buildMkt();
   addEventListener("hashchange", () => { if (location.hash === "#admin") openAdmin(); else if (ADM) closeAdmin(); });
   if (location.hash === "#admin") { openAdmin(); return; }

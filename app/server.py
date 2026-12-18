@@ -21,6 +21,8 @@ def cars_by_code():
         if _cache["mt"] != mt:
             d = json.load(open(p, encoding="utf-8"))
             _cache["cars"] = {c.get("k"): dict(c, _date=d.get("date", "")) for c in d.get("cars", [])}
+            for c in d.get("cop") or []:          # 18.12: Dubaý Copart (öz auksion senesi bilen)
+                _cache["cars"].setdefault(c.get("k"), dict(c, _date=c.get("d", "")))
             _cache["mt"] = mt
     except Exception:
         pass
@@ -54,7 +56,7 @@ def og_page(code):
     if c:
         d = c.get("_date", "")
         dd = d[6:8] + "." + d[4:6] + "." + d[0:4] if len(d) == 8 else ""
-        title = "%s %s %s · Dubaý auksion" % (c.get("y", ""), c.get("b", ""), c.get("m", ""))
+        title = "%s %s %s · %s" % (c.get("y", ""), c.get("b", ""), c.get("m", ""), "Dubaý Copart" if str(c.get("k", "")).startswith("C") else "Dubaý auksion")
         desc = "%s · %s %s · TEK Auto Market" % (c.get("a", ""), dd, c.get("t", ""))
         img = SITE + "/" + c["th"] if c.get("th") else SITE + "/icon-512.png"
     elif _m_car(code):
@@ -880,7 +882,7 @@ def live_arassala():
             except Exception:
                 return
             gerek = set()
-            for c in d.get("cars", []):
+            for c in d.get("cars", []) + (d.get("cop") or []):
                 for kk in ("th", "tw"):
                     if c.get(kk):
                         gerek.add(os.path.basename(c[kk]))
