@@ -801,7 +801,11 @@ body.adm-as-on{padding-top:calc(44px + env(safe-area-inset-top,0px))}
 .zjg input{width:18px;height:18px}
 .zk textarea.inp{height:80px;padding:10px 12px;width:100%;box-sizing:border-box}
 .zk .fld .inp{width:100%;box-sizing:border-box}
-.zk input.inp,.zk select.inp{height:48px;padding:0 12px;border-radius:12px}.zk textarea.inp{font:600 15px var(--body);border-radius:12px}
+.zk input.inp,.zk select.inp{height:48px;padding:0 12px;border-radius:12px}.zk .zsr input.inp{padding-left:42px}
+body.admon #nyWrap{display:none}
+.pquick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.pquick button{height:56px;border-radius:16px;background:linear-gradient(135deg,#00AEEF,#0084c2);color:#0A0A0C;font:800 15px var(--display);display:flex;align-items:center;justify-content:center;gap:8px}
+.pquick button+button{background:var(--surface);border:1px solid var(--line);color:var(--fg)}.pquick .i{width:22px;height:22px}.zk textarea.inp{font:600 15px var(--body);border-radius:12px}
 </style>
 </head>
 <body>
@@ -1723,9 +1727,11 @@ function profTiles(me) {
   const t0 = ((STATS && STATS.days) || [])[0] || {};
   const pt = (go, icn, n, b, sm, cls) => '<button class="ptile' + (cls ? " " + cls : "") + '" data-go="' + go + '">' + ic(icn) + (n !== "" ? '<span class="n' + (go === "wait" && n ? " w" : "") + '">' + n + '</span>' : '') + '<div><b>' + b + '</b><small>' + sm + '</small></div></button>';
   return '<div class="phead"><div class="av">' + esc(String(me.name || me.login || "A").trim().charAt(0).toUpperCase()) + '</div><div><b>' + esc(me.name || me.login || "") + '</b>' +
-    '<small>login: ' + esc(me.login || "admin") + '</small><span class="pill">' + esc(ROLE_TK[me.role] || "Admin") + '</span></div></div>' + muhTiles() +
+    '<small>login: ' + esc(me.login || "admin") + '</small><span class="pill">' + esc(ROLE_TK[me.role] || "Admin") + '</span></div></div>' + /* 18.12 (Erkin: «Mişa/Çary gözi bilen»): iň köp edilýän iki iş ýokarda - täze zakaz we täze maşyn */
+    '<div class="pquick"><button data-go="zknew">' + ic("add") + '<span>Täze zakaz</span></button><button data-go="new">' + ic("car") + '<span>Maşyn goş</span></button></div>' +
+    muhTiles() +
     '<div style="font:800 13px var(--display);color:var(--muted);margin:2px 4px 8px">Maşynlar</div>' +
-    '<div class="ptiles"><button class="ptile big" data-go="new">' + ic("add") + '<div><b>Maşyn goş</b><small>Dubaý bazaryna täze bildiriş</small></div></button>' +
+    '<div class="ptiles">' +
     pt("sale", "car", sale, "Dubaý bazary", "satuwda") + pt("wait", "clock", wait, "Barlagda", isAdm() ? "tassyklamaly" : "Admin barlaýar") +
     (isAdm() ? pt("track", "pin", "", "Müşderi maşynlary", "treking") + pt("stats", "grid", t0.wa != null ? t0.wa : "", "Statistika", "şu gün WhatsApp") +
       pt("users", "user", USERS && USERS.length ? USERS.length : "", "Ulanyjylar", "işgär / müşderi") +
@@ -1739,8 +1745,8 @@ function muhTiles() {
   const P = PANEL && PANEL.ok ? PANEL : null, B = P ? (P.bolum || []) : [], fm = n => nf(+n).replace(/,/g, " ");
   const t = (attr, icn, n, h, sm, w) => '<button class="ptile" ' + attr + '>' + ic(icn) + (n !== "" ? '<span class="n' + (w ? " w" : "") + '">' + n + '</span>' : '') + '<div><b>' + h + '</b><small>' + sm + '</small></div></button>';
   const z = ZKS || {}, k = (P && P.kassa) || {}, f = (P && P.faktura) || {};
-  let h = t('data-go="zk"', "list", z.men || z.acyk || "", "Zakazlar", z.acyk != null ? (z.men ? "meniňki " + z.men + " · " : "") + z.acyk + " açyk" : "müşderi islegleri");
-  if (B.includes("kassa")) h += t('data-muh="' + (P.rol === "kassir" ? "kassam" : "kassa") + '"', "dollar", "", esc(k.ady || "Kassa"), k.aed != null ? fm(k.aed) + " AED" : "ýazgy · geçirim");
+  let h = t('data-go="zk"', "list", z.men || z.acyk || "", zT("Zakazlar"), z.acyk != null ? (z.men ? zT("meniňki") + " " + z.men + " · " : "") + z.acyk + " " + zT("açyk") : zT("müşderi islegleri"));
+  if (B.includes("kassa")) h += t('data-muh="' + (P.rol === "kassir" ? "kassam" : "kassa") + '"', "dollar", "", esc(zT(k.ady || "Kassa")), k.aed != null ? fm(k.aed) + " AED" : zT("ýazgy · geçirim"));
   if (B.includes("faktura")) h += t('data-muh="faktura"', "note", f.garas || "", "Fakturalar", f.garas ? "garaşýar" : "hemmesi", f.garas);
   if (B.includes("hasabat")) h += t('data-muh="hasabat"', "grid", "", "Hasabatlar", "gazanç · borçlar");
   const err = PANEL && !PANEL.ok && PANEL.err !== "baglanmadyk" ? '<div style="color:var(--muted);font-size:12.5px;margin:-6px 4px 12px">Bugalteriýa: ' + esc(PANEL.err || "açylmady") + '</div>' : '';
@@ -1757,6 +1763,15 @@ async function openMuh(b, el) {
 }
 /* ===== 18.12: ZAKAZLAR (Erkin: «pul bilen baglanyşyksyz zatlar TEK Auto-da bolsun») =====
    Muhasebe programmasyndan göçürildi. Serwer: /api/zk/* (server.py + zakaz.py). Diňe işgär/admin. */
+Object.assign(RU, {"Zapças sanawy": "Список запчастей", "Sanaw": "Список", "Taryh": "История", "Täze zakaz": "Новый заказ", "Açyk": "Открытые", "Meniňki": "Мои", "Hemmesi": "Все", "Maşyn": "Машина", "Zapças": "Запчасти", "Başga": "Другое",
+  "gün öň": "дн. назад", "şu gün": "сегодня", "gün": "дн.", "meniňki": "мои", "açyk": "открытых", "köne": "старых", "müşderi islegleri": "заявки клиентов", "Iş": "Работа", "Maşynlar": "Машины",
+  "Gözle: Z-0001, at, Camry, VIN…": "Поиск: Z-0001, имя, Camry, VIN…", "Surat goş": "Добавить фото", "Zakazy pozmak": "Удалить заказ", "Zakazlar": "Заказы", "Maşyn goş": "Добавить машину", "Hakykatdanam?": "Точно?",
+  "Ady ýa telefony — bazada bar bolsa çykar": "Имя или телефон — если есть в базе, появится", "Tapgyr": "Этап", "Bellik goşuldy": "Заметка добавлена", "Surat pozuldy": "Фото удалено",
+  "Pozuldy": "Удалено", "Müşderiniň ady hökman": "Имя клиента обязательно", "Ýüklenýär…": "Загружается…", "Ähli kassalar": "Все кассы", "Fakturalar": "Счета", "garaşýar": "ожидает",
+  "hemmesi": "все", "Hasabatlar": "Отчёты", "gazanç · borçlar": "прибыль · долги", "ýazgy · geçirim": "запись · перевод", "Kassa": "Касса", "Ýatda saklandy": "Сохранено",
+  "pozulsynmy? Yzyna gaýtaryp bolmaýar": "удалить? Отменить нельзя", "Goşmak: her setirde bir zat": "Добавить: каждая строка — одна позиция", "Bellik goş": "Добавить заметку",
+  "Düşündiriş": "Описание", "birnäçe saýlap bolýar": "можно выбрать несколько", "Ählisini görkez": "Показать все", "Müşderi": "Клиент", "Bugalteriýa": "Бухгалтерия"});
+const zT = s => trR(s);
 let ZKM = null, ZKG = "acyk", ZKA = "", ZKL = null, ZKZ = null, ZKF = null, ZKS = null;
 const zkD = s => s ? String(s).slice(8, 10) + "." + String(s).slice(5, 7) + "." + String(s).slice(0, 4) : "";
 const zkTxt = s => '<span data-ni>' + esc(s || "") + '</span>';
@@ -1774,25 +1789,25 @@ async function zkOpen(g) {
 function zkCard(z) {
   const st = z.setir_sany ? ' · ☑ ' + z.setir_tayyar + '/' + z.setir_sany : '', sr = z.surat_sany ? ' · 📷 ' + z.surat_sany : '';
   return '<button class="zkc ' + (z.renk || "") + (z.yapyk ? " yp" : "") + '" data-zk="' + z.id + '">' +
-    '<div class="zt"><span>' + esc(z.no) + ' · ' + (ZKM.ikon[z.gornus] || "") + ' ' + esc(z.gornus) + '</span>' +
-      (z.renk ? '<span class="zw">⚠ ' + z.gun + ' gün</span>' : '<span>' + (z.gun ? z.gun + ' gün öň' : 'şu gün') + '</span>') + '</div>' +
+    '<div class="zt"><span>' + esc(z.no) + ' · ' + (ZKM.ikon[z.gornus] || "") + ' ' + esc(zT(z.gornus)) + '</span>' +
+      (z.renk ? '<span class="zw">⚠ ' + z.gun + ' ' + zT("gün") + '</span>' : '<span>' + (z.gun ? z.gun + ' ' + zT("gün öň") : zT("şu gün")) + '</span>') + '</div>' +
     '<b>' + zkTxt(z.isleg || z.musderi) + '</b>' +
     (z.isleg ? '<div class="zm">👤 ' + zkTxt(z.musderi) + '</div>' : '') +
-    '<div class="zr"><span class="zp' + (z.garas ? " g" : z.yapyk ? " y" : "") + '">' + esc(z.tapgyr) + '</span>' +
-      (z.jogapkar ? '<span class="zj">' + zkTxt(z.jg && z.jg.includes("hemme") ? "Hemmämiz" : z.jogapkar) + '</span>' : '') + '</div>' +
-    ((z.etmeli || z.garas || z.mohlet_gecdi || st || sr) ? '<div class="ze">' + (z.mohlet_gecdi ? '<span class="zw">⏰ möhlet geçdi</span> ' : '') +
-      esc(z.etmeli ? "→ " + z.etmeli : z.garas || "") + st + sr + '</div>' : '') + '</button>';
+    '<div class="zr"><span class="zp' + (z.garas ? " g" : z.yapyk ? " y" : "") + '">' + esc(zT(z.tapgyr)) + '</span>' +
+      (z.jogapkar ? '<span class="zj">' + (z.jg && z.jg.includes("hemme") ? esc(zT("Hemmämiz")) : zkTxt(z.jogapkar)) + '</span>' : '') + '</div>' +
+    ((z.etmeli || z.garas || z.mohlet_gecdi || st || sr) ? '<div class="ze">' + (z.mohlet_gecdi ? '<span class="zw">⏰ ' + zT("möhlet geçdi") + '</span> ' : '') +
+      esc(z.etmeli ? "→ " + zT(z.etmeli) : zT(z.garas || "")) + st + sr + '</div>' : '') + '</button>';
 }
 function zkList() {
   const v = $("#view"), L = ZKL || {liste: []}, s = ZKS || {};
-  const tabs = [["acyk", "Açyk", s.acyk], ["men", "Meniňki", s.men], ["hemme", "Hemmesi"]].concat(Object.keys(ZKM.tapgyr).map(k => [k, (ZKM.ikon[k] || "") + " " + k]));
+  const tabs = [["acyk", "Açyk", s.acyk], ["men", "Meniňki", s.men], ["hemme", "Hemmesi"]].concat(Object.keys(ZKM.tapgyr).map(k => [k, (ZKM.ikon[k] || "") + " " + zT(k)]));
   v.innerHTML = admBar("Zakazlar", true) + '<div class="adm zk">' +
     '<div class="zkh"><button class="abtn" id="zkNew">' + ic("add") + 'Täze zakaz</button></div>' +
-    '<div class="zch">' + tabs.map(t => '<button class="' + (ZKG === t[0] ? "on" : "") + '" data-g="' + t[0] + '">' + esc(t[1]) + (t[2] != null ? ' <i>' + t[2] + '</i>' : '') + '</button>').join("") + '</div>' +
-    '<div class="zsr">' + ic("search") + '<input class="inp" id="zkQ" placeholder="Gözle: Z-0001, at, Camry, VIN…" value="' + esc(ZKA) + '" enterkeyhint="search"></div>' +
+    '<div class="zch">' + tabs.map(t => '<button class="' + (ZKG === t[0] ? "on" : "") + '" data-g="' + t[0] + '">' + esc(zT(t[1])) + (t[2] != null ? ' <i>' + t[2] + '</i>' : '') + '</button>').join("") + '</div>' +
+    '<div class="zsr">' + ic("search") + '<input class="inp" id="zkQ" placeholder="' + esc(zT("Gözle: Z-0001, at, Camry, VIN…")) + '" value="' + esc(ZKA) + '" enterkeyhint="search"></div>' +
     (L.liste.length ? L.liste.map(zkCard).join("") : '<div class="empty" style="padding:30px 10px">' + (ZKG === "men" ? "Saňa berlen açyk iş ýok" : ZKG === "acyk" ? "Biziň elimizde açyk iş ýok" : "Zakaz ýok") + '</div>') +
-    (L.garas && L.garas.length ? '<h3 class="zh3">Garaşylýar · ' + L.garas.length + '</h3><div class="zsm">Bular açyk däl — top müşderide ýa ýolda</div>' + L.garas.map(zkCard).join("") : '') +
-    (L.yapyk && L.yapyk.length ? '<h3 class="zh3">Ýapylanlar · ' + L.yapyk.length + '</h3>' + L.yapyk.map(zkCard).join("") : '') +
+    (L.garas && L.garas.length ? '<h3 class="zh3">' + zT("Garaşylýar") + ' · ' + L.garas.length + '</h3><div class="zsm">Bular açyk däl — top müşderide ýa ýolda</div>' + L.garas.map(zkCard).join("") : '') +
+    (L.yapyk && L.yapyk.length ? '<h3 class="zh3">' + zT("Ýapylanlar") + ' · ' + L.yapyk.length + '</h3>' + L.yapyk.map(zkCard).join("") : '') +
     '</div>';
   $("#aBack").onclick = closeAdmin;
   $("#zkNew").onclick = () => zkFormOpen(null);
@@ -1812,46 +1827,46 @@ function zkOne() {
   const st = z.setirler || [], ty = st.filter(s => s.tayyar).length;
   const tic = {tapgyr: "🔄", bellik: "💬", doretdi: "🆕", surat: "📷", sanaw: "☑"};
   v.innerHTML = admBar(z.no, true) + '<div class="adm zk">' +
-    '<div class="zv ' + (z.renk || "") + '"><div class="zt"><span>' + esc(z.no) + ' · ' + (ZKM.ikon[z.gornus] || "") + ' ' + esc(z.gornus) + '</span><button class="abtn ghost sm" id="zkEd">✎ Düzet</button></div>' +
+    '<div class="zv ' + (z.renk || "") + '"><div class="zt"><span>' + esc(z.no) + ' · ' + (ZKM.ikon[z.gornus] || "") + ' ' + esc(zT(z.gornus)) + '</span><button class="abtn ghost sm" id="zkEd">✎ ' + zT("Düzet") + '</button></div>' +
       '<h2>' + zkTxt(z.isleg || z.musderi) + '</h2>' + (z.isleg ? '<div class="zm">👤 ' + zkTxt(z.musderi) + '</div>' : '') +
-      '<div class="zr"><span class="zp' + (z.garas ? " g" : z.yapyk ? " y" : "") + '">' + esc(z.tapgyr) + '</span>' + (z.garas ? '<span class="zsm">' + esc(z.garas) + '</span>' : '') + '</div>' +
-      (z.renk ? '<div class="zw" style="margin-top:8px">⚠ ' + z.gun + ' gün hereket ýok</div>' : '') + '</div>' +
-    (z.indiki ? '<button class="abtn zind" data-tp="' + esc(z.indiki) + '">→ Indiki: ' + esc(z.indiki) + '</button>' : '') +
+      '<div class="zr"><span class="zp' + (z.garas ? " g" : z.yapyk ? " y" : "") + '">' + esc(zT(z.tapgyr)) + '</span>' + (z.garas ? '<span class="zsm">' + esc(zT(z.garas)) + '</span>' : '') + '</div>' +
+      (z.renk ? '<div class="zw" style="margin-top:8px">⚠ ' + z.gun + ' ' + zT("gün hereket ýok") + '</div>' : '') + '</div>' +
+    (z.indiki ? '<button class="abtn zind" data-tp="' + esc(z.indiki) + '">→ ' + zT("Indiki") + ': ' + esc(zT(z.indiki)) + '</button>' : '') +
     '<div class="zsm" style="margin:14px 2px 8px">Tapgyr (status) — üýtgetmek üçin bas</div><div class="zst">' +
-      tl.map((t, i) => '<button data-tp="' + esc(t) + '" class="' + (t === z.tapgyr ? "on" : i < ti ? "gc" : "") + '"' + (t === z.tapgyr ? " disabled" : "") + '>' + (i < ti ? "✓ " : (i + 1) + ". ") + esc(t) + '</button>').join("") +
-      son.map(t => '<button data-tp="' + esc(t) + '" data-cf="1" class="sn' + (t === z.tapgyr ? " on" : "") + '"' + (t === z.tapgyr ? " disabled" : "") + '>✕ ' + esc(t) + '</button>').join("") + '</div>' +
+      tl.map((t, i) => '<button data-tp="' + esc(t) + '" class="' + (t === z.tapgyr ? "on" : i < ti ? "gc" : "") + '"' + (t === z.tapgyr ? " disabled" : "") + '>' + (i < ti ? "✓ " : (i + 1) + ". ") + esc(zT(t)) + '</button>').join("") +
+      son.map(t => '<button data-tp="' + esc(t) + '" data-cf="1" class="sn' + (t === z.tapgyr ? " on" : "") + '"' + (t === z.tapgyr ? " disabled" : "") + '>✕ ' + esc(zT(t)) + '</button>').join("") + '</div>' +
     '<div class="zinf">' +
-      row("Jogapkär", zkTxt(z.jg && z.jg.includes("hemme") ? "Hemmämiz" : (z.jogapkar || "—"))) +
-      row("Möhlet", z.mohlet ? zkD(z.mohlet) + (z.mohlet_gecdi ? ' <span class="zw">· möhlet geçdi</span>' : '') : "—") +
+      row("Jogapkär", z.jg && z.jg.includes("hemme") ? esc(zT("Hemmämiz")) : zkTxt(z.jogapkar || "—")) +
+      row("Möhlet", z.mohlet ? zkD(z.mohlet) + (z.mohlet_gecdi ? ' <span class="zw">· ' + zT("möhlet geçdi") + '</span>' : '') : "—") +
       row("Telefon", z.telefon ? '<a href="tel:' + esc(z.telefon.replace(/[^\d+]/g, "")) + '" data-ni>' + esc(z.telefon) + '</a>' : "—") +
       row("Kanal", z.kanal ? zkTxt(z.kanal + (z.arkaly ? " · " + z.arkaly : "")) : "—") +
       row("Býujet", z.byujet && zkTxt(z.byujet)) + row("Lot", z.lot && zkTxt(z.lot)) + row("VIN", z.vin && zkTxt(z.vin)) +
       (ZKM.admin ? row("Müşderi karty", z.musderi_kod && zkTxt(z.musderi_kod)) + row("Maşyn karty", z.masyn_kod && zkTxt(z.masyn_kod)) : '') +
       (z.bellik ? '<div class="zbel"><span>Bellik</span><b data-ni>' + esc(z.bellik).replace(/\n/g, "<br>") + '</b></div>' : '') + '</div>' +
-    '<h3 class="zh3">☑ ' + (z.gornus === "Zapças" ? "Zapças sanawy" : "Sanaw") + (st.length ? ' <i>' + ty + '/' + st.length + '</i>' : '') + '</h3>' +
+    '<h3 class="zh3">☑ ' + zT(z.gornus === "Zapças" ? "Zapças sanawy" : "Sanaw") + (st.length ? ' <i>' + ty + '/' + st.length + '</i>' : '') + '</h3>' +
       (st.length ? '<div class="zbar"><i style="width:' + Math.round(100 * ty / st.length) + '%"></i></div>' : '') +
       st.map(s => '<div class="zse' + (s.tayyar ? " ok" : "") + '"><button class="zck" data-sb="' + s.id + '">' + (s.tayyar ? "✓" : "") + '</button>' +
         '<button class="zsa" data-se="' + s.id + '"><b data-ni>' + esc(s.ady) + (s.mukdar > 1 ? ' ×' + s.mukdar : '') + '</b>' +
         (s.kod ? '<small data-ni>' + esc(s.kod) + '</small>' : '') + (s.bellik ? '<small data-ni>💬 ' + esc(s.bellik) + '</small>' : '') +
         (s.tayyar ? '<small>✓ ' + esc(s.tayyar_kim) + ' · ' + zkD(s.tayyar_wagt) + '</small>' : '') + '</button></div>' +
         '<div class="zsf" id="zsf' + s.id + '" hidden><div class="f2"><input class="inp" id="sA' + s.id + '" value="' + esc(s.ady) + '"><input class="inp" id="sM' + s.id + '" type="number" min="1" value="' + s.mukdar + '" style="max-width:90px"></div>' +
-        '<input class="inp" id="sK' + s.id + '" value="' + esc(s.kod || "") + '" placeholder="Kod (OEM / part №)"><textarea class="inp" id="sB' + s.id + '" placeholder="Düşündiriş…">' + esc(s.bellik || "") + '</textarea>' +
+        '<input class="inp" id="sK' + s.id + '" value="' + esc(s.kod || "") + '" placeholder="Kod (OEM / part №)"><textarea class="inp" id="sB' + s.id + '" placeholder="' + esc(zT("Düşündiriş")) + '…">' + esc(s.bellik || "") + '</textarea>' +
         '<div class="arow2" style="margin:6px 0"><button class="abtn sm" data-ss="' + s.id + '">Sakla</button><button class="abtn danger sm" data-sx="' + s.id + '">Aýyr</button></div></div>').join("") +
-      '<div class="zadd"><textarea class="inp" id="zkSt" placeholder="Goşmak: her setirde bir zat&#10;Öň far&#10;2x Bamper"></textarea><button class="abtn sm" id="zkStG">Goş</button></div>' +
-    '<h3 class="zh3">📷 Suratlar' + ((z.suratlar || []).length ? ' <i>' + z.suratlar.length + '</i>' : '') + '</h3><div class="zph">' +
+      '<div class="zadd"><textarea class="inp" id="zkSt" placeholder="' + esc(zT("Goşmak: her setirde bir zat")) + '&#10;Öň far&#10;2x Bamper"></textarea><button class="abtn sm" id="zkStG">Goş</button></div>' +
+    '<h3 class="zh3">📷 ' + zT("Suratlar") + ((z.suratlar || []).length ? ' <i>' + z.suratlar.length + '</i>' : '') + '</h3><div class="zph">' +
       (z.suratlar || []).map(s => '<div><a href="/zs/' + esc(s.fayl) + '" target="_blank" rel="noopener"><img src="/zs/' + esc(s.fayl) + '" loading="lazy" alt=""></a><small data-ni>' + esc(s.ulanyjy || "") + ' · ' + zkD(s.wagt) + '</small>' +
         ((ZKM.admin || ZKM.men === "u:" + s.ulanyjy_id) ? '<button class="zpx" data-px="' + s.id + '" aria-label="Poz">✕</button>' : '') + '</div>').join("") +
       '<label class="zpa">' + ic("cam") + '<span id="zkPt">Surat goş</span><input type="file" accept="image/*" multiple id="zkPf" hidden></label></div>' +
-    '<h3 class="zh3">Taryh <i>' + T.length + '</i></h3>' +
-      '<div class="zadd"><textarea class="inp" id="zkBl" placeholder="Bellik goş…"></textarea><button class="abtn sm" id="zkBlG">Goş</button></div>' +
+    '<h3 class="zh3">' + zT("Taryh") + ' <i>' + T.length + '</i></h3>' +
+      '<div class="zadd"><textarea class="inp" id="zkBl" placeholder="' + esc(zT("Bellik goş")) + '…"></textarea><button class="abtn sm" id="zkBlG">Goş</button></div>' +
       '<div class="ztr" id="zkTr">' + T.map((t, i) => '<div class="' + (i > 2 ? "gz" : "") + '"><small>' + zkD(t.wagt) + ' ' + esc((t.wagt || "").slice(11, 16)) + ' · <b data-ni>' + esc(t.ulanyjy || "") + '</b></small><p data-ni>' + (tic[t.gornus] || "✎") + ' ' + esc(t.tekst || "") + '</p></div>').join("") + '</div>' +
-      (T.length > 3 ? '<button class="abtn ghost sm" id="zkTa" style="width:100%">Ählisini görkez (' + (T.length - 3) + ')</button>' : '') +
+      (T.length > 3 ? '<button class="abtn ghost sm" id="zkTa" style="width:100%">' + zT("Ählisini görkez") + ' (' + (T.length - 3) + ')</button>' : '') +
     (ZKM.admin ? '<button class="abtn danger" id="zkDel" style="width:100%;margin-top:28px">Zakazy pozmak</button>' : '') + '</div>';
   $("#aBack").onclick = () => zkOpen();
   $("#zkEd").onclick = () => zkFormOpen(z);
   v.querySelectorAll("[data-tp]").forEach(b => b.onclick = () => {
-    if (b.dataset.cf && !b.dataset.c2) { b.dataset.c2 = "1"; b.textContent = b.dataset.tp + " — hakykatdanam?"; return; }
-    zkDo("/api/zk/tapgyr", {id: z.id, taze: b.dataset.tp}, "Tapgyr: " + b.dataset.tp);
+    if (b.dataset.cf && !b.dataset.c2) { b.dataset.c2 = "1"; b.textContent = zT(b.dataset.tp) + " — " + zT("Hakykatdanam?"); return; }
+    zkDo("/api/zk/tapgyr", {id: z.id, taze: b.dataset.tp}, zT("Tapgyr") + ": " + zT(b.dataset.tp));
   });
   v.querySelectorAll("[data-sb]").forEach(b => b.onclick = () => zkDo("/api/zk/setir_belle", {sid: +b.dataset.sb}));
   v.querySelectorAll("[data-se]").forEach(b => b.onclick = () => { const f = $("#zsf" + b.dataset.se); f.hidden = !f.hidden; });
@@ -1862,14 +1877,14 @@ function zkOne() {
   $("#zkBlG").onclick = () => { const t = $("#zkBl").value.trim(); if (t) zkDo("/api/zk/bellik", {id: z.id, tekst: t}, "Bellik goşuldy"); };
   if ($("#zkTa")) $("#zkTa").onclick = () => { $("#zkTr").classList.add("all"); $("#zkTa").remove(); };
   if ($("#zkDel")) $("#zkDel").onclick = async () => {
-    const b = $("#zkDel"); if (!b.dataset.c2) { b.dataset.c2 = "1"; b.textContent = z.no + " pozulsynmy? Yzyna gaýtaryp bolmaýar"; return; }
+    const b = $("#zkDel"); if (!b.dataset.c2) { b.dataset.c2 = "1"; b.textContent = z.no + " " + zT("pozulsynmy? Yzyna gaýtaryp bolmaýar"); return; }
     try { await api("/api/zk/poz", {id: z.id}); toast("Pozuldy"); zkOpen(); } catch (e) { toast(e.message); }
   };
   $("#zkPf").onchange = async e => {
     const fs = [...e.target.files]; if (!fs.length) return;
     let n = 0;
     for (const f of fs) {
-      $("#zkPt").textContent = "Ýüklenýär… " + (++n) + "/" + fs.length;
+      $("#zkPt").textContent = zT("Ýüklenýär…") + " " + (++n) + "/" + fs.length;
       try {
         const bl = await zkKicelt(f);
         const r = await fetch("/api/zk/surat?id=" + z.id, {method: "POST", headers: {"X-Tek-Token": getTok(), "Content-Type": "image/jpeg"}, body: bl});
@@ -1903,8 +1918,8 @@ function zkForm() {
   const jg = x.jg || [];
   const kan = M.kanallar.map(k => k.ady); if (x.kanal && !kan.includes(x.kanal)) kan.push(x.kanal);
   v.innerHTML = admBar(x.isNew ? "Täze zakaz" : x.no, true) + '<div class="adm zk">' +
-    (x.isNew ? '<div class="zch">' + Object.keys(M.tapgyr).map(k => '<button class="' + (x.gornus === k ? "on" : "") + '" data-gn="' + k + '">' + (M.ikon[k] || "") + ' ' + k + '</button>').join("") + '</div>' : '') +
-    fld("Müşderi *", inp("fMu", x.musderi, "Ady ýa telefony — bazada bar bolsa çykar", 'list="zkMl" autocomplete="off"') +
+    (x.isNew ? '<div class="zch">' + Object.keys(M.tapgyr).map(k => '<button class="' + (x.gornus === k ? "on" : "") + '" data-gn="' + k + '">' + (M.ikon[k] || "") + ' ' + esc(zT(k)) + '</button>').join("") + '</div>' : '') +
+    fld(zT("Müşderi") + " *", inp("fMu", x.musderi, zT("Ady ýa telefony — bazada bar bolsa çykar"), 'list="zkMl" autocomplete="off"') +
       '<datalist id="zkMl">' + M.musderiler.map(m => '<option value="' + esc(m.ady) + '">' + esc(m.tel || "") + '</option>').join("") + '</datalist>') +
     '<div class="f2">' + fld("Telefon", inp("fTe", x.telefon, "+993 6…", 'inputmode="tel"')) +
       fld("Kanal", '<select class="inp" id="fKa"><option value="">—</option>' + kan.map(k => '<option' + (k === x.kanal ? " selected" : "") + '>' + esc(k) + '</option>').join("") + '</select>') + '</div>' +
@@ -1913,9 +1928,9 @@ function zkForm() {
     (x.isNew && x.gornus !== "Maşyn" ? fld("Sanaw (her setirde bir zat)", '<textarea class="inp" id="fSa" placeholder="Öň far&#10;2x Bamper"></textarea>') : '') +
     '<div class="f2">' + fld("Býujet", inp("fBy", x.byujet, "40 000 $")) + fld("Möhlet", inp("fMo", x.mohlet, "", 'type="date"')) + '</div>' +
     '<div class="f2">' + fld("Lot", inp("fLo", x.lot, "")) + fld("VIN", inp("fVi", x.vin, "17 belgi", 'autocapitalize="characters"')) + '</div>' +
-    fld("Jogapkär (birnäçe saýlap bolýar)", '<div class="zjg">' + [{acar: "hemme", ady: "Hemmämiz"}].concat(M.adamlar).map(a =>
+    fld(zT("Jogapkär") + " (" + zT("birnäçe saýlap bolýar") + ")", '<div class="zjg">' + [{acar: "hemme", ady: zT("Hemmämiz")}].concat(M.adamlar.filter(a => !/^huse[yý]in/i.test(a.ady))).map(a =>
       '<label><input type="checkbox" value="' + esc(a.acar) + '"' + (jg.includes(a.acar) ? " checked" : "") + '><span data-ni>' + esc(a.ady) + '</span></label>').join("") + '</div>' +
-      inp("fTa", "", "Täze adam (logini ýok)")) +
+      inp("fTa", "", zT("Täze adam (logini ýok)"))) +
     (M.admin ? '<div class="f2">' + fld("Müşderi karty", inp("fMk", x.musderi_kod, "120.01.0…")) + fld("Maşyn karty", inp("fMs", x.masyn_kod, "153.01.0…")) + '</div>' : '') +
     fld("Bellik", '<textarea class="inp" id="fBe">' + esc(x.bellik || "") + '</textarea>') +
     '<div class="arow2"><button class="abtn" id="fSv" style="flex:1">' + ic("check") + 'Ýatda sakla</button></div></div>';
@@ -1926,7 +1941,7 @@ function zkForm() {
   $("#fMu").onchange = () => { const m = M.musderiler.find(m => m.ady.toLowerCase() === $("#fMu").value.trim().toLowerCase()); if (!m) return;
     if (!$("#fTe").value && m.tel) $("#fTe").value = m.tel; if (!$("#fKa").value && m.kanal) $("#fKa").value = m.kanal; if (!$("#fAr").value && m.arkaly) $("#fAr").value = m.arkaly; arkCh(); };
   $("#fSv").onclick = async () => {
-    const b = zkRead(); if (!b.musderi) return toast("Müşderiniň ady hökman");
+    const b = zkRead(); if (!b.musderi) return toast(zT("Müşderiniň ady hökman"));
     $("#fSv").disabled = true;
     try { const j = await api(x.isNew ? "/api/zk/new" : "/api/zk/edit", b); toast("Ýatda saklandy"); ZKM = null; zkOneOpen(j.id); }
     catch (e) { toast(e.message); $("#fSv").disabled = false; }
@@ -2308,7 +2323,7 @@ function goAdm(t) { ADM_GO = t; if (location.hash !== "#admin") try { history.pu
 function newCar() { AF = {code:"", b:"", m:"", y:"", engine:"", spec:"", trim:"", usd:"", km:"", color:"Ak", loc:LOCS[0], status:"Satuwda", note:"", photos:[], ic:{}, hidden:!isAdm(), isNew:true}; ADM = "form"; renderAdmin(); }
 async function openAdmin() {
   $(".top0").hidden = true; $("#hTools").hidden = true; $(".tabbar").hidden = true;
-  document.body.style.paddingBottom = "0";
+  document.body.style.paddingBottom = "0"; document.body.classList.add("admon");   /* 18.12: admin/zakaz ekranynda täze ýyl kartoçkasy ýer tutmasyn */
   let go = ADM_GO; ADM_GO = "";
   ADM = !getTok() ? "login" : isMkt() ? "dash" : "cab";
   if (ADM !== "dash") return renderAdmin();
@@ -2321,6 +2336,7 @@ async function openAdmin() {
   try {
     if (go === "new") { newCar(); return; }
     if (go === "zk") return zkOpen("acyk");
+    if (go === "zknew") { ZKG = "acyk"; return zkFormOpen(null); }
     if (go === "vin") { if (!VINS) await loadVins(); ADM = "vin"; return renderAdmin(); }
     if (go === "stats") { STATS = await api("/api/admin/stats"); ADM = "stats"; return renderAdmin(); }
     if (go === "teklip") { TEKL = await api("/api/admin/teklip"); ADM = "teklip"; return renderAdmin(); }
@@ -2331,7 +2347,7 @@ async function openAdmin() {
   } catch (e) { toast(e.message); }
 }
 function closeAdmin() {
-  ADM = null; $(".top0").hidden = false; $(".tabbar").hidden = false; document.body.style.paddingBottom = "";
+  ADM = null; $(".top0").hidden = false; $(".tabbar").hidden = false; document.body.style.paddingBottom = ""; document.body.classList.remove("admon");
   if (location.hash === "#admin") history.replaceState(null, "", location.pathname);
   if (asEnd()) { location.reload(); return; }   /* telefonyň «yza» düwmesi bilen çyksa hem müşderi görnüşi ýapylýar */
   loadMkt().then(() => { buildMkt(); render(); });
