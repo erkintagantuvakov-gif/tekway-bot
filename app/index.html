@@ -200,6 +200,7 @@ main{padding-top:16px;padding-bottom:28px}
 .acirc.on .c .i{color:var(--accent-ink)}
 .acirc .c img{width:72%;height:72%;object-fit:contain;display:block}
 .acirc .c.lg{background:#fff}
+.csep{flex:0 0 1px;align-self:stretch;margin:6px 4px 26px;background:var(--line)}
 .acirc.on .c{border-color:var(--accent)!important}
 .acirc.on .c:not(.lg){background:var(--accent);color:var(--accent-ink)}
 .acirc.on b{color:var(--accent-txt)}
@@ -1383,7 +1384,7 @@ function heroAuc(list, copBtn) {
         (lg(v.auc) ? '<span class="c lg" style="border-color:var(--' + RC[st.c] + ')"><img src="' + lg(v.auc) + '" alt=""></span>'
                    : '<span class="c" style="border-color:var(--' + RC[st.c] + ')">' + esc(ini(v.short)) + '</span>') +
         '<b>' + esc(v.short) + '</b><span class="t2">' + esc(v.t) + ' · ' + v.n + '</span></button>';
-    }).join("") + (copBtn ? '<button class="acirc" data-asub="cop" aria-label="Dubaý Copart"><span class="c" style="border-color:var(--accent);font-weight:800">C</span><b>Dubaý Copart</b><span class="t2">' + ITEMS.cop.length + ' maşyn</span></button>' : "") + '</div></div></section>';
+    }).join("") + (copBtn ? (() => { const nd = ITEMS.cop.map(x => x.date).filter(Boolean).sort()[0] || ""; return '<span class="csep" aria-hidden="true"></span><button class="acirc" data-asub="cop" aria-label="Dubaý Copart"><span class="c lg" style="border-color:var(--accent)"><img src="logos/copart.svg" alt="" style="width:84%;height:84%"></span><b>Dubaý Copart</b><span class="t2">' + (nd ? esc(dayLbl(nd).slice(0, 3) + " " + nd.slice(6, 8) + "." + nd.slice(4, 6)) : ITEMS.cop.length + ' maşyn') + '</span></button>'; })() : "") + '</div></div></section>';
 }
 function heroMkt() {
   return '<section class="hero"><svg class="wm" viewBox="0 0 1000 1000"><use href="#tekE"/></svg>' +
