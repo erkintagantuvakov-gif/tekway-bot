@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.tekautomarket.app",
+        "sha256_cert_fingerprints": ["0B:2F:FF:87:41:6C:DB:FB:30:5C:0B:AE:69:8F:23:47:89:A1:91:69:D8:EC:CF:EF:41:7B:FA:98:EC:8F:43:96"]
+      }
+    }]

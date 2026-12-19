@@ -1251,6 +1251,19 @@ class H(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
+        # 18.12: Play Market (TWA) - Android programma saýty "öz saýty" diýip tanar ýaly
+        if path == "/.well-known/assetlinks.json":
+            fp = os.path.join(ROOT, "assetlinks.json")
+            if not os.path.isfile(fp):
+                self.send_error(404, "Not found")
+                return
+            body = open(fp, "rb").read()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if GIZLIN_YOL.search(path):
             self.send_error(404, "Not found")
             return

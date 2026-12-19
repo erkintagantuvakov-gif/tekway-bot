@@ -1306,7 +1306,7 @@ function sortList(r) {
   /* 06.12 (Erkin): suratly maşynlar öňde (köp suratly has ýokarda), suratsyzlar aşakda; içinde saýlanan tertip */
   const t = x => x.src === "auc" ? x.ptier : 2;
   /* 19.12 (Erkin): ýarygijeden soň gündelik auksion gutarýar (garalýar) - şonda Dubaý Copart-yň geljek lotlary ilki, gutaranlar aşakda */
-  const td = dubaiDay(0), live = x => x.cop ? (!x.date || x.date >= td ? 1 : 0) : (x.src === "auc" && isStale() ? 0 : 1);
+  const td = dubaiDay(0), live = x => x.cop ? (!x.date || x.date >= td ? 1 : 0) : (x.src === "auc" && isStale() ? 0 : 2); /* 19.12 (Erkin): gündiz şu günki göni auksion Copart-dan öňde */
   return r.sort((a, b) => (live(b) - live(a)) || (t(b) - t(a)) || (s[1] === "+" ? k(a) - k(b) : k(b) - k(a)));
 }
 const fCount = F => F.a.size + F.b.size + (F.md ? F.md.size : 0) + (F.y0 || F.y1 ? 1 : 0) + (F.p0 || F.p1 ? 1 : 0) + (F.tm ? 1 : 0) + (F.ph ? 1 : 0);
