@@ -1,0 +1,46 @@
+[
+  {
+    "pdf": "Marhaba Auctions Monday 21-12-2026 Ind Area 12 Auction List.pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 88,
+    "kept": 87,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 4,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "00:53"
+  },
+  {
+    "pdf": "MONDAY AUCTION - IND. AREA 2 - 21 DEC 2026.pdf",
+    "auction": "Al Qaryah Auctions",
+    "pages": 127,
+    "kept": 122,
+    "rejected": 5,
+    "tanalmadyk": [
+      "p1: 120 + JOIN OUR PM MONDAY AUCTION INDUSTRIAL AREA 2 21-DEC-2026",
+      "p2: اﻧﻀﻤﻮا إﻟﻰ ﺑﺜﻨﺎ اﻟﻤﺒﺎﺷﺮ ﻣﺰاد ﻳﻮم اﻻﺛﻨﻴﻦ 2 اﻟﻤﻨﻄﻘﺔ اﻟﺼﻨﺎﻋﻴﺔ 21دﻳﺴﻤﺒﺮ2026 PM +120",
+      "p3: INDUSTRIAL AREA 2 SHARJAH",
+      "p95: 1972 TRIUMPH SPITFIRE - INDUSTRIAL AREA 2 SHARJAH INDUSTRIAL AREA 2 SHARJAH INDUSTRIAL AREA 2 SHARJAH STARTING BID STARTING BID 23,500 MON-22 DEC 5:30 MON-21 DE"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 5
+    },
+    "time": "07:10"
+  },
+  {
+    "pdf": "PUSH_20261221_alqaryah.pdf",
+    "auction": "Al Qaryah Auctions",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "07:16"
+  }
+]

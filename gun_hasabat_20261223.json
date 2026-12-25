@@ -1,0 +1,67 @@
+[
+  {
+    "pdf": "Marhaba Auctions Wednesday 23-12-2026 Ind Area 12 Auction List.pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 78,
+    "kept": 77,
+    "rejected": 1,
+    "tanalmadyk": [
+      "p77: 500"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "00:47"
+  },
+  {
+    "pdf": "AL NUKHBAH CARS AUCTION WEDNESDAY 23-12-2026.pdf",
+    "auction": "Al Nukhbah Cars Auction",
+    "pages": 189,
+    "kept": 181,
+    "rejected": 8,
+    "tanalmadyk": [
+      "p1: 23 / NOVEMBER / 2024 السبت",
+      "p2: 23 / NOVEMBER / 2024 السبت",
+      "p3: 23 / NOVEMBER / 2024 السبت",
+      "p4: 23 / NOVEMBER / 2024 السبت"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4,
+      "marka bos (reklama sahypasy)": 4
+    },
+    "time": "00:49"
+  },
+  {
+    "pdf": "WEDNESDAY AUCTION - IND. AREA 2 - 23 DEC 2026.pdf",
+    "auction": "Al Qaryah Auctions",
+    "pages": 124,
+    "kept": 119,
+    "rejected": 5,
+    "tanalmadyk": [
+      "p1: 120 + JOIN OUR PM WEDNESDAY AUCTION INDUSTRIAL AREA 2 23-DEC-2026",
+      "p2: اﻧﻀﻤﻮا إﻟﻰ ﺑﺜﻨﺎ اﻟﻤﺒﺎﺷﺮ ﻣﺰاد ﻳﻮم ا رﺑﻌﺎء 2 اﻟﻤﻨﻄﻘﺔ اﻟﺼﻨﺎﻋﻴﺔ 23دﻳﺴﻤﺒﺮ2026 PM +120",
+      "p3: INDUSTRIAL AREA 2 SHARJAH",
+      "p58: 1972 TRIUMPH SPITFIRE - INDUSTRIAL AREA 2 SHARJAH INDUSTRIAL AREA 2 SHARJAH INDUSTRIAL AREA 2 SHARJAH STARTING BID STARTING BID 23,500 WED-23 DEC 5:30"
+    ],
+    "ocr_halas": 1,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 5
+    },
+    "time": "07:11"
+  },
+  {
+    "pdf": "PUSH_20261223_alqaryah.pdf",
+    "auction": "Al Qaryah Auctions",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "07:18"
+  }
+]

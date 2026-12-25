@@ -1,0 +1,137 @@
+[
+  {
+    "pdf": "22-DEC-2026 KHAT AL JAZEERA CRAS AUCTION.pdf",
+    "auction": "KHAT AL JAZEERA CARS AUCTION",
+    "pages": 164,
+    "kept": 142,
+    "rejected": 22,
+    "tanalmadyk": [],
+    "ocr_halas": 5,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 22
+    },
+    "time": "00:58"
+  },
+  {
+    "pdf": "AL BASHAYERA TUESDAY AUCTION CARS LIST 22-12-2026.pdf",
+    "auction": "Al Bashayera Auction",
+    "pages": 123,
+    "kept": 119,
+    "rejected": 4,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4
+    },
+    "time": "01:16"
+  },
+  {
+    "pdf": "AL BURAQ CARS AUCTION 22-12-2026 TUESDAY AUCTION.pdf",
+    "auction": "Al Buraq Cars Auction",
+    "pages": 58,
+    "kept": 54,
+    "rejected": 4,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4
+    },
+    "time": "01:20"
+  },
+  {
+    "pdf": "AL QARYAH TUESDAY SAJAA AUCTION 22-12-2026.pdf",
+    "auction": "Al Qaryah Auctions",
+    "pages": 230,
+    "kept": 221,
+    "rejected": 9,
+    "tanalmadyk": [
+      "p1: 06 DEC 2026 220+ 22 DEC 2026 Starts at PM TUESDAY SAJAA AUCTION"
+    ],
+    "ocr_halas": 6,
+    "sebapler": {
+      "reklama: AVAILABLE FOR (bashga gun)": 6,
+      "tanalmady (marka/yyl tapylmady)": 2,
+      "marka bos (reklama sahypasy)": 1
+    },
+    "time": "01:21"
+  },
+  {
+    "pdf": "Fadak Cars Auction 22-12-2026 SAJAA BRANCH.pdf",
+    "auction": "Fadak Cars Auction",
+    "pages": 140,
+    "kept": 136,
+    "rejected": 4,
+    "tanalmadyk": [
+      "p1: FIND US NOW YOU ARE ONE STEP AWAY FROM YOUR DREAM CAR AUCTION ON EVERY SUNDAY, TUESDAY& FRIDAY.",
+      "p2: 3 Auction Days / اﻟﻤﺰاد أﻳﺎم SUNDAY / اﻷﺣﺪ Sajja Branch اﻟﺼﺠﻌﺔ ﻓﺮع https://maps.app.goo.gl/tC QjjJbPoN7Cod416 FRIDAY/ ﺟﻤﻌﺔ TUESDAY/ اﻟﺜﻼﺛﺎء",
+      "p3: @FadakCarsAuction @FadakCarsAuction @FadakCarsAuction www.FadakAuctions.com NOW NOW FOLLOW US",
+      "p4: 22/DECEMBER/2026 TUESDAY AUCTION 06:00PM Sajja Branch"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4
+    },
+    "time": "01:21"
+  },
+  {
+    "pdf": "GULF CARS AUCTION TUESDAY 22-12-2026 GCA.pdf",
+    "auction": "Gulf Cars Auction",
+    "pages": 124,
+    "kept": 120,
+    "rejected": 4,
+    "tanalmadyk": [
+      "p1: 22 DECEMBER 2026 5:30 PM TUESDAY AUCTION",
+      "p2: 121",
+      "p3: @gulfcarsauction CONTACT US CONTACT US +971 568 900 900 +971 568 900 900 +971 558 800 800 +971 558 800 800 800 900 900 800 900 900 TOLL FREE TOLL FREE HOTLINE /",
+      "p4: STARTING BID 53,500 2025 LEAPMOTOR C16 S C A N M E"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4
+    },
+    "time": "01:22"
+  },
+  {
+    "pdf": "WEST CARS AUCTION 22-DEC-2026.pdf",
+    "auction": "West Cars Auctions",
+    "pages": 145,
+    "kept": 142,
+    "rejected": 3,
+    "tanalmadyk": [
+      "p1: 22 DEC 26 06:00 PM TUESDAY AUCTION 142 CARS MORE THEN LIVE STREAMING 06-5267750 INDUSTRIAL AREA 2, SHARJAH-UAE WWW.WESTCARSAUCTIONS.COM GREEN LIGHT MAJORITY OF",
+      "p2: AUCTION DAYS & TIME THREE DAYS AUCTION IN A WEEK SATURDAYﻳﻮم اﻟﺴﺒﺖ TUESDAYﻳﻮم اﻟﺜﻼﺛﺎء THURSDAY 06:00 PM ﻳﻮم اﻟﺨﻤﻴﺲ",
+      "p3: CONTACT US 06-5267750 WHATSAPP 052-8231236 | 055-8558496 @WESTCARSAUCTIONS WESTCARSAUCTIONS@YAHOO.COM WWW.WESTCARSAUCTIONS.COM"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 3
+    },
+    "time": "01:22"
+  },
+  {
+    "pdf": "Marhaba Auction Tuesday 22nd December 2026 - Main Branch Industrial Area 2 - Auction List.pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 237,
+    "kept": 230,
+    "rejected": 7,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 7
+    },
+    "time": "11:11"
+  },
+  {
+    "pdf": "PUSH_20261222_marhaba.pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 1,
+    "kept": 0,
+    "rejected": 1,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "11:23"
+  }
+]
