@@ -270,7 +270,7 @@ def _akey():
     return hashlib.sha256(("tek-adm|" + pw).encode()).digest() if len(pw) >= 6 else b""
 
 
-# ===== 03.12: ULANYJY HASAPLARY (Erkin rugsat berýär; özbaşdak hasap açmak ýok) =====
+# ===== 03.12: ULANYJY HASAPLARY (Erkin rugsat berýär; özbaşdak açylýan hasaplar bu ýerde däl - agza.py) =====
 # rollar: admin (doly), isgar (işgär), musderi (şahsy kabinet). VIN: admin ýa-da "vin": true.
 UJSON = os.path.join("/data" if os.path.isdir("/data") else os.path.join(ROOT, "_market"), "users.json")
 _ulock = threading.Lock()
@@ -579,6 +579,7 @@ def muh_sso(ady, yol, panel):
 # ===== 18.12: ZAKAZLAR (muhasebe-den göçürildi, Erkin: «pul bilen baglanyşyksyz zatlar TEK Auto-da») =====
 import zakaz_tek as ZK
 import hyzmat as HZ                           # 24.12: Hyzmatlar
+import agza as AG                             # 25.12: özbaşdak hasaplar (nomer / e-poçta), users.json-dan aýry
 ZK_FAYL = re.compile(r"^z\d+_[0-9a-f]{16}\.(jpg|png|webp)$")
 
 
@@ -1427,7 +1428,10 @@ class H(http.server.SimpleHTTPRequestHandler):
         if path == "/api/hz/admin":
             if not tok_mkt(self.headers.get("X-Tek-Token")):
                 return self._json(401, {"err": "giriş gerek"})
-            return self._json(200, HZ.admin())
+            return self._json(200, dict(HZ.admin(), agza=AG.sanaw()))
+        if path == "/api/ag":                      # 25.12: özbaşdak hasap - e-poçta ýoly açykmy, giren adam kim
+            g = AG.kim(self.headers.get("X-Tek-Agza"), _akey())
+            return self._json(200, {"mail": AG.mail_bar(), "men": AG.pub(g) if g else None})
         m = re.match(r"^/(hw|api/hz/tel)/([A-Z]-\d{1,9})$", path)
         if m:
             if HZ.cak("tel|" + self._ip(), 40):
@@ -1653,12 +1657,71 @@ class H(http.server.SimpleHTTPRequestHandler):
         # X-Real-IP-ni Railway özi goýýar (X-Forwarded-For-yň başyny ulanyjy galplaşdyryp biler)
         return (self.headers.get("X-Real-IP") or (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[-1]).strip()
 
+    def _eyesi(self):
+        """Bildirişiň eýesi: özbaşdak hasap (g:) ýa TEK beren hasap (u:). Girmedik bolsa boş."""
+        g = AG.kim(self.headers.get("X-Tek-Agza"), _akey())
+        if g:
+            return "g:" + g["id"]
+        u = tok_user(self.headers.get("X-Tek-Token"))
+        return "u:" + str(u["id"]) if u else ""
+
+    def _ag_post(self, path, raw):
+        """25.12: özbaşdak hasaplar - agza.py. Giriş /api/login-de (bir forma)."""
+        ip, kop = self._ip(), {"err": "kop"}
+        k = path[8:]
+        try:
+            b = json.loads(raw[:4000] or b"{}")
+            if not isinstance(b, dict):
+                raise ValueError("maglumat")
+            if k == "karar":
+                a = tok_user(self.headers.get("X-Tek-Token"))
+                if not a:
+                    return self._json(401, {"err": "giriş gerek"})
+                if a.get("role") != "admin":
+                    return self._json(403, {"err": "Bu diňe admin üçin"})
+                return self._json(200, dict(AG.karar(b), ok=1))
+            if k in ("ac", "unut", "taze"):
+                if str(b.get("w") or ""):          # bot tutýan gizlin meýdan
+                    return self._json(200, {"kod": 1})
+                if not HZ.oka()["s"]["acyk"]:
+                    return self._json(403, {"err": "bolum"})
+                # TM-de köp adam bir VPN-den girýär, şonuň üçin IP çägi giň
+                if HZ.cak("ag|" + ip, 40):
+                    return self._json(429, kop)
+                if k == "unut":
+                    AG.unut(b)
+                    return self._json(200, {"kod": 1})
+                x = AG.ac(b) if k == "ac" else AG.taze(b)
+                if not x:
+                    return self._json(200, {"kod": 1})
+                return self._json(200, {"ag": AG.tok(x, _akey()), "men": AG.pub(x)})
+            x = AG.kim(self.headers.get("X-Tek-Agza"), _akey())
+            if not x:
+                return self._json(401, {"err": "gir"})
+            if k == "ad":
+                return self._json(200, {"men": AG.pub(AG.ad(x, b))})
+            if k == "parol":
+                x = AG.parol(x, b)
+                return self._json(200, {"ag": AG.tok(x, _akey()), "men": AG.pub(x)})
+            if k == "poz":
+                AG.poz(x, b)
+                return self._json(200, {"ok": 1})
+        except (ValueError, TypeError, AttributeError) as e:
+            return self._json(400, {"err": str(e) if type(e) is ValueError else "maglumat"})
+        except Exception as e:
+            print("[agza] %s %s" % (path, type(e).__name__), flush=True)
+            return self._json(500, {"err": "ýazylmady"})
+        return self._json(404, {"err": "ýok"})
+
     def _hz_post(self, path, raw):
+        us = self._eyesi()
         a, ip = tok_mkt(self.headers.get("X-Tek-Token")), self._ip()
         kop = {"err": "Köp synanyşyk. Biraz soňrak gaýtadan."}
         try:
             if path in ("/api/hz/surat", "/api/hz/goy") and not a and not HZ.oka()["s"]["acyk"]:
                 return self._json(403, {"err": "ýapyk"})
+            if path in ("/api/hz/surat", "/api/hz/goy") and not us:
+                return self._json(401, {"err": "Bildiriş goýmak üçin hasap gerek. Sahypany täzeläň."})
             if path == "/api/hz/surat":
                 if HZ.cak("sur|" + ip, 40):
                     return self._json(429, kop)
@@ -1671,16 +1734,24 @@ class H(http.server.SimpleHTTPRequestHandler):
                     return self._json(200, {"ok": 1})
                 if not a and HZ.cak("goy|" + ip, 8):
                     return self._json(429, kop)
-                x, acar = HZ.goy(b, ip)
+                x, acar = HZ.goy(b, ip, us, bool(a))
                 msg = "🆕 Hyzmatlar: täze bildiriş %s\n%s · %s · %s\n%s, +%s\nBarlap tassyklaň: %s/#hyzmat" % (
                     x["id"], x.get("m") or x["t"], x["e"], HZ.baha(x), x["ady"], x["tel"], SITE)
                 threading.Thread(target=tg, args=(msg,), daemon=True).start()
                 return self._json(200, {"ok": 1, "id": x["id"], "acar": acar})
             if path == "/api/hz/menin":
-                return self._json(200, {"items": HZ.menin(b)})
+                return self._json(200, {"items": HZ.menin(b, us)})
             if path == "/api/hz/amal":
-                HZ.amal(b)
+                HZ.amal(b, us)
                 return self._json(200, {"ok": 1})
+            if path == "/api/hz/duzet":
+                if HZ.cak("duz|" + (us or ip), 20):
+                    return self._json(429, kop)
+                x, barlag = HZ.duzet(b, us)
+                if barlag:
+                    threading.Thread(target=tg, args=("✏️ Bildirişler: %s düzedildi, täzeden barlamaly\n%s · %s · %s\n%s, +%s\n%s/#hyzmat" % (
+                        x["id"], x.get("m") or x["t"], x["e"], HZ.baha(x), x["ady"], x["tel"], SITE),), daemon=True).start()
+                return self._json(200, {"ok": 1, "barlag": barlag})
             if path == "/api/hz/sikayat":
                 if HZ.cak("sik|" + ip, 10):
                     return self._json(429, kop)
@@ -1692,7 +1763,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 if not a:
                     return self._json(401, {"err": "giriş gerek"})
                 if path == "/api/hz/karar":
-                    HZ.karar(b, a.get("name") or a.get("login") or "")
+                    HZ.karar(b, a.get("name") or a.get("login") or "", AG.nomer_barmy, AG.nomer_barlandy)
                     return self._json(200, {"ok": 1})
                 if a.get("role") != "admin":
                     return self._json(403, {"err": "Bu diňe admin üçin"})
@@ -1793,6 +1864,14 @@ class H(http.server.SimpleHTTPRequestHandler):
                 if user.get("id") != "0":
                     g_yaz(user["id"], login_ts=int(time.time()))
                 return self._json(200, {"t": tok_make(user), "user": u_pub(user), "persistent": m_persistent()})
+            # 25.12: özbaşdak hasap. _fails arassalanmaýar: ýogsa adam öz hasabyna girip-girip,
+            # admin parolyny çäksiz synap bilerdi.
+            try:
+                g = AG.gir(lg, pw) if lg else None
+            except ValueError as e:
+                return self._json(403, {"err": str(e)})
+            if g:
+                return self._json(200, {"ag": AG.tok(g, _akey()), "men": AG.pub(g)})
             fl.append(now)
             _fails[ip] = fl
             time.sleep(1)
@@ -1868,6 +1947,8 @@ class H(http.server.SimpleHTTPRequestHandler):
             return self._json(200, {"ok": 1, "id": zid})
         if path.startswith("/api/hz/"):             # 24.12: Hyzmatlar
             return self._hz_post(path, raw)
+        if path.startswith("/api/ag/"):             # 25.12: özbaşdak hasaplar
+            return self._ag_post(path, raw)
         if path == "/api/ev":
             try:
                 b = json.loads(raw[:600] or b"{}")

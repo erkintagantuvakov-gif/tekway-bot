@@ -1,6 +1,7 @@
 """24.12.2026: HYZMATLAR - jaý, rent maşyn, ID/wiza, harytlar. Adamlar bildirişi özleri goýýar, TEK tassyklaýar.
 Maglumat: /data/hyzmat/hyzmat.json, suratlar /data/hyzmat/surat/ (saýtda /hs/<ad>).
-Hasap açmak gerek däl: bildiriş goýana gizlin açar berilýär (telefonynda saklanýar), şonuň bilen ýapýar/uzaldýar.
+25.12.2026: bildiriş goýmak üçin hasap gerek (agza.py). Eýesi "us": "g:<agza id>" ýa "u:<users.json id>".
+Köne, hasapsyz goýlan bildirişler telefondaky gizlin açar bilen işlemegini dowam edýär; giren adam olary öz hasabyna alýar.
 """
 import hashlib, hmac, json, os, re, secrets, threading, time
 
@@ -76,6 +77,10 @@ def tel_duz(t):
         s = "971" + s[1:]
     elif len(s) == 9 and s.startswith("5"):
         s = "971" + s
+    elif len(s) == 8 and s[0] in "67":                   # Türkmenistan: 6X XXXXXX, 71 XXXXXX
+        s = "993" + s
+    elif len(s) == 9 and s[:2] in ("86", "87"):          # 8 6X XXXXXX
+        s = "993" + s[1:]
     if not 10 <= len(s) <= 15:
         raise ValueError("tel")
     return s
@@ -178,7 +183,7 @@ def _gorun(x, now=None):
     return x["st"] == "on" and x.get("son", 0) > (now or time.time())
 
 
-GIZLIN = ("tel", "acar", "ip", "sik", "by", "jog")
+GIZLIN = ("tel", "acar", "ip", "sik", "by", "jog", "us", "nb_by")
 
 
 def acyk_yazgy(x):
@@ -226,20 +231,78 @@ def _arassala():
                 os.remove(p)
 
 
-def goy(b, ip):
+def _isjen(x):
+    return x["st"] == "wait" or _gorun(x)
+
+
+def goy(b, ip, us, isgar=False):
     with _l:
         d = oka()
         r = barla(b, d["s"])
-        isjen = [x for x in d["b"] if x["tel"] == r["tel"] and (x["st"] == "wait" or _gorun(x))]
-        if len(isjen) >= 5:
+        if sum(1 for x in d["b"] if x["tel"] == r["tel"] and _isjen(x)) >= 5:
+            raise ValueError("kop")
+        if not isgar and sum(1 for x in d["b"] if x.get("us") == us and _isjen(x)) >= 5:
             raise ValueError("kop")
         d["n"] += 1
         acar = secrets.token_urlsafe(18)
-        r.update({"id": ("G" if r["g"] else PX[r["s"]]) + "-" + str(d["n"]), "st": "wait", "gos": int(time.time()), "son": 0,
+        r.update({"id": ("G" if r["g"] else PX[r["s"]]) + "-" + str(d["n"]), "st": "wait", "gos": int(time.time()), "son": 0, "us": us,
                   "acar": hashlib.sha256(acar.encode()).hexdigest(), "ip": _iz(ip), "jog": int(time.time()), "sik": [], "wa": 0})
         d["b"].append(r)
         yaz(d)
         return r, acar
+
+
+BAHA = ("p", "mon", "dep")
+
+
+def _bahasyz(x):
+    """Bildirişiň bahadan başga ähli mazmuny (deňeşdirmek üçin)."""
+    r = {k: x.get(k) or "" for k in ("t", "e", "ady", "n", "tel", "m", "km", "met", "un", "rug", "meb", "bill", "who", "y", "ph")}
+    r["hy"] = [(q["t"], q.get("n", "")) for q in x.get("hy") or []]
+    return r
+
+
+def duzet(b, us):
+    """Eýesi düzedýär. Diňe baha üýtgese görünmegini dowam edýär, başga zat üýtgese TEK täzeden barlaýar.
+    Gaýtarýar: (ýazgy, barlaga gitdimi)."""
+    with _l:
+        d = oka()
+        x = _tap(d, b.get("id"))
+        if not _eyesi(x, b, us):
+            raise ValueError("tapylmady")
+        r = barla(dict(b, s=x["s"], g=x["g"]), d["s"])
+        if not _isjen(x):                                # ýapyk bildiriş gaýtadan işjeň bolýar: çäk şu ýerde hem
+            if sum(1 for y in d["b"] if (y["tel"] == r["tel"] or us and y.get("us") == us) and _isjen(y)) >= 5:
+                raise ValueError("kop")
+        dine_baha = _gorun(x) and _bahasyz(r) == _bahasyz(x)
+        if r["tel"] != x["tel"]:
+            x.pop("bar", None)
+        x.pop("hy", None)
+        x.update(r, jog=int(time.time()), duz=int(time.time()))
+        if not dine_baha:
+            x["st"], x["why"] = "wait", ""
+            x.pop("tas", None)
+        yaz(d)
+        return x, not dine_baha
+
+
+def eyesi_yap(us):
+    """Admin hasaby ýapdy: ähli bildirişleri aýrylýar, eýesi gaýtadan açyp bilmeýär."""
+    with _l:
+        d = oka()
+        for x in d["b"]:
+            if x.get("us") == us:
+                x.update(st="no", why="Hasap ýapyldy")
+                x.pop("tas", None)
+        yaz(d)
+
+
+def eyesi_poz(us):
+    with _l:
+        d = oka()
+        for x in [x for x in d["b"] if x.get("us") == us]:
+            _poz(d, x)
+        yaz(d)
 
 
 def _tap(d, i):
@@ -253,16 +316,32 @@ def _acar_ok(x, a):
     return hmac.compare_digest(x["acar"], hashlib.sha256(str(a or "").encode()).hexdigest())
 
 
-def menin(b):
-    d, a = oka(), b.get("a") if isinstance(b.get("a"), dict) else {}
-    return [dict(acyk_yazgy(x), why=x.get("why", ""), gorun=_gorun(x)) for x in reversed(d["b"]) if x["id"] in a and _acar_ok(x, a[x["id"]])]
+def _eyesi(x, b, us):
+    return bool(us) and x.get("us") == us or not x.get("us") and _acar_ok(x, b.get("acar"))
 
 
-def amal(b):
+def menin(b, us=""):
+    a = b.get("a") if isinstance(b.get("a"), dict) else {}
+    with _l:
+        d = oka()
+        r, al = [], False
+        for x in reversed(d["b"]):
+            if not x.get("us") and x["id"] in a and _acar_ok(x, a[x["id"]]):
+                if us:                                   # köne bildiriş hasaba geçýär
+                    x["us"], al = us, True
+                r.append(x)
+            elif us and x.get("us") == us:
+                r.append(x)
+        if al:
+            yaz(d)
+    return [dict(acyk_yazgy(x), tel=x["tel"], why=x.get("why", ""), gorun=_gorun(x)) for x in r]
+
+
+def amal(b, us=""):
     with _l:
         d = oka()
         x = _tap(d, b.get("id"))
-        if not _acar_ok(x, b.get("acar")):
+        if not _eyesi(x, b, us):
             raise ValueError("tapylmady")
         k = b.get("k")
         if k == "yap" and x["st"] == "on":
@@ -319,12 +398,20 @@ def admin():
     return {"s": d["s"], "items": [dict({k: v for k, v in x.items() if k not in ("acar", "ip", "sik")}, sikn=len(x["sik"]), gorun=_gorun(x)) for x in reversed(d["b"])]}
 
 
-def karar(b, kim):
+def karar(b, kim, barmy, barlandy):
+    """barmy(us, tel) - nomer öň barlanypmy; barlandy(us, tel) - işgär "Nomer barlandy" basdy (agza.py)."""
     with _l:
         d = oka()
         x = _tap(d, b.get("id"))
         k = b.get("k")
         if k == "ok":
+            if x.get("us") and str(x["us"]).startswith("g:"):
+                if not barmy(x["us"], x["tel"]):
+                    # nomer basylan pursatda üýtgän bolsa, barlanan nomer däl
+                    if b.get("nb") != x["tel"]:
+                        raise ValueError("nomer")
+                    barlandy(x["us"], x["tel"])
+                x["bar"] = True
             x.update(st="on", son=int(time.time()) + GUN, tas=int(time.time()), by=str(kim)[:40], sik=[], why="")
             x.pop("bel", None)
         elif k == "no":

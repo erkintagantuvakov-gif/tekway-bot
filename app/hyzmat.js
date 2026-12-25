@@ -7,7 +7,7 @@ const HZ = (() => {
   const RUV = {"Studiýa":"Студия","1 otagly":"1-комнатная","2 otagly":"2-комнатная","3 otagly":"3-комнатная","Otag":"Комната","Sedan":"Седан","Jip":"Джип","Minwen":"Минивэн",
     "ID we wiza":"ID и виза","Prawa":"Водительские права","CV ýazmak":"Составление CV","Terjime":"Перевод","Beýleki":"Другое","Wiza":"Виза","Emirates prawasy":"Права ОАЭ","Wiza uzaltmak":"Продление визы","Maşgala wizasy":"Семейная виза","Terjime we dokument":"Перевод и документы","Iýmit":"Продукты","Çörek we süýji":"Хлеб и сладости","Egin-eşik":"Одежда",
     "Halyça we el işi":"Ковры и рукоделие","Başga haryt":"Другой товар","Başga etrap":"Другой район","Eýesi":"Владелец","Agent":"Агент","Rugsatly firma":"Лицензированная фирма","Mebelli":"С мебелью","Mebelsiz":"Без мебели",
-    "Hemmesi içinde":"Всё включено","Tok, suw aýratyn":"Свет, вода отдельно","Rugsat belgisi ýalňyş":"Неверный номер разрешения","Surat hakyky däl":"Фото не настоящее","Baha ýalňyş":"Неверная цена","Gadagan bildiriş":"Запрещённое объявление"};
+    "Hemmesi içinde":"Всё включено","Tok, suw aýratyn":"Свет, вода отдельно","Rugsat belgisi ýalňyş":"Неверный номер разрешения","Surat hakyky däl":"Фото не настоящее","Baha ýalňyş":"Неверная цена","Gadagan bildiriş":"Запрещённое объявление","Hasap ýapyldy":"Аккаунт закрыт"};
   const V = v => LANG === "ru" ? RUV[v] || v : v;
   const ETR = ["Deira","Al Nahda","Al Qusais","International City","Bur Dubai","Al Barsha","JVC","Discovery Gardens","Başga etrap"];
   const SEB = ["Rugsat belgisi ýalňyş","Surat hakyky däl","Baha ýalňyş","Gadagan bildiriş"];
@@ -29,24 +29,25 @@ const HZ = (() => {
     gadagan:["Bölünen otag (partition) we koýka (bed space) kabul edilmeýär. Dubaýda bu gadagan.","Перегороженные комнаты (partition) и койко-места (bed space) не принимаются. В Дубае это запрещено."],
     wiza:["Iş wizasyny satmak ýa «garantiýa» bermek kabul edilmeýär.","Продажа рабочих виз и «гарантии» не принимаются."],
     prawa:["Synagsyz prawa satmak we galp dokument kabul edilmeýär.","Права без экзамена и поддельные документы не принимаются."], jog:["Jogapkärçilik tassyklamasyna basyň.","Отметьте подтверждение об ответственности."],
-    kop:["Bu telefonda eýýäm 5 işjeň bildiriş bar.","На этот номер уже есть 5 активных объявлений."], tapylmady:["Bu bildiriş ýapyldy.","Объявление закрыто."], bolum:["Bu bölüm häzir ýapyk.","Раздел сейчас закрыт."]};
+    kop:["Bu telefonda eýýäm 5 işjeň bildiriş bar.","На этот номер уже есть 5 активных объявлений."], amal:["Bu bildirişi uzaldyp ýa düzedip bolmaýar.","Это объявление нельзя продлить или изменить."], nomer:["Nomer entek barlanmadyk.","Номер ещё не проверен."], tapylmady:["Bu bildiriş ýapyldy.","Объявление закрыто."], bolum:["Bu bölüm häzir ýapyk.","Раздел сейчас закрыт."]};
   const erT = e => ERR[e] ? l2(ERR[e]) : LANG === "ru" && !/[а-я]/i.test(e) ? "Не отправлено. Попробуйте ещё раз." : e;
   let D = {acyk:false, items:[], rug:{}, bol:{}}, F = {}, sec = "jay", G = false, FD = null, AD = null, MY = [], loaded = false, sending = false;
   const st = () => !!D.acyk || isMkt();
   const keys = () => { try { return JSON.parse(localStorage.getItem("tek-hz") || "{}") || {}; } catch (e) { return {}; } };
   const keep = k => { try { localStorage.setItem("tek-hz", JSON.stringify(k)); } catch (e) {} };
   async function post(path, body, raw) {   /* api() 401-de giriş ekranyny açýar - bu ýerde gerek däl */
-    const h = {"Content-Type": raw ? "application/octet-stream" : "application/json"}; if (getTok()) h["X-Tek-Token"] = getTok();
+    const h = {"Content-Type": raw ? "application/octet-stream" : "application/json"}; Object.assign(h, AG.head());
     const r = await fetch(path, {method:"POST", headers:h, body: raw ? body : JSON.stringify(body)});
     let j = {}; try { j = await r.json(); } catch (e) {}
+    if (r.status === 401) { const e = new Error(T("Hasabyňyza giriň", "Войдите в аккаунт")); e.gir = true; throw e; }
     if (!r.ok) throw new Error(erT(j.err || T("Ugradylmady. Interneti barlaň.", "Не отправлено. Проверьте интернет.")));
     return j;
   }
   async function load() {
     try {
-      const r = await fetch("/api/hz", {headers: getTok() ? {"X-Tek-Token": getTok()} : {}}); if (!r.ok) return;
+      const r = await fetch("/api/hz", {headers: AG.head()}); if (!r.ok) return;
       D = Object.assign({rug:{}, bol:{}}, await r.json()); loaded = true;
-      if (Object.keys(keys()).length) MY = (await post("/api/hz/menin", {a: keys()})).items;
+      MY = Object.keys(keys()).length || AG.any() ? (await post("/api/hz/menin", {a: keys()})).items : [];
     } catch (e) {}
   }
   const secs = () => Object.keys(C).filter(k => D.bol[k] !== false);
@@ -90,7 +91,7 @@ const HZ = (() => {
     v.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { sec = b.dataset.s; render(); });
     v.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { G = b.dataset.g === "1"; render(); });
     v.querySelectorAll("[data-f]").forEach(q => q.onchange = () => { f[q.dataset.f] = q.value; render(); });
-    $("#hzAdd").onclick = () => { if (!FD || FD.s !== sec || FD.g !== G) FD = {s:sec, g:G, ph:(FD && !G && FD.ph) || [], v:(FD && FD.v) || {}}; form(); };
+    $("#hzAdd").onclick = () => { if (!FD || FD.id || FD.s !== sec || FD.g !== G) FD = FD && !FD.id ? {s:sec, g:G, ph:(!G && FD.ph) || [], v:FD.v} : {s:sec, g:G, ph:[], v:{}}; start(); };
     if ($("#hzClr")) $("#hzClr").onclick = () => { F[sec] = null; render(); };
     bindOpen(v); bindMy(v);
   }
@@ -102,9 +103,10 @@ const HZ = (() => {
     const [k, t] = ago(x), can = x.st === "on" || x.st === "off";
     return '<div class="hz_q"><div class="r">' + thumb(x) + '<div class="t"><b>' + esc((x.g ? T("Gözleýärin: ", "Ищу: ") : "") + ttl(x)) + '</b>' + line(x) + '<br><span class="hz_st ' + k + '">' + esc(t) + '</span></div></div><div class="bt">' +
       (x.gorun ? '<button type="button" class="abtn ghost" data-am="yap" data-i="' + x.id + '">' + T("Berildi, ýap", "Сдано, закрыть") + '</button>' : '<button type="button" class="abtn ghost" data-am="poz" data-i="' + x.id + '">' + T("Poz", "Удалить") + '</button>') +
-      (can ? '<button type="button" class="abtn ghost" data-am="uzalt" data-i="' + x.id + '">' + T("Ýene 14 gün", "Ещё 14 дней") + '</button>' : "") + '</div></div>';
+      (can ? '<button type="button" class="abtn ghost" data-am="uzalt" data-i="' + x.id + '">' + T("Ýene 14 gün", "Ещё 14 дней") + '</button>' : "") + (x.why === "Hasap ýapyldy" ? "" : '<button type="button" class="abtn ghost"' + (can ? ' style="grid-column:1/-1"' : "") + ' data-ed="' + x.id + '">' + T("Düzet", "Изменить") + '</button>') + '</div></div>';
   }
   function bindMy(root) {
+    root.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => { const x = MY.find(z => z.id === b.dataset.ed); if (x) edit(x); });
     root.querySelectorAll("[data-am]").forEach(b => b.onclick = async () => {
       const k = b.dataset.am, i = b.dataset.i;
       if (k === "poz" && !b.dataset.c) { b.dataset.c = "1"; b.textContent = T("Hakykatdanam poz?", "Точно удалить?"); return; }
@@ -124,7 +126,7 @@ const HZ = (() => {
       hyL(x) + (x.g || x.hy && !x.km && !x.rug ? "" : '<div class="mtiles">' + mt(C[x.s].i, x.hy ? "" : V(x.t), T("Görnüşi", "Тип")) + mt("store", V(x.meb), T("Mebel", "Мебель")) + mt("flag", x.met, T("Ulag", "Транспорт")) + mt("note", V(x.bill), T("Kommunal", "Коммунальные")) + mt("cal", aed(x.mon), T("Aýlyk baha", "Цена в месяц")) + mt("lock", aed(x.dep), T("Girew", "Залог")) +
         mt(x.s === "rent" ? "gauge" : x.s === "id" ? "clock" : "car", x.km, x.s === "rent" ? T("Ýol çägi", "Лимит пробега") : x.s === "id" ? T("Wagty", "Срок") : T("Eltip bermek", "Доставка")) + mt("check", x.rug, l2(C[x.s].lic)) + '</div>') +
       (x.n ? '<div class="mdesc"><small>' + T("Düşündiriş", "Описание") + '</small><p style="overflow-wrap:anywhere">' + esc(x.n) + '</p></div>' : "") +
-      '<div class="own"><span class="av">' + esc((x.ady || "?")[0].toUpperCase()) + '</span><div><b>' + esc(x.ady) + '</b><small>' + esc(x.g ? T("gözleýär", "ищет") : J ? V(x.who) : T("bildirişi goýan", "автор объявления")) + '</small></div></div>' +
+      '<div class="own"><span class="av">' + esc((x.ady || "?")[0].toUpperCase()) + '</span><div><b>' + esc(x.ady) + '</b><small>' + esc(x.g ? T("gözleýär", "ищет") : J ? V(x.who) : T("bildirişi goýan", "автор объявления")) + '</small>' + (x.bar ? '<span class="hz_nb">' + ic("check") + T("Nomeri barlanan", "Номер проверен") + '</span>' : "") + '</div></div>' +
       '<div class="warn">' + ic("alert") + '<div>' + (x.s === "id" ? T("<b>Pasportyňyzy galdyrmaň, iş wizasyny puldan satyn almaň.</b> Synagsyz prawa wada edene ynanmaň. Çek alyň.", "<b>Не оставляйте паспорт и не покупайте рабочую визу.</b> Не верьте обещаниям прав без экзамена. Берите чек.") : T("<b>Görmezden öň pul bermäň.</b>", "<b>Не платите, пока не увидите.</b>") + (x.g ? "" : J ? T(" Jaýy özüňiz görüň, şertnamany (Ejari) barlaň.", " Осмотрите жильё сами, проверьте договор (Ejari).") : x.s === "rent" ? T(" Ätiýaçlygy we lisenziýany soraň, maşyny alanyňyzda wideo ediň.", " Спросите страховку и лицензию, снимите машину на видео.") : T(" Iýmitde möhletini we gabyny barlaň.", " У продуктов проверьте срок и упаковку."))) +
       ' ' + T("TEK diňe bildiriş ýeri, şertnamanyň tarapy däl. Maglumat we rugsatlar üçin bildirişi goýan jogap berýär.", "TEK — только площадка и не сторона договора. За сведения и разрешения отвечает автор объявления.") + '</div></div>' +
       '<button type="button" class="rep" id="hzR">' + T("Şikaýat et", "Пожаловаться") + '</button></div></div>' +
@@ -137,6 +139,17 @@ const HZ = (() => {
     showOv(d);
   }
 
+  /* 25.12: bildiriş goýmak üçin hasap gerek. Hasap açylandan soň forma şol ýerde açylýar */
+  function start() {
+    const go = again => { const m = AG.me(); if (m) { FD.v.ady = FD.v.ady || m.ad; FD.v.tel = FD.v.tel || (m.tel ? "+" + m.tel : ""); } form(again); };
+    AG.any() ? go() : AG.open("ac", () => go(true));
+  }
+  function edit(x) {
+    const v = {}; ["t","e","p","ady","n","m","km","dep","mon","met","un","rug","meb","bill","who","y"].forEach(k => { v[k] = x[k] ? String(x[k]) : ""; });
+    v.tel = "+" + x.tel;
+    if (x.s === "id") { v.hy = {}; (x.hy || (KONE[x.t] || [x.t]).map(t => ({t, p:x.p}))).forEach(q => { v.hy[q.t] = {p:q.p ? String(q.p) : "", n:q.n || ""}; }); }
+    FD = {id:x.id, s:x.s, g:x.g, ph:[...x.ph], v}; form();
+  }
   function form(again) {
     const z = C[FD.s], W = FD.v, g = FD.g, k = FD.s, J = k === "jay", must = D.rug[k];
     const f = (i, l, h, w) => '<label class="tf' + (w ? " w" : "") + '">' + ic(i) + '<div class="tx"><small>' + l + '</small>' + h + '</div></label>', num = 'inputmode="numeric" maxlength="9"';
@@ -146,7 +159,7 @@ const HZ = (() => {
       '<div class="hp"' + (q ? "" : " hidden") + '><input class="inp" data-hp="' + i + '" value="' + esc(q && q.p || "") + '" placeholder="' + T("Baha", "Цена") + '" aria-label="' + esc(V(t)) + ', AED" ' + num + '><i>AED</i></div>' +
       (B ? '<input class="inp hn"' + (q ? "" : " hidden") + ' data-hn="' + i + '" value="' + esc(q && q.n || "") + '" placeholder="' + T("Näme edýäňiz? Ýazyň", "Какая услуга? Напишите") + '" maxlength="60">' : "") + '</div>'; }).join("");
     const d = $("#detail");
-    d.innerHTML = '<div class="ovbar"><div class="in"><button class="icobtn" id="hzB" aria-label="Yza">' + ic("back") + '</button><b>' + (g ? T("Gözleýärin", "Ищу") : T("Bildiriş goý", "Новое объявление")) + '</b></div></div><div class="fbox">' + cats(k, "data-k") + (g ? "" : '<div id="hzP"></div>') +
+    d.innerHTML = '<div class="ovbar"><div class="in"><button class="icobtn" id="hzB" aria-label="Yza">' + ic("back") + '</button><b>' + (FD.id ? T("Bildirişi düzet", "Изменить объявление") : g ? T("Gözleýärin", "Ищу") : T("Bildiriş goý", "Новое объявление")) + '</b></div></div><div class="fbox">' + (FD.id ? '<p class="hzhn" style="margin-top:10px">' + T("Diňe bahany üýtgetseňiz bildiriş görünip durýar. Başga zady üýtgetseňiz TEK täzeden barlaýar.", "Если изменить только цену, объявление останется видимым. Остальные изменения TEK проверит заново.") + '</p>' : cats(k, "data-k")) + (g ? "" : '<div id="hzP"></div>') +
       '<div class="tfh">' + ic(z.i) + l2(z.l) + '</div>' + (I ? '<p class="hzhn">' + T("Edýän hyzmatlaryňyzy belläň. Bahasyny ýazmasaňyz, «Bahasyny soraň» diýip çykar.", "Отметьте свои услуги. Без цены будет написано «Цена по запросу».") + '</p><div class="hzrs" id="hzH">' + hyR + '</div>' : "") + '<div class="tfs">' + (I ? "" : f(z.i, T("Görnüşi", "Тип"), sel("t", z.ty))) + f("pin", T("Etrap", "Район"), sel("e", ETR)) +
       (g ? f("dollar", T("Näçe AED çenli", "Бюджет до, AED"), inp("p", "3500", num), 1)
         : J ? f("dollar", l2(z.pl), inp("p", "4500", num)) + f("lock", T("Girew, AED", "Залог, AED"), inp("dep", "4500", num)) + f("store", T("Mebel", "Мебель"), sel("meb", ["Mebelli","Mebelsiz"])) + f("note", T("Kommunal", "Коммунальные"), sel("bill", ["Hemmesi içinde","Tok, suw aýratyn"])) + f("flag", T("Metro ýa awtobus", "Метро или автобус"), inp("met", T("Metro 5 min pyýada", "Метро 5 мин пешком"), 'maxlength="50"'), 1)
@@ -158,7 +171,7 @@ const HZ = (() => {
       '<label class="tf w ta">' + ic("chat") + '<div class="tx"><small>' + T("Düşündiriş", "Описание") + '</small><textarea class="inp" data-v="n" maxlength="600" placeholder="' + (g ? T("Meselem: 2 adam, metro ýakyn bolsun, 1-nji ýanwardan", "Например: 2 человека, рядом с метро, с 1 января") : T("Gysga ýazyň", "Коротко")) + '">' + esc(W.n) + '</textarea></div></label></div>' +
       (g ? "" : '<div class="warn">' + ic("alert") + '<div>' + (J ? l2(ERR.gadagan) : k === "id" ? l2(ERR.wiza) + " " + l2(ERR.prawa) : k === "rent" ? T("Dubaýda maşyny kireýine bermek üçin rugsat gerek. Rugsatsyz bolsa jerime bildiriş goýana ýazylýar.", "В Дубае для проката нужна лицензия. Без неё штраф получает тот, кто сдаёт.") : T("Dubaýda haryt we iýmit satmak üçin rugsat gerek. Rugsatsyz bolsa jerime satyjynyň özüne ýazylýar.", "В Дубае для продажи товаров и продуктов нужна лицензия. Без неё штраф получает продавец.")) + '</div></div>') +
       '<label class="jog"><input type="checkbox" id="hzJ"' + (FD.jog ? " checked" : "") + '><span>' + (g ? T("Maglumat dogry we belgim görünse razy.", "Данные верны, согласен показать мой номер.") : T("<b>Jogapkärçilik mende.</b> Maglumat dogry, gerekli rugsatlar üçin özüm jogap berýärin. TEK diňe bildiriş ýeri. Belgim görünse razy.", "<b>Ответственность на мне.</b> Данные верны, за нужные разрешения отвечаю сам. TEK — только площадка. Согласен показать мой номер.")) + '</span></label>' +
-      '<input class="hz_hp" data-v="w" tabindex="-1" autocomplete="off" aria-hidden="true"><div id="hzE" role="alert"></div><div class="savebar"><button type="button" class="abtn" id="hzGo">' + T("TEK-e barlaga iber", "Отправить на проверку") + '</button></div></div>';
+      '<input class="hz_hp" data-v="w" tabindex="-1" autocomplete="off" aria-hidden="true"><div id="hzE" role="alert"></div><div class="savebar"><button type="button" class="abtn" id="hzGo">' + (FD.id ? T("Ýatda sakla", "Сохранить") : T("TEK-e barlaga iber", "Отправить на проверку")) + '</button></div></div>';
     let busy = 0;
     const dp = () => {
       const b = $("#hzP"); if (!b) return;
@@ -193,11 +206,16 @@ const HZ = (() => {
       if (I && !hy.length) return er(l2(ERR.hyz)); if (miss.length || bn) return er(l2(ERR.doly)); if (!g && !FD.ph.length) return er(l2(ERR.surat)); if (!FD.jog) return er(l2(ERR.jog));
       er(""); sending = true; $("#hzGo").disabled = true;
       try {
-        const r = await post("/api/hz/goy", Object.assign({}, W, {s:k, g, ph:FD.ph, jog:true, hy:hy || undefined}));
-        if (r.id) { const a = keys(); a[r.id] = r.acar; keep(a); }
+        const q = Object.assign({}, W, {s:k, g, ph:FD.ph, jog:true, hy:hy || undefined});
+        if (FD.id) {
+          const j = await post("/api/hz/duzet", Object.assign(q, {id:FD.id, acar:keys()[FD.id]}));
+          FD = null; closeOv(); await load(); if (!ADM) render(); sending = false;
+          return toast(j.barlag ? T("Ýatda saklandy. TEK täzeden barlaýar", "Сохранено. TEK проверит заново") : T("Baha täzelendi", "Цена обновлена"));
+        }
+        await post("/api/hz/goy", q);   /* bildiriş hasaba baglanýar, telefonda açar saklamak gerek däl */
         FD = {s:k, g, ph:[], v:{ady:W.ady, tel:W.tel}}; sec = k; G = g; closeOv(); await load(); if (S.tab === "hz") render();
         toast(T("Iberildi. TEK barlandan soň görünýär", "Отправлено. Появится после проверки TEK"));
-      } catch (x) { er(x.message); if ($("#hzGo")) $("#hzGo").disabled = false; }
+      } catch (x) { if (x.gir) { sending = false; AG.out(); return AG.open("gir", () => form(true)); } er(x.message); if ($("#hzGo")) $("#hzGo").disabled = false; }
       sending = false;
     };
     if (again) d.scrollTop = 0; else showOv(d);
@@ -207,22 +225,35 @@ const HZ = (() => {
   async function admOpen() { AD = await api("/api/hz/admin"); ADM = "hz"; renderAdmin(); }
   function adm() {
     const L = AD.items, w = L.filter(x => x.st === "wait"), on = L.filter(x => x.gorun), old = L.filter(x => x.st !== "wait" && !x.gorun).slice(0, 40), s = AD.s, v = $("#view");
+    const A = AD.agza || [], own = x => A.find(a => "g:" + a.id === x.us), nbY = x => { const a = own(x); return !!a && !a.tb.includes(x.tel); };
     const row = x => '<div class="hz_q">' + (x.hy && x.hy.length > 1 && x.st === "wait" ? '<span class="hz_st w" style="margin:0 0 10px">' + x.hy.length + ' hyzmat. Hersini aýratyn barlaň</span>' : "") + '<div class="r">' + thumb(x) + '<div class="t"><b>' + esc((x.g ? "Gözleýär: " : "") + ttl(x)) + '</b>' + line(x) + '<br><small>' + x.id + " · " + esc(l2(C[x.s].l)) + " · " + esc((x.who ? x.who + ": " : "") + x.ady) + '</small>' + (x.bel ? '<br><span class="hz_st r">' + esc(x.bel) + '</span>' : x.sikn ? '<br><span class="hz_st r">Şikaýat: ' + x.sikn + '</span>' : "") + (x.st === "no" ? '<br><span class="hz_st r">' + esc(x.why) + '</span>' : "") + '</div></div>' +
       hyL(x) + (x.ph.length ? '<div class="hzqp">' + x.ph.map((p, i) => '<img src="' + ph(p) + '" data-lb="' + x.id + '" data-n="' + i + '" alt="">').join("") + '</div>' : "") + (x.n ? '<p style="font-size:14px;margin:10px 0 0;overflow-wrap:anywhere">' + esc(x.n) + '</p>' : "") +
-      '<ul class="chk"><li>' + ic(x.rug ? "check" : "alert") + '<span>' + (x.g ? "Gözleýän adam, rugsat gerek däl" : x.rug ? "Belgisi: <b>" + esc(x.rug) + "</b>. Barlaň" : "Rugsat belgisi ýazylmadyk") + '</span></li><li>' + ic("phone") + '<a href="https://wa.me/' + esc(x.tel) + '" target="_blank" rel="noopener">+' + esc(x.tel) + '</a></li>' + (x.wa ? '<li>' + ic("chat") + x.wa + ' gezek habarlaşdylar</li>' : "") + '</ul>' +
-      '<div class="bt">' + (x.gorun ? "" : '<button type="button" class="abtn" data-ka="ok" data-i="' + x.id + '">Tassykla</button>') + (x.st === "no" ? "" : '<button type="button" class="abtn danger" data-no="' + x.id + '">' + (x.gorun ? "Aýyr" : "Ret et") + '</button>') + (x.st === "wait" ? "" : '<button type="button" class="abtn ghost" data-ka="poz" data-i="' + x.id + '">Poz</button>') + '</div>' +
+      '<ul class="chk"><li>' + ic(x.rug ? "check" : "alert") + '<span>' + (x.g ? "Gözleýän adam, rugsat gerek däl" : x.rug ? "Belgisi: <b>" + esc(x.rug) + "</b>. Barlaň" : "Rugsat belgisi ýazylmadyk") + '</span></li><li>' + ic("phone") + '<a href="https://wa.me/' + esc(x.tel) + '" target="_blank" rel="noopener">+' + esc(x.tel) + '</a>' + (nbY(x) ? ' <span style="color:var(--amber)">barlanmadyk: ýaz ýa <a href="tel:+' + esc(x.tel) + '">jaň et</a></span>' : own(x) ? ' <span class="hz_nb">' + ic("check") + 'barlanan</span>' : "") + '</li>' + (own(x) ? '<li>' + ic("user") + '<span>Hasap: ' + esc(own(x).ad) + ", " + esc(own(x).tel ? "+" + own(x).tel : own(x).mail) + '</span></li>' : "") + (x.wa ? '<li>' + ic("chat") + x.wa + ' gezek habarlaşdylar</li>' : "") + '</ul>' +
+      '<div class="bt">' + (x.gorun ? "" : '<button type="button" class="abtn" data-ka="ok" data-i="' + x.id + '"' + (nbY(x) ? ' data-nb="' + esc(x.tel) + '" style="grid-column:1/-1">Nomer barlandy, tassykla' : '>Tassykla') + '</button>') + (x.st === "no" ? "" : '<button type="button" class="abtn danger" data-no="' + x.id + '">' + (x.gorun ? "Aýyr" : "Ret et") + '</button>') + (x.st === "wait" ? "" : '<button type="button" class="abtn ghost" data-ka="poz" data-i="' + x.id + '">Poz</button>') + '</div>' +
       '<div data-why="' + x.id + '" hidden><div class="bt">' + SEB.map(q => '<button type="button" class="abtn ghost" data-ka="no" data-i="' + x.id + '" data-q="' + q + '">' + q + '</button>').join("") + '</div></div></div>';
     const sw = (g, k, on, t, sm) => '<label class="hzsw"><span>' + t + (sm ? '<small>' + sm + '</small>' : "") + '</span><input type="checkbox" data-sw="' + g + '" data-k="' + k + '"' + (on ? " checked" : "") + '></label>';
     v.innerHTML = admBar("Bildirişler", true) + '<div class="adm">' +
       (isAdm() ? '<div class="ibox">' + sw("acyk", "", s.acyk, "Bölüm müşderä açyk", s.acyk ? "Hemme kişi görýär" : "Diňe TEK görýär") + '<details><summary style="padding:12px 0;font-weight:700;cursor:pointer">Bölümler we rugsat belgisi</summary>' + Object.keys(C).map(k => sw("bol", k, s.bol[k], C[k].l[0] + " bölümi açyk") + sw("rug", k, s.rug[k], C[k].l[0] + ": belgi hökman")).join("") + '</details></div>' : "") +
-      '<h2 class="pttl">Barlamaly · ' + w.length + '</h2>' + (w.map(row).join("") || '<p class="hznote" style="margin:0">Täze bildiriş ýok.</p>') + '<h2 class="pttl">Görünýär · ' + on.length + '</h2>' + on.map(row).join("") + (old.length ? '<h2 class="pttl">Ýapyk · ' + old.length + '</h2>' + old.map(row).join("") : "") + '</div>';
+      '<h2 class="pttl">Barlamaly · ' + w.length + '</h2>' + (w.map(row).join("") || '<p class="hznote" style="margin:0">Täze bildiriş ýok.</p>') + '<h2 class="pttl">Görünýär · ' + on.length + '</h2>' + on.map(row).join("") + (old.length ? '<h2 class="pttl">Ýapyk · ' + old.length + '</h2>' + old.map(row).join("") : "") +
+      (isAdm() && A.length ? '<h2 class="pttl">Hasaplar · ' + A.length + '</h2><div class="ibox"><input class="inp" id="agQ" placeholder="Ady, nomer ýa e-poçta" style="width:100%">' + A.map(a => { const lg = a.tel ? "+" + a.tel : a.mail, n = L.filter(x => x.us === "g:" + a.id).length; return '<div class="ag_u" data-ag="' + esc((a.ad + " " + lg).toLowerCase()) + '"><b>' + esc(a.ad) + '</b>' + (a.akt ? "" : ' <span class="hz_st r">Ýapyk</span>') + '<small>' + esc(lg) + ' · ' + n + ' bildiriş · ' + new Date(a.gos * 1000).toLocaleDateString("ru-RU") + '</small><div class="bt"><button type="button" class="abtn ghost" data-ak="parol" data-i="' + a.id + '">Täze parol</button><button type="button" class="abtn ' + (a.akt ? "danger" : "ghost") + '" data-ak="' + (a.akt ? "yap" : "ac") + '" data-i="' + a.id + '">' + (a.akt ? "Hasaby ýap" : "Gaýtadan aç") + '</button></div></div>'; }).join("") + '</div>' : "") + '</div>';
+    if ($("#agQ")) $("#agQ").oninput = e => { const q = e.target.value.trim().toLowerCase(); v.querySelectorAll("[data-ag]").forEach(r => { r.hidden = !!q && !r.dataset.ag.includes(q); }); };
+    v.querySelectorAll("[data-ak]").forEach(b => b.onclick = async () => {
+      const k = b.dataset.ak;
+      if (k !== "ac" && !b.dataset.c) { b.dataset.c = "1"; b.textContent = k === "yap" ? "Bildirişleri hem aýrylýar. Ýap?" : "Şol nomerden ýazdymy? Hawa"; return; }
+      b.disabled = true;
+      try {
+        const j = await api("/api/ag/karar", {id:b.dataset.i, k});
+        if (j.p) { b.closest(".bt").insertAdjacentHTML("afterend", '<small style="user-select:text">Täze parol: <b>' + esc(j.p) + '</b>. Diňe şu gezek görünýär, eýesine iberiň.</small>'); b.textContent = "Täze parol"; return; }
+        toast(k === "yap" ? "Hasap ýapyldy" : "Hasap açyldy"); const y = scrollY; await admOpen(); scrollTo(0, y);
+      } catch (e) { b.disabled = false; toast(erT(e.message)); }
+    });
     $("#aBack").onclick = () => { load().then(renderTabbar); closeAdmin(); };
     v.querySelectorAll("[data-no]").forEach(b => b.onclick = () => { const e = v.querySelector('[data-why="' + b.dataset.no + '"]'); e.hidden = !e.hidden; });
     v.querySelectorAll("[data-lb]").forEach(m => m.onclick = () => openLb(L.find(x => x.id === m.dataset.lb).ph.map(ph), +m.dataset.n));
     v.querySelectorAll("[data-ka]").forEach(b => b.onclick = async () => {
       if (b.dataset.ka === "poz" && !b.dataset.c) { b.dataset.c = "1"; b.textContent = "Hakykatdanam poz?"; return; }
       b.disabled = true;
-      try { await api("/api/hz/karar", {id:b.dataset.i, k:b.dataset.ka, why:b.dataset.q || ""}); toast(b.dataset.ka === "ok" ? "Tassyklandy, 14 gün görünýär" : b.dataset.ka === "no" ? "Aýryldy, eýesine sebäbi görünýär" : "Pozuldy"); const y = scrollY; await admOpen(); scrollTo(0, y); } catch (e) { b.disabled = false; toast(erT(e.message)); }
+      try { await api("/api/hz/karar", {id:b.dataset.i, k:b.dataset.ka, why:b.dataset.q || "", nb:b.dataset.nb || ""}); toast(b.dataset.ka === "ok" ? "Tassyklandy, 14 gün görünýär" : b.dataset.ka === "no" ? "Aýryldy, eýesine sebäbi görünýär" : "Pozuldy"); const y = scrollY; await admOpen(); scrollTo(0, y); } catch (e) { b.disabled = false; toast(erT(e.message)); }
     });
     v.querySelectorAll("[data-sw]").forEach(i => i.onchange = async () => {
       const g = i.dataset.sw; i.disabled = true;
@@ -237,5 +268,6 @@ const HZ = (() => {
   const go = k => { sec = k; G = false; };
   const taze = () => { const r = D.items.filter(x => !x.g && x.ph.length).slice(0, 10);   /* 3-den az bolsa görünmeýär: boş ýaly duýulmasyn */
     return r.length < 3 ? "" : '<section class="bs_new"><div class="sh"><h2>' + T("Täze bildirişler", "Новые объявления") + '</h2></div><div class="rwrap"><button class="rarr l" aria-label="Çepe">' + ic("chev") + '</button><button class="rarr r" aria-label="Saga">' + ic("chev") + '</button><div class="rail">' + r.map(x => card(x)).join("") + '</div></div></section>'; };
-  return {nav, go, taze, bind:bindOpen, load, view, st, adm, admOpen, waitN, refresh, title: () => T("Bildirişler", "Объявления")};
+  const mine = () => MY.map(myRow).join("");
+  return {mine, bindMine:bindMy, nav, go, taze, bind:bindOpen, load, view, st, adm, admOpen, waitN, refresh, title: () => T("Bildirişler", "Объявления")};
 })();

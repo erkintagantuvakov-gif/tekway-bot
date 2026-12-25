@@ -907,7 +907,7 @@ body.admon #nyWrap{display:none}
 .sug .bs_q i{font-style:normal;color:var(--muted);font-size:12px}
 /* ===== BAS SAHYPA 2 SONY ===== */
 </style>
-<link rel="stylesheet" href="/hyzmat.css?v=3">
+<link rel="stylesheet" href="/hyzmat.css?v=4">
 </head>
 <body>
 
@@ -1008,7 +1008,8 @@ body.admon #nyWrap{display:none}
   <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4.5h13L20 9.5"/><path d="M4 9.5h16a0 0 0 0 1 0 0 2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 9.5z"/><path d="M5.5 12.5v7h13v-7"/></symbol>
 </svg>
 
-<script src="/hyzmat.js?v=4"></script>   <!-- 24.12: Hyzmatlar bölümi -->
+<script src="/agza.js?v=1"></script>   <!-- 25.12: özbaşdak hasap (nomer / e-poçta) -->
+<script src="/hyzmat.js?v=5"></script>   <!-- 24.12: Hyzmatlar bölümi -->
 <script>
 "use strict";
 const WA = "971522371195";
@@ -1110,7 +1111,7 @@ const RU = {
 "WhatsApp-da ýazmak":"Написать в WhatsApp","Jaň etmek":"Позвонить",
 "Hasabyňyza giriň":"Войдите в аккаунт","Maşynlaryňyzyň ýagdaýyny şahsy kabinetde görüň. Hasaby TEK açýar.":"Следите за своими машинами в личном кабинете. Аккаунт открывает TEK.",
 "Girmek":"Войти","Programma":"Приложение","Telefonyň ekranyna goş":"Добавить на экран телефона","Sazlamalar":"Настройки","Tema":"Тема","Garaňky":"Тёмная","Ýagty":"Светлая","Maglumat":"Данные",
-"Giriş":"Вход","TEK beren login we parolyňyz":"Логин и пароль, которые выдал TEK","Hasap ýokmy? TEK bilen habarlaşyň — hasaby biz açýarys.":"Нет аккаунта? Свяжитесь с TEK — аккаунт открываем мы.",
+"Giriş":"Вход","Login, nomer ýa e-poçta":"Логин, номер или почта","Hasap ýokmy? Profilde «Hasap aç» basyň.":"Нет аккаунта? Нажмите «Регистрация» в профиле.",
 "Parol":"Пароль","Login ýa-da parol nädogry":"Неверный логин или пароль","Köp synanyşyk. 15 minutdan soň gaýtadan.":"Слишком много попыток. Повторите через 15 минут.",
 "Şahsy kabinet":"Личный кабинет","Maşynlarym":"Мои машины",
 "Tölegler":"Платежи","Jemi baha":"Общая цена","Tölendi":"Оплачено","Galan":"Осталось","Töleg taryhy":"История платежей",
@@ -2222,9 +2223,7 @@ function renderMe(loaded) {
         '<button class="lrow" id="pPanel"><div class="ic">' + ic(isMkt() ? "sliders" : "user") + '</div>' + (isAdm() ? "Admin paneli" : isMkt() ? "Işgär paneli" : "Şahsy kabinet") + '<span>›</span></button>' +
         (VINS && isMkt() ? '<button class="lrow" id="pVin"><div class="ic">🔒</div>Auksion VIN-leri<span>' + Object.keys(VINS).length + ' ›</span></button>' : '') +
         '<button class="lrow" id="pOut"><div class="ic">' + ic("x") + '</div>Çykmak<span></span></button></div>'
-      : '<div class="ibox" style="text-align:center;padding:24px 18px"><div style="width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;color:var(--accent-txt)">' + ic("user") + '</div>' +
-        '<h3 style="margin:0 0 6px">Hasabyňyza giriň</h3><p style="color:var(--muted);font-size:13.5px;margin:0 0 14px">Maşynlaryňyzyň ýagdaýyny şahsy kabinetde görüň. Hasaby TEK açýar.</p>' +
-        '<button class="abtn" id="pIn" style="width:100%">Girmek</button></div>') +
+      : AG.prof()) +
     '<div class="ibox"><h3>Programma</h3><button class="lrow" id="shareRow"><div class="ic">' + ic("share") + '</div>Programmany paýlaş<span>›</span></button>' +
       (isStandalone() ? "" : '<button class="lrow" id="instRow"><div class="ic">' + ic("add") + '</div>Telefonyň ekranyna goş<span>›</span></button>') + '</div>' +
     '<div class="ibox"><h3>Sazlamalar</h3>' +
@@ -2239,10 +2238,10 @@ function renderMe(loaded) {
     Promise.all([q("/api/admin/market").then(j => { ADMLIST = j.cars || []; ADMST = j.st || {}; }), isAdm() ? q("/api/admin/stats").then(j => { STATS = j; }) : 0, isAdm() ? q("/api/admin/users").then(j => { USERS = j.users || []; }) : 0, isAdm() ? q("/api/admin/teklip").then(j => { TEKL = j; }).catch(() => {}) : 0, HZ.refresh().catch(() => {}), q("/api/admin/panel").then(j => { PANEL = j; }).catch(() => {}), q("/api/zk/list?g=men").then(j => { ZKS = j.sany; }).catch(() => {})])
       .then(() => { renderMe.busy = 0; if (S.tab === "me" && !ADM) renderMe(true); }).catch(() => { renderMe.busy = 0; }); }
   $("#langT").onclick = () => setLang(LANG === "ru" ? "tm" : "ru");
-  if ($("#pIn")) $("#pIn").onclick = () => { location.hash = "#admin"; };
+  if (!me) AG.bind($("#view"));
   if ($("#pPanel")) $("#pPanel").onclick = () => { location.hash = "#admin"; };
   if ($("#pVin")) $("#pVin").onclick = () => { openAdmin(); ADM = "vin"; renderAdmin(); };
-  if ($("#pOut")) $("#pOut").onclick = () => { setTok(""); VINS = null; renderMe(); toast("Çykdyňyz"); };
+  if ($("#pOut")) $("#pOut").onclick = () => { setTok(""); VINS = null; renderMe(); toast("Çykdyňyz"); HZ.load(); };
   if ($("#instRow")) $("#instRow").onclick = doInstall;
   $("#shareRow").onclick = shareApp;
   $("#themeT").onclick = () => {
@@ -2622,15 +2621,16 @@ function renderAdmin() {
   const v = $("#view"); v.className = ""; v.style.padding = "0";
   if (["login", "cab", "dash", "form", "zk", "zkone", "zkform"].includes(ADM)) delete v.dataset.ni; else v.dataset.ni = "1";   /* 10.12: işgär sahypalary hem terjime edilýär */   /* admin bölümi terjime edilmeýär */
   if (ADM === "login") {
-    v.innerHTML = admBar("Giriş", false) + '<div class="pin"><svg viewBox="0 0 784 488"><use href="#tekLogo"/></svg><h2>Giriş</h2><p>TEK beren login we parolyňyz</p>' +
+    v.innerHTML = admBar("Giriş", false) + '<div class="pin"><svg viewBox="0 0 784 488"><use href="#tekLogo"/></svg><h2>Giriş</h2><p>Login, nomer ýa e-poçta</p>' +
       '<input class="inp" id="lgIn" autocomplete="username" autocapitalize="none" placeholder="Login" style="margin-bottom:10px">' +
       '<input class="inp" id="pinIn" type="password" autocomplete="current-password" placeholder="Parol"><button class="abtn" id="pinGo" style="width:100%">Girmek</button>' +
       '<div id="pinErr" style="color:#FF5A64;font-size:13px;margin-top:10px;min-height:18px"></div>' +
-      '<p style="font-size:12.5px;color:var(--muted);margin-top:14px">Hasap ýokmy? TEK bilen habarlaşyň — hasaby biz açýarys.</p></div>';
+      '<p style="font-size:12.5px;color:var(--muted);margin-top:14px">Hasap ýokmy? Profilde «Hasap aç» basyň.</p></div>';
     const go = async () => {
       $("#pinErr").textContent = "";
       try {
-        const j = await api("/api/login", {login: $("#lgIn").value.trim(), p: $("#pinIn").value}); setTok(j.t); setMe(j.user);
+        const j = await api("/api/login", {login: $("#lgIn").value.trim(), p: $("#pinIn").value});
+        AG.take(j); if (j.ag) { S.tab = "me"; await HZ.load(); return closeAdmin(); }   /* 25.12: özbaşdak hasap */
         await loadVins();
         if (j.user.role === "admin" || j.user.role === "isgar") { await loadAdmList(); ADM = "dash"; } else ADM = "cab";
         renderAdmin();
@@ -3557,7 +3557,8 @@ Promise.all([fetch("data.json").then(r => r.json()).then(withTassyk), loadMkt(),
   if (location.hash === "#zakaz") { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} if (isMkt()) setTimeout(() => goAdm("zk"), 0); }   /* 18.12: bugalteriýadan «Zakazlar TEK Auto-da» */
   const hzGo = location.hash === "#hyzmat";   /* 24.12: Telegram habaryndan / paýlaşylan ssylkadan Hyzmatlar */
   if (hzGo) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} if (isMkt()) setTimeout(() => goAdm("hz"), 0); }
-  HZ.load().then(() => { if (ADM) return; renderTabbar(); if (S.tab === "cars" && !ovOpen) { const y = scrollY; renderCars(); scrollTo(0, y); } if (hzGo && !isMkt() && HZ.st()) { S.tab = "hz"; render(); } });
+  AG.boot().then(HZ.load).then(() => { if (ADM) return; if (S.tab === "me" && !ovOpen) renderMe(); renderTabbar(); if (S.tab === "cars" && !ovOpen) { const y = scrollY; renderCars(); scrollTo(0, y); } if (hzGo && !isMkt() && HZ.st()) { S.tab = "hz"; render(); } });
+  if (location.hash === "#hasap") { S.tab = "me"; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }   /* 25.12: hasap sahypasy (Play Market: hasaby pozmak ssylkasy) */
   if (location.hash === "#panel") { S.tab = getTok() ? "me" : S.tab; PANEL = null; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }   /* 18.12: bugalteriýadan «‹ Panel» */
   $("#mDate").textContent = fmtDate(d.date);
   $("#mSum").textContent = new Set(ITEMS.auc.map(x => x.auc)).size + " auksion · " + ITEMS.auc.length + " maşyn";

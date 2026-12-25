@@ -58,3 +58,16 @@
 .hzhy>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;border-top:1px solid var(--line)}.hzhy>div:first-child{border-top:0}
 .hzhy span{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;min-width:0;overflow-wrap:anywhere}.hzhy .i{width:18px;height:18px;flex:none;color:var(--good)}
 .hzhy b{white-space:nowrap;font:800 16px var(--display);color:var(--accent-txt)}.hzhy b.s{font-size:13.5px;color:var(--muted)}
+/* 25.12: özbaşdak hasap (agza.js) */
+.ag_p{color:var(--muted);font-size:14.5px;line-height:1.45;margin:6px 2px 14px}.ag_p.s{font-size:13px}.ag_p b{color:var(--fg);overflow-wrap:anywhere}.ag_p a{color:var(--accent-txt);text-decoration:underline}
+.ag_f{display:grid;gap:10px;margin:12px 0}.ag_f .tf{min-width:0}
+.ag_eye{width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;color:var(--muted);flex:none}.ag_eye.on{color:var(--accent-txt)}
+.ag_go{width:100%;height:58px;font-size:17px;border-radius:18px;margin-top:6px}
+.ag_l{display:block;width:100%;min-height:48px;text-align:center;font:700 15px var(--display);color:var(--accent-txt);margin-top:4px}
+.ag_av{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:800 24px var(--display);flex:none}
+.ag_av.q{width:64px;height:64px;margin:0 auto 10px;background:var(--surface-2);color:var(--accent-txt)}
+.ag_me{display:flex;gap:14px;align-items:center}.ag_me>div:last-child{min-width:0}.ag_me b{display:block;font:800 18px var(--display)}.ag_me small{color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
+.ag .abtn{text-decoration:none}.ag_2{display:flex;gap:10px}.ag_2 .abtn{flex:1}
+.ag_u{border-top:1px solid var(--line);padding:12px 0}.ag_u b{font-size:15px}.ag_u small{display:block;color:var(--muted);font-weight:600;font-size:13px;margin-top:2px}
+.ag_u .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ag_u .bt .abtn{height:44px;padding:0 8px;font-size:14px}
+.hz_nb{display:inline-flex;align-items:center;gap:4px;color:var(--good);font-weight:700;font-size:13px}.hz_nb .i{width:15px;height:15px}
