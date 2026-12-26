@@ -474,6 +474,11 @@ def t_clean(r, old):
     sen = {k: v for k, v in sen.items() if int(k) <= tp}
     g = lambda k, n: str(r.get(k, old.get(k, "")) or "").strip()[:n]
     dt = lambda k: g(k, 10) if re.match(r"^\d{4}-\d{2}-\d{2}$", g(k, 10)) else ""
+    def num(k):                                          # 26.12: ýol tölegi jemi / tölenen ($), boş bolsa 0
+        try:
+            return max(0.0, min(1e6, round(float(str(r.get(k, old.get(k, 0)) or 0).replace(",", ".").replace(" ", "")), 2)))
+        except Exception:
+            return 0.0
     # 16.12: «Maşynlarym» täze dizaýny - gämi, lot, ugraýan sene, Poti takmynan, suratlar (diňe admin goşýar)
     sur = r.get("suratlar", old.get("suratlar")) or []
     # 17.12 (Erkin): «suratlar bölümlere bölünmändir, hem az» - her surat haýsy tapgyrda düşürilendigi (tp)
@@ -488,6 +493,7 @@ def t_clean(r, old):
     return {"ady": g("ady", 80), "yol": yol, "tapgyr": tp, "seneler": sen,
             "konteyner": g("konteyner", 30), "gami": g("gami", 60), "lot": g("lot", 60),
             "ugrayar": dt("ugrayar"), "poti": dt("poti"), "poti_txt": g("poti_txt", 40),
+            "yt": num("yt"), "ytt": num("ytt"),
             "suratlar": sur,
             "bellik": g("bellik", 300),
             # 17.12 (Erkin): «Türkmenistana özümiz äkidýäris» - diňe şu bolsa müşderi TM ädimini/Türkmenbaşyny görýär
@@ -721,6 +727,7 @@ def my_data(u):
                      "tapgyr": t.get("tapgyr", -1), "seneler": t.get("seneler", {}),
                      "konteyner": t.get("konteyner", ""), "gami": t.get("gami", ""), "lot": t.get("lot", ""),
                      "ugrayar": t.get("ugrayar", ""), "poti": t.get("poti", ""), "poti_txt": t.get("poti_txt", ""),
+                     "yt": t.get("yt", 0), "ytt": t.get("ytt", 0),
                      "suratlar": [dict(x, f="/m/" + x["f"], tp=x.get("tp", -1)) for x in t.get("suratlar") or []],
                      "bellik": t.get("bellik", ""), "tm": bool(t.get("tm")),
                      "rx": bool(t.get("rx")), "bae": bool(t.get("bae")), "yagday": t.get("yagday", ""),

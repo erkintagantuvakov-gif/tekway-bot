@@ -1131,7 +1131,7 @@ const RU = {
 "Şu maşyn barada WhatsApp-da soramak":"Спросить об этой машине в WhatsApp",
 "Töleg maglumaty häzir açylmady. Soňrak gaýtadan synanyşyň.":"Данные об оплате сейчас недоступны. Попробуйте позже.",
 "Stoýankadan porta":"Со стоянки в порт","ABŞ portunda":"В порту США","Deňizde":"В море",
-"Gruziýa geldi":"Прибыла в Грузию","BAE-e geldi":"Прибыла в ОАЭ","BAE-e ýolda":"В пути в ОАЭ","BAE portuna takmynan:":"В порт ОАЭ примерно:","BAE portuna geldi:":"Прибыла в порт ОАЭ:","BAE portuna takmynan":"В порт ОАЭ, примерно","Maşyn BAE gelende":"Когда машина прибудет в ОАЭ","Takmynan":"Ориентировочно","Reeksport":"Реэкспорт","Ýol tölegine garaşylýar":"Ожидается оплата доставки","TM-e ýolda":"В пути в Туркменистан","Türkmenistana geldi":"Прибыла в Туркменистан","Tabşyryldy":"Передана",
+"Gruziýa geldi":"Прибыла в Грузию","ABŞ → BAE ýol tölegi":"Доставка США → ОАЭ","ABŞ → Gruziýa ýol tölegi":"Доставка США → Грузия","Ýol tölegi, jemi":"Доставка, итого","Siz tölediňiz":"Вы оплатили","Galan bölegini TEK Auto Market öz üstüne alýar. Siz bu ýol üçin hiç zat bergili däl.":"Остаток TEK Auto Market берёт на себя. За доставку вы ничего не должны.","BAE-e geldi":"Прибыла в ОАЭ","BAE-e ýolda":"В пути в ОАЭ","BAE portuna takmynan:":"В порт ОАЭ примерно:","BAE portuna geldi:":"Прибыла в порт ОАЭ:","BAE portuna takmynan":"В порт ОАЭ, примерно","Maşyn BAE gelende":"Когда машина прибудет в ОАЭ","Takmynan":"Ориентировочно","Reeksport":"Реэкспорт","Ýol tölegine garaşylýar":"Ожидается оплата доставки","TM-e ýolda":"В пути в Туркменистан","Türkmenistana geldi":"Прибыла в Туркменистан","Tabşyryldy":"Передана",
 "Ussahanada":"В мастерской","Porta ugradyldy":"Отправлена в порт","Ýolda":"В пути","Amerika ýoly":"Маршрут из Америки","Dubaý ýoly":"Маршрут из Дубая",
 "Tapgyr maglumaty entek girizilmedi.":"Данные об этапе ещё не внесены.","Ýüklenýär…":"Загрузка…",
 "Entek size berkidilen maşyn ýok. Maşyn alnandan soň şu ýerde görüner.":"Пока за вами нет машин. После покупки машина появится здесь.",
@@ -3063,6 +3063,14 @@ function drawCar(i) {
     '<div class="my-phr">' + G[g].map(s => '<button type="button" data-pi="' + FL.indexOf(s) + '"><img loading="lazy" src="' + esc(s.f) + '" alt=""></button>').join("") + '</div></div>').join(""), true);
   /* f) tölegler */
   const P = myPay(c, j, tp);
+  /* 26.12 (Erkin): ýol tölegi müşderiniň tölänindenem köp çykan bolsa - jemi, tölenen, galan we «TEK öz üstüne alýar».
+     Diňe görkezmek üçin (c.yt, c.ytt), müşderiniň bergisine goşulmaýar. */
+  if (P && +c.yt > 0) {
+    const yr = (l, v, col) => '<div class="mrow"><span>' + l + '</span><b data-ni' + (col ? ' style="color:' + col + '"' : '') + '>' + usd0(v) + '</b></div>';
+    P.h += '<div class="my-fak"><div class="my-fh"><div><b>' + (c.bae ? "ABŞ → BAE ýol tölegi" : "ABŞ → Gruziýa ýol tölegi") + '</b></div></div>' +
+      yr("Ýol tölegi, jemi", +c.yt) + yr("Siz tölediňiz", +c.ytt || 0, "var(--good)") + yr("Galan", Math.max(0, +c.yt - (+c.ytt || 0)), "var(--amber)") +
+      '<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(79,209,122,.12);color:var(--good);font-size:14px;line-height:1.45">✓ <span>Galan bölegini TEK Auto Market öz üstüne alýar. Siz bu ýol üçin hiç zat bergili däl.</span></div></div>';
+  }
   if (P) h += sec("Tölegler", P.n ? '<span>galan</span> <span data-ni>' + usd0(P.gal) + '</span>' : '', P.h, true);
   /* g) WhatsApp */
   const t = (LANG === "ru" ? "Здравствуйте! Хочу спросить о моей машине 👇\n🚗 " : "Salam! Maşynym barada soramak isleýärin 👇\n🚗 ") + (c.ady || "") + "\nVIN: " + c.vin;
@@ -3129,6 +3137,8 @@ function renderTrack() {
         lb("Lot (auksion + lot)", inp("lot", t.lot, "IAAI 46136093")) +
         '<div class="f2">' + lb("Gämi ugraýar", inp("ugrayar", t.ugrayar, "", "date")) + lb("Gruziýa porty (sene)", inp("poti", t.poti, "", "date")) + '</div>' +
         lb("Gruziýa porty (tekst, meselem «ýanwaryň ahyry»)", inp("poti_txt", t.poti_txt, "hökman däl")) +
+        /* 26.12 (Erkin): ýol tölegi jemi we müşderiniň töläni - galanyny TEK öz üstüne alýar (diňe görkezmek) */
+        '<div class="f2">' + lb("Ýol tölegi jemi, $ (TEK galanyny alýan bolsa)", inp("yt", t.yt || "", "meselem 5277", "number")) + lb("Müşderi ýol üçin töledi, $", inp("ytt", t.ytt || "", "meselem 1500", "number")) + '</div>' +
         lb("Bellik (müşderi görýär, hökman däl)", inp("bellik", t.bellik, "Meselem: konteýnere ýüklendi, gämä garaşýar")) +
         '<div style="margin-top:10px"><small style="color:var(--muted);font-size:12px">Suratlar (müşderi görýär; diňe hakyky suratlar)</small><span data-ni>' + (PH[x].length ? ' · ' + PH[x].length : '') + '</span><div data-pl>' + phList(x, L) + '</div>' +
         '<label class="abtn sm ghost" style="margin-top:6px;cursor:pointer">+ Surat goş<input type="file" accept="image/*" multiple hidden data-pu></label></div>' +
@@ -3156,7 +3166,7 @@ function renderTrack() {
     box.querySelector("[data-s]").onclick = async () => {
       if (+f("tapgyr").value < 0) return toast("Tapgyry saýlaň");
       const g = n => f(n).value.trim(), tp = +f("tapgyr").value, body = {vin:x, yol:f("yol").value, tapgyr:tp, tm:f("tm").checked, rx:f("rx").checked, bae:f("bae").checked, yagday:f("yagday").value, suratlar:PH[x]};
-      ["ady", "gami", "konteyner", "lot", "ugrayar", "poti", "poti_txt", "bellik"].forEach(n => body[n] = g(n));
+      ["ady", "gami", "konteyner", "lot", "ugrayar", "poti", "poti_txt", "bellik", "yt", "ytt"].forEach(n => body[n] = g(n));
       /* 24.12: öňki sene şu tapgyrda öçürilen bolsa "" gidýär - serwer senäni aýyrýar */
       const kt = T[x] || {}, ks = (kt.seneler || {})[tp];
       if (g("sene")) body.seneler = {[tp]: g("sene")};
