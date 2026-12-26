@@ -26,5 +26,23 @@
     "ocr_halas": 0,
     "sebapler": {},
     "time": "00:50"
+  },
+  {
+    "pdf": "AL QARYAH SATURDAY AUCTION - IND. AREA 2 - 26 DEC 2026.pdf",
+    "auction": "Al Qaryah Auctions",
+    "pages": 130,
+    "kept": 125,
+    "rejected": 5,
+    "tanalmadyk": [
+      "p1: 125 + JOIN OUR PM SATURDAY AUCTION INDUSTRIAL AREA 2 26-DEC-2026",
+      "p2: اﻧﻀﻤﻮا إﻟﻰ ﺑﺜﻨﺎ اﻟﻤﺒﺎﺷﺮ ﻣﺰاد ﻳﻮم اﻟﺴﺒﺖ 2 اﻟﻤﻨﻄﻘﺔ اﻟﺼﻨﺎﻋﻴﺔ 26دﻳﺴﻤﺒﺮ2026 PM +125",
+      "p3: INDUSTRIAL AREA 2 SHARJAH",
+      "p86: 1972 TRIUMPH SPITFIRE - INDUSTRIAL AREA 2 SHARJAH INDUSTRIAL AREA 2 SHARJAH INDUSTRIAL AREA 2 SHARJAH STARTING BID STARTING BID 23,500 SAT-26 DEC 5:30"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 5
+    },
+    "time": "07:10"
   }
 ]
