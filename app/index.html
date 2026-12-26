@@ -2844,10 +2844,10 @@ const MY_YER = {"ABŞ": ["ABŞ", "ABŞ", "ABŞ", "ABŞ porty", "ABŞ porty", "Gr
    17.12: ABŞ ýoly 8 ädim (0 utuldy, 1 tölendi, 2 alyndy, 3 ABŞ porty, 4 konteýner, 5 deňiz, 6 Gruziýa, 7 TM). */
 function myCarInfo(c, Y) {
   let L = Y[c.yol] || [], tp = c.tapgyr;
-  if (c.yol === "ABŞ" && (!c.tm || c.bae) && L.length > 7) { L = L.slice(0, 7); if (tp > 6) tp = 6; }
+  if (c.yol === "ABŞ" && !c.tm && L.length > 7) { L = L.slice(0, 7); if (tp > 6) tp = 6; }
   /* 26.12 (Erkin): c.bae - ABŞ → BAE ýoly: soňky ädim «BAE-e geldi», Gruziýa ýok */
-  const Yr = c.yol === "ABŞ" && c.bae ? MY_YER["ABŞ"].slice(0, 5).concat(["BAE-e ýolda", "BAE"]) : (MY_YER[c.yol] || []);
-  if (c.yol === "ABŞ" && c.bae && L.length > 6) L = L.slice(0, 6).concat(["BAE-e geldi"]);
+  const Yr = c.yol === "ABŞ" && c.bae ? MY_YER["ABŞ"].slice(0, 5).concat(["BAE-e ýolda", "BAE", "Türkmenistan"]) : (MY_YER[c.yol] || []);
+  if (c.yol === "ABŞ" && c.bae && L.length > 6) L = L.slice(0, 6).concat(["BAE-e geldi"], L.slice(7)); /* 26.12 (Erkin): BAE ýolunda hem c.tm bolsa «Türkmenistanda tabşyryldy» */
   return {L, tp, done: L.length && tp >= L.length - 1, pct: tp < 0 ? 0 : Math.round((tp + 1) / L.length * 100),
           st: tp < 0 ? "" : L[tp], yer: tp < 0 ? "" : (Yr[tp] || "")};
 }
