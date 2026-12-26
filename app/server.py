@@ -494,6 +494,8 @@ def t_clean(r, old):
             "tm": bool(r.get("tm", old.get("tm", False))),
             # 24.12 (Erkin): «Reeksport» ädimi (diňe görkezmek üçin, tapgyr indeksleri üýtgemeýär) we ýagdaý belgisi
             "rx": bool(r.get("rx", old.get("rx", False))),
+            # 26.12 (Erkin): ABŞ → BAE ýoly (soňky ädim «BAE-e geldi», Gruziýa däl)
+            "bae": bool(r.get("bae", old.get("bae", False))),
             "yagday": next((y for y in (r.get("yagday"), old.get("yagday")) if isinstance(y, str) and y in YAGDAY), ""),
             "cesme": str(r.get("cesme", old.get("cesme", "el")))[:20],
             "tazelenen": int(time.time() * 1000), "v": TV}
@@ -721,7 +723,7 @@ def my_data(u):
                      "ugrayar": t.get("ugrayar", ""), "poti": t.get("poti", ""), "poti_txt": t.get("poti_txt", ""),
                      "suratlar": [dict(x, f="/m/" + x["f"], tp=x.get("tp", -1)) for x in t.get("suratlar") or []],
                      "bellik": t.get("bellik", ""), "tm": bool(t.get("tm")),
-                     "rx": bool(t.get("rx")), "yagday": t.get("yagday", ""),
+                     "rx": bool(t.get("rx")), "bae": bool(t.get("bae")), "yagday": t.get("yagday", ""),
                      "tazelenen": t.get("tazelenen", 0)})
     pay = _pay_musderi(muh_oka(u.get("mk") or []), [c["vin"] for c in cars])
     return {"cars": cars, "pay": pay, "yollar": YOLLAR}

@@ -1131,7 +1131,7 @@ const RU = {
 "Şu maşyn barada WhatsApp-da soramak":"Спросить об этой машине в WhatsApp",
 "Töleg maglumaty häzir açylmady. Soňrak gaýtadan synanyşyň.":"Данные об оплате сейчас недоступны. Попробуйте позже.",
 "Stoýankadan porta":"Со стоянки в порт","ABŞ portunda":"В порту США","Deňizde":"В море",
-"Gruziýa geldi":"Прибыла в Грузию","Takmynan":"Ориентировочно","Reeksport":"Реэкспорт","Ýol tölegine garaşylýar":"Ожидается оплата доставки","TM-e ýolda":"В пути в Туркменистан","Türkmenistana geldi":"Прибыла в Туркменистан","Tabşyryldy":"Передана",
+"Gruziýa geldi":"Прибыла в Грузию","BAE-e geldi":"Прибыла в ОАЭ","BAE-e ýolda":"В пути в ОАЭ","BAE portuna takmynan:":"В порт ОАЭ примерно:","BAE portuna geldi:":"Прибыла в порт ОАЭ:","BAE portuna takmynan":"В порт ОАЭ, примерно","Maşyn BAE gelende":"Когда машина прибудет в ОАЭ","Takmynan":"Ориентировочно","Reeksport":"Реэкспорт","Ýol tölegine garaşylýar":"Ожидается оплата доставки","TM-e ýolda":"В пути в Туркменистан","Türkmenistana geldi":"Прибыла в Туркменистан","Tabşyryldy":"Передана",
 "Ussahanada":"В мастерской","Porta ugradyldy":"Отправлена в порт","Ýolda":"В пути","Amerika ýoly":"Маршрут из Америки","Dubaý ýoly":"Маршрут из Дубая",
 "Tapgyr maglumaty entek girizilmedi.":"Данные об этапе ещё не внесены.","Ýüklenýär…":"Загрузка…",
 "Entek size berkidilen maşyn ýok. Maşyn alnandan soň şu ýerde görüner.":"Пока за вами нет машин. После покупки машина появится здесь.",
@@ -2844,9 +2844,12 @@ const MY_YER = {"ABŞ": ["ABŞ", "ABŞ", "ABŞ", "ABŞ porty", "ABŞ porty", "Gr
    17.12: ABŞ ýoly 8 ädim (0 utuldy, 1 tölendi, 2 alyndy, 3 ABŞ porty, 4 konteýner, 5 deňiz, 6 Gruziýa, 7 TM). */
 function myCarInfo(c, Y) {
   let L = Y[c.yol] || [], tp = c.tapgyr;
-  if (c.yol === "ABŞ" && !c.tm && L.length > 7) { L = L.slice(0, 7); if (tp > 6) tp = 6; }
+  if (c.yol === "ABŞ" && (!c.tm || c.bae) && L.length > 7) { L = L.slice(0, 7); if (tp > 6) tp = 6; }
+  /* 26.12 (Erkin): c.bae - ABŞ → BAE ýoly: soňky ädim «BAE-e geldi», Gruziýa ýok */
+  const Yr = c.yol === "ABŞ" && c.bae ? MY_YER["ABŞ"].slice(0, 5).concat(["BAE-e ýolda", "BAE"]) : (MY_YER[c.yol] || []);
+  if (c.yol === "ABŞ" && c.bae && L.length > 6) L = L.slice(0, 6).concat(["BAE-e geldi"]);
   return {L, tp, done: L.length && tp >= L.length - 1, pct: tp < 0 ? 0 : Math.round((tp + 1) / L.length * 100),
-          st: tp < 0 ? "" : L[tp], yer: tp < 0 ? "" : ((MY_YER[c.yol] || [])[tp] || "")};
+          st: tp < 0 ? "" : L[tp], yer: tp < 0 ? "" : (Yr[tp] || "")};
 }
 /* 24.12 (Erkin): ýagdaý belgisi - diňe şu sanawdan (server.py YAGDAY bilen deň), rusçasy RU sözlükde */
 const MY_YAG = {yol_toleg: "Ýol tölegine garaşylýar"};
@@ -2855,7 +2858,7 @@ const myYag = c => MY_YAG[c.yagday] ? '<div class="my-yag">' + MY_YAG[c.yagday] 
    Öz indeksi ýok (n = -1): TM-de tabşyrylýança çal durýar. */
 function mySteps(c, k) {
   const A = k.L.map((s, n) => ({s, n, cl: n < k.tp || (k.done && !(c.rx && c.yol === "ABŞ" && k.tp < 7)) ? "ok" : n === k.tp ? "now" : ""}));
-  if (c.rx && c.yol === "ABŞ" && A.length > 6) A.splice(7, 0, {s: "Reeksport", n: -1, cl: k.tp >= 7 ? "ok" : ""});
+  if (c.rx && !c.bae && c.yol === "ABŞ" && A.length > 6) A.splice(7, 0, {s: "Reeksport", n: -1, cl: k.tp >= 7 ? "ok" : ""});
   return A;
 }
 /* 17.12 (Erkin): sanawda status nyşany. [reňk, fon, nyşan, hereketde (ýanyp-sönýän nokat)] */
@@ -2890,8 +2893,8 @@ function mySub(c, k) {
   /* 24.12: admin senäni öçüren bolsa ("") poti senesi hem görkezilmeýär */
   const s6 = (c.seneler || {})[6], g6 = s6 === "" ? "" : s6 || c.poti;
   if (k.tp <= 4 && c.ugrayar) return sub("Gämi ugraýar:", c.ugrayar);
-  if (k.tp === 5 && c.poti) return sub("Gruziýa portuna takmynan:", c.poti);
-  if (k.tp === 6 && g6) return sub("Gruziýa portuna geldi:", g6);
+  if (k.tp === 5 && c.poti) return sub(c.bae ? "BAE portuna takmynan:" : "Gruziýa portuna takmynan:", c.poti);
+  if (k.tp === 6 && g6) return sub(c.bae ? "BAE portuna geldi:" : "Gruziýa portuna geldi:", g6);
   return "";
 }
 function drawMy(j) {
@@ -2976,7 +2979,7 @@ function myPay(c, j, tp) {
     });
   } else h += '<div style="color:var(--muted);font-size:14px;padding:4px 2px 2px">Entek hasap-faktura berilmedi.</div>';
   if (c.yol === "ABŞ" && tp < 6)
-    h += '<div class="my-fak my-next"><div class="my-fh"><div><b>Indiki hasap-faktura</b><small>Maşyn Gruziýa gelende</small></div><em class="no">Entek berilmedi</em></div>' +
+    h += '<div class="my-fak my-next"><div class="my-fh"><div><b>Indiki hasap-faktura</b><small>' + (c.bae ? 'Maşyn BAE gelende' : 'Maşyn Gruziýa gelende') + '</small></div><em class="no">Entek berilmedi</em></div>' +
       '<div style="color:var(--muted);font-size:13px;line-height:1.45">Hasap-faktura berlen badyna şu ýerde görüner.</div></div>';
   return {h, gal, n: F.length};
 }
@@ -3032,10 +3035,11 @@ function drawCar(i) {
     (c.bellik ? '<p data-ni>' + esc(trNote(c.bellik)) + '</p>' : '') +
     (abs && tp >= 0 && tp < 6 && (c.ugrayar || c.poti || c.poti_txt) ? '<div class="my-2c">' +
       '<div><small>Gämi ugraýar</small><b data-ni>' + (c.ugrayar ? dmy(c.ugrayar) : "—") + '</b></div>' +
-      '<div><small>Gruziýa portuna takmynan</small><b data-ni>' + esc(trCap(c.poti_txt) || (c.poti ? dmy(c.poti) : "—")) + '</b></div></div>' : '') +
+      '<div><small>' + (c.bae ? 'BAE portuna takmynan' : 'Gruziýa portuna takmynan') + '</small><b data-ni>' + esc(trCap(c.poti_txt) || (c.poti ? dmy(c.poti) : "—")) + '</b></div></div>' : '') +
     (ts ? '<div class="my-upd"><span>Soňky täzelenme:</span> <span data-ni>' + ts.toLocaleDateString("ru-RU") + ' ' + ts.toLocaleTimeString("ru-RU", {hour: "2-digit", minute: "2-digit"}) + '</span></div>' : '') + '</div>';
   /* c) karta (diňe ABŞ ýoly) */
-  if (abs && tp >= 0)
+  /* 26.12: BAE ýoly üçin karta entek ýok (karta Gruziýa ýoly üçin çyzylan) */
+  if (abs && !c.bae && tp >= 0)
     h += '<div class="my-mapc"><div class="my-mh"><b>Maşynyň ýoly</b><span><span>häzir:</span> <span>' + esc(["ABŞ", "ABŞ", "ABŞ", "ABŞ porty", "ABŞ porty", "Deňizde", "Gruziýa", "Türkmenbaşy"][tp] || "") + '</span></span></div>' +
       myMap(c, tp) + '</div>';
   /* d) ädimler */
@@ -3043,7 +3047,7 @@ function drawCar(i) {
   const S = c.suratlar || [], PT = {"ABŞ": ["Auksionda", , "Auksiondan alnanda", "ABŞ portunda, stoýankada", "Konteýnere ýüklenende", , "Gruziýa geldi"]};
   const G = {}; S.forEach(s => { const g = s.tp >= 0 && s.tp < k.L.length ? s.tp : -1; (G[g] = G[g] || []).push(s); });
   const GO = Object.keys(G).map(Number).sort((a, b) => (a < 0) - (b < 0) || a - b);
-  const gT = g => g < 0 ? (GO.length > 1 ? "Beýleki suratlar" : "") : ((PT[c.yol] || [])[g] || k.L[g] || "");
+  const gT = g => g < 0 ? (GO.length > 1 ? "Beýleki suratlar" : "") : (c.bae && g === 6 ? "BAE-e geldi" : (PT[c.yol] || [])[g] || k.L[g] || "");
   const SL = mySteps(c, k);
   if (tp >= 0) h += sec("Ýoluň ädimleri", '<span data-ni>' + (SL.findIndex(x => x.n === tp) + 1) + ' / ' + SL.length + '</span>', '<ol class="my-st">' + SL.map(({s, n, cl}, i) => {
     const sn = (c.seneler || {})[n];
@@ -3117,6 +3121,8 @@ function renderTrack() {
         '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;cursor:pointer"><input type="checkbox" data-f="tm"' + (t.tm ? ' checked' : '') + '> Türkmenistana özümiz äkidýäris</label>' +
         /* 24.12 (Erkin): Reeksport ädimi (diňe ABŞ ýoly) we taýýar sanawdan ýagdaý belgisi */
         '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;cursor:pointer"><input type="checkbox" data-f="rx"' + (t.rx ? ' checked' : '') + '> Reeksport ädimi</label>' +
+        /* 26.12 (Erkin): ABŞ → BAE ýoly (soňky ädim «BAE-e geldi») */
+        '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;cursor:pointer"><input type="checkbox" data-f="bae"' + (t.bae ? ' checked' : '') + '> ABŞ → BAE (Gruziýa däl)</label>' +
         lb("Ýagdaý belligi (müşderi görýär)", '<select class="inp" data-f="yagday"><option value="">— ýok —</option>' + Object.keys(MY_YAG).map(y => '<option value="' + y + '"' + (y === t.yagday ? ' selected' : '') + '>' + MY_YAG[y] + '</option>').join("") + '</select>') +
         lb("Şu tapgyryň senesi (täze tapgyrda boş bolsa - şu gün; öçürseňiz - senesiz)", inp("sene", t.tapgyr >= 0 ? (t.seneler || {})[t.tapgyr] : "", "", "date")) +
         '<div class="f2">' + lb("Gämi", inp("gami", t.gami, "MSC MOMBASA")) + lb("Konteýner", inp("konteyner", t.konteyner, "TXGU4201953")) + '</div>' +
@@ -3149,7 +3155,7 @@ function renderTrack() {
     f("yol").onchange = () => { const L = Y[f("yol").value] || []; f("tapgyr").innerHTML = L.map((s, i) => '<option value="' + i + '">' + (i + 1) + '. ' + esc(s) + '</option>').join(""); drawPh(); };
     box.querySelector("[data-s]").onclick = async () => {
       if (+f("tapgyr").value < 0) return toast("Tapgyry saýlaň");
-      const g = n => f(n).value.trim(), tp = +f("tapgyr").value, body = {vin:x, yol:f("yol").value, tapgyr:tp, tm:f("tm").checked, rx:f("rx").checked, yagday:f("yagday").value, suratlar:PH[x]};
+      const g = n => f(n).value.trim(), tp = +f("tapgyr").value, body = {vin:x, yol:f("yol").value, tapgyr:tp, tm:f("tm").checked, rx:f("rx").checked, bae:f("bae").checked, yagday:f("yagday").value, suratlar:PH[x]};
       ["ady", "gami", "konteyner", "lot", "ugrayar", "poti", "poti_txt", "bellik"].forEach(n => body[n] = g(n));
       /* 24.12: öňki sene şu tapgyrda öçürilen bolsa "" gidýär - serwer senäni aýyrýar */
       const kt = T[x] || {}, ks = (kt.seneler || {})[tp];
