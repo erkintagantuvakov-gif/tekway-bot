@@ -15,7 +15,7 @@ const AG = (() => {
     kod:["Kod nädogry. Gaýtadan ýazyň.", "Неверный код. Попробуйте ещё раз."], kodkone:["Kod köneldi. Täze kod alyň.", "Код устарел. Запросите новый."], hat:["Hat gitmedi. Birazdan gaýtalaň ýa nomer bilen açyň.", "Письмо не отправлено. Повторите позже или используйте номер."],
     mailyok:["E-poçta bilen açmak häzir işlemeýär. Nomer bilen açyň.", "Регистрация по почте сейчас недоступна. Используйте номер."], kop:["Köp synanyşyk. Biraz soňrak gaýtalaň.", "Слишком много попыток. Повторите позже."],
     yapyk:["Bu hasap ýapyldy. TEK bilen habarlaşyň.", "Аккаунт закрыт. Свяжитесь с TEK."], koneparol:["Parol nädogry.", "Неверный пароль."], gir:["Hasabyňyza täzeden giriň.", "Войдите заново."], bolum:["Bu bölüm häzir ýapyk.", "Раздел сейчас закрыт."],
-    "Login ýa-da parol nädogry":["Nomer, e-poçta ýa parol nädogry.", "Неверный номер, почта или пароль."], "Köp synanyşyk. 15 minutdan soň gaýtadan.":["Köp synanyşyk. 15 minutdan soň gaýtalaň.", "Слишком много попыток. Повторите через 15 минут."]};
+    "Login ýa-da parol nädogry":["Login, nomer ýa parol nädogry.", "Неверный логин, номер или пароль."], "Köp synanyşyk. 15 minutdan soň gaýtadan.":["Köp synanyşyk. 15 minutdan soň gaýtalaň.", "Слишком много попыток. Повторите через 15 минут."]};
   const NET = () => T("Ugradylmady. Interneti barlaň.", "Не отправлено. Проверьте интернет.");
   async function call(path, body) {
     let r, j = {};
@@ -51,7 +51,7 @@ const AG = (() => {
         T('Hasap açmak bilen <a href="/privacy.html#tk" target="_blank" rel="noopener">gizlinlik syýasatyna</a> razy bolýarsyňyz.', 'Регистрируясь, вы принимаете <a href="/privacy.html#ru" target="_blank" rel="noopener">политику конфиденциальности</a>.') + '</p>';
       if (M) btn = T("Kod iber", "Отправить код");
     } else if (ac) h = sent + '<div class="ag_f">' + kod + '</div>';
-    else if (mode === "gir") h = '<div class="ag_f">' + f("user", mail ? T("Nomer ýa e-poçta", "Номер или почта") : T("Telefon nomeriňiz", "Номер телефона"), inp("lg", "+993 6X XX XX XX", 'autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120"')) + pw("p", T("Parol", "Пароль"), "current-password") + '</div><button type="button" class="ag_l" data-m="unut">' + T("Paroly unutdym", "Забыли пароль?") + '</button>';
+    else if (mode === "gir") h = '<div class="ag_f">' + f("user", mail ? T("Login, telefon nomeri ýa e-poçta", "Логин, номер телефона или почта") : T("Login ýa telefon nomeri", "Логин или номер телефона"), inp("lg", T("login ýa +993 6X XX XX XX", "логин или +993 6X XX XX XX"), 'autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120"')) + pw("p", T("Parol", "Пароль"), "current-password") + '</div><button type="button" class="ag_l" data-m="unut">' + T("Paroly unutdym", "Забыли пароль?") + '</button>';
     else if (mode === "unut" && step === 1) {
       const wa = "https://wa.me/" + WA + "?text=" + encodeURIComponent(T("Salam! TEK programmasynda parolymy unutdym. Hasabym şu nomerde.", "Здравствуйте! Я забыл пароль в приложении TEK. Аккаунт на этот номер."));
       h = '<div class="ibox"><h3>' + T("Hasabyňyz nomer bilen bolsa", "Если аккаунт по номеру") + '</h3><p class="ag_p">' + T("Şol nomerden TEK-e WhatsApp-da ýazyň. Täze parol bereris.", "Напишите TEK в WhatsApp с этого же номера. Мы дадим новый пароль.") + '</p><a class="abtn" style="width:100%" target="_blank" rel="noopener" href="' + wa + '">' + ic("chat") + T("WhatsApp-da ýaz", "Написать в WhatsApp") + '</a></div>' +
