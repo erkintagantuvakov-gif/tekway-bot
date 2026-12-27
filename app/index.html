@@ -841,9 +841,6 @@ body.adm-as-on{padding-top:calc(44px + env(safe-area-inset-top,0px))}
 .zpa{aspect-ratio:1;border:2px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--accent-txt);font-weight:700;font-size:13px;cursor:pointer;text-align:center;padding:6px}
 .ztr>div{border-left:2px solid var(--line);padding:2px 0 10px 12px}.ztr small{color:var(--muted);font-size:12px}.ztr p{margin:2px 0 0;font-size:14px;white-space:pre-wrap}
 .ztr>div.gz{display:none}.ztr.all>div.gz{display:block}
-.zjg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.zjg label{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px}
-.zjg input{width:18px;height:18px}
 .zk textarea.inp{height:80px;padding:10px 12px;width:100%;box-sizing:border-box}
 .zk .fld .inp{width:100%;box-sizing:border-box}
 .zk input.inp,.zk select.inp{height:48px;padding:0 12px;border-radius:12px}.zk .zsr input.inp{padding-left:42px}
@@ -906,6 +903,45 @@ body.admon #nyWrap{display:none}
 .sug .bs_q button{width:auto;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font:700 13.5px var(--display);gap:6px}
 .sug .bs_q i{font-style:normal;color:var(--muted);font-size:12px}
 /* ===== BAS SAHYPA 2 SONY ===== */
+/* 27.12: täze zakaz formasy */
+.fld>.inp{flex:none}   /* öň .inp{flex:1} meýdany ýukaltýardy (48px ýerine ~27px) */
+body.admon #nySnow{display:none}   /* iş sahypalarynda gar ýazgynyň üstüne düşmesin */
+.zf [hidden]{display:none!important}
+.zgn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:12px;border-radius:16px;background:var(--surface)}
+.zgn button{height:60px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font:700 14px var(--body)}
+.zgn .i{width:24px;height:24px}
+.zgn button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.zbx{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;background:var(--surface);border-radius:16px;padding:14px;margin-bottom:12px}
+.zbx .fld{margin-bottom:0;min-width:0}
+.zbx .fld label:not(.zdt){font-size:14px;color:var(--fg)}
+.zf .zbx .inp{background:var(--bg);font-size:16px;font-weight:600}
+.zf .zbx .inp::placeholder{color:var(--muted);font-weight:500;opacity:.8}
+.zf .inp[aria-invalid=true]{border-color:var(--alert)}
+.zcp{display:flex;flex-wrap:wrap;gap:8px}
+.zcp button,.zf .zcp .zdt{flex:none;height:44px;padding:0 14px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);color:var(--fg);font:600 14.5px var(--body);white-space:nowrap}
+.zcp button[aria-pressed=true],.zf .zcp .zdt[data-on=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.zcp .gs{background:none;color:var(--accent-txt)}
+.zrl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}.zrl::-webkit-scrollbar{display:none}
+.zdt{position:relative;cursor:pointer}.zdt .i{width:18px;height:18px}.zdt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.zdt:focus-within,.zf button:focus-visible{outline:2px solid var(--accent-txt);outline-offset:2px}
+#zTaW{margin-top:2px}
+.zsg{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.zsg button{display:block;width:100%;min-height:52px;padding:8px 12px;text-align:left}.zsg button+button{border-top:1px solid var(--line)}
+.zsg b{display:block;font-size:15px}.zsg small{color:var(--muted);font-size:13px}.zsg p{padding:10px 12px;color:var(--muted);font-size:13.5px}
+.zls{display:grid;gap:8px}
+.zit{display:flex;align-items:center;gap:2px}.zf .zit .inp{flex:1;width:0}
+.zit button{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:700 22px/1 var(--body);color:var(--fg)}.zit button .i{width:18px;height:18px;color:var(--muted)}
+.zit output{flex:none;min-width:22px;text-align:center;font:700 16px var(--body);font-variant-numeric:tabular-nums}
+.zit.bs button,.zit.bs output{display:none}
+.zf .savebar{z-index:2;margin-top:4px}.zf .savebar .abtn{height:54px;font-size:16px;border-radius:14px}
+.zpf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.zpf>div{position:relative}.zpf img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--img)}
+.zpf>div button{position:absolute;top:0;right:0;width:40px;height:40px;display:grid;place-items:start end;padding:4px}.zpf>div .i{width:24px;height:24px;padding:4px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;stroke-width:3}
+.zf .zbx .zpk{position:relative;aspect-ratio:1;border:1px dashed var(--muted);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--accent-txt);font-size:12.5px;text-align:center;cursor:pointer}
+.zf .zbx .zpk.bs{grid-column:1/-1;aspect-ratio:auto;height:56px;flex-direction:row;gap:8px;font-size:15px}
+.zpk input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.zpk:focus-within{outline:2px solid var(--accent-txt);outline-offset:2px}
+.zdw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;color:var(--muted);font-size:13.5px}.zdw button{flex:none;min-height:44px;color:var(--accent-txt);font-weight:700}
+.zvn{color:var(--muted);font-size:13px}.zvn:empty{display:none}.zvn.ok{color:var(--good);font-weight:700}
 </style>
 <link rel="stylesheet" href="/hyzmat.css?v=4">
 </head>
@@ -981,6 +1017,9 @@ body.admon #nyWrap{display:none}
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.3"/></symbol>
   <!-- Phosphor Icons, MIT -->
+  <symbol id="i-z_car" viewBox="0 0 256 256"><path fill="currentColor" stroke="none" d="M240,112H211.31L168,68.69A15.86,15.86,0,0,0,156.69,64H44.28A16,16,0,0,0,31,71.12L1.34,115.56A8.07,8.07,0,0,0,0,120v48a16,16,0,0,0,16,16H33a32,32,0,0,0,62,0h66a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V128A16,16,0,0,0,240,112ZM44.28,80H156.69l32,32H23ZM64,192a16,16,0,1,1,16-16A16,16,0,0,1,64,192Zm128,0a16,16,0,1,1,16-16A16,16,0,0,1,192,192Zm48-24H223a32,32,0,0,0-62,0H95a32,32,0,0,0-62,0H16V128H240Z"/></symbol>
+  <symbol id="i-z_wr" viewBox="0 0 256 256"><path fill="currentColor" stroke="none" d="M226.76,69a8,8,0,0,0-12.84-2.88l-40.3,37.19-17.23-3.7-3.7-17.23,37.19-40.3A8,8,0,0,0,187,29.24,72,72,0,0,0,88,96,72.34,72.34,0,0,0,94,124.94L33.79,177c-.15.12-.29.26-.43.39a32,32,0,0,0,45.26,45.26c.13-.13.27-.28.39-.42L131.06,162A72,72,0,0,0,232,96,71.56,71.56,0,0,0,226.76,69ZM160,152a56.14,56.14,0,0,1-27.07-7,8,8,0,0,0-9.92,1.77L67.11,211.51a16,16,0,0,1-22.62-22.62L109.18,133a8,8,0,0,0,1.77-9.93,56,56,0,0,1,58.36-82.31l-31.2,33.81a8,8,0,0,0-1.94,7.1L141.83,108a8,8,0,0,0,6.14,6.14l26.35,5.66a8,8,0,0,0,7.1-1.94l33.81-31.2A56.06,56.06,0,0,1,160,152Z"/></symbol>
+  <symbol id="i-z_box" viewBox="0 0 256 256"><path fill="currentColor" stroke="none" d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z"/></symbol>
   <symbol id="i-b_auc" viewBox="0 0 256 256"><path fill="currentColor" stroke="none" d="M241.91,118.1l-16-16a14,14,0,0,0-19.55-.23L154.13,49.64a14,14,0,0,0-.23-19.55l-16-16a14,14,0,0,0-19.8,0l-64,64a14,14,0,0,0,0,19.8l16,16a14,14,0,0,0,19.55.23L99.52,124,32.73,190.79a23,23,0,0,0,32.48,32.49L132,156.49l9.87,9.87a14,14,0,0,0,.23,19.55l16,16a14,14,0,0,0,19.8,0l64-64A14,14,0,0,0,241.91,118.1Zm-91.56,39.76-52.21-52.2,47.52-47.52,52.2,52.2ZM78.59,105.41l-16-16a2,2,0,0,1,0-2.83l64-64a2,2,0,0,1,2.83,0l16,16a2,2,0,0,1,0,2.83l-64,64A2,2,0,0,1,78.59,105.41ZM56.73,214.8a11,11,0,0,1-15.52-15.52L108,132.49,123.52,148Zm176.69-85.38-64,64a2,2,0,0,1-2.83,0l-16-16a2,2,0,0,1,0-2.83l64-64a2,2,0,0,1,2.83,0l16,16A2,2,0,0,1,233.42,129.42Z"/></symbol>
   <symbol id="i-b_mkt" viewBox="0 0 256 256"><path fill="currentColor" stroke="none" d="M240,114H210.49l-43.9-43.9a13.94,13.94,0,0,0-9.9-4.1H44.28a14,14,0,0,0-11.65,6.23L3,116.67A6,6,0,0,0,2,120v48a14,14,0,0,0,14,14H34.6a30,30,0,0,0,58.8,0h69.2a30,30,0,0,0,58.8,0H240a14,14,0,0,0,14-14V128A14,14,0,0,0,240,114ZM42.62,78.89A2,2,0,0,1,44.28,78H156.69a2,2,0,0,1,1.41.59L193.52,114H19.21ZM64,194a18,18,0,1,1,18-18A18,18,0,0,1,64,194Zm128,0a18,18,0,1,1,18-18A18,18,0,0,1,192,194Zm50-26a2,2,0,0,1-2,2H221.4a30,30,0,0,0-58.8,0H93.4a30,30,0,0,0-58.8,0H16a2,2,0,0,1-2-2V126H240a2,2,0,0,1,2,2Z"/></symbol>
   <symbol id="i-b_jay" viewBox="0 0 256 256"><path fill="currentColor" stroke="none" d="M240,210H222V96a14,14,0,0,0-14-14H142V32a14,14,0,0,0-21.77-11.64l-80,53.33A14,14,0,0,0,34,85.34V210H16a6,6,0,0,0,0,12H240a6,6,0,0,0,0-12ZM208,94a2,2,0,0,1,2,2V210H142V94ZM46,85.34a2,2,0,0,1,.89-1.66l80-53.34A2,2,0,0,1,130,32V210H46ZM110,112v16a6,6,0,0,1-12,0V112a6,6,0,0,1,12,0Zm-32,0v16a6,6,0,0,1-12,0V112a6,6,0,0,1,12,0Zm0,56v16a6,6,0,0,1-12,0V168a6,6,0,0,1,12,0Zm32,0v16a6,6,0,0,1-12,0V168a6,6,0,0,1,12,0Z"/></symbol>
@@ -2166,51 +2205,179 @@ function zkKicelt(f) {   /* telefon suraty 1600px JPEG-e kiçeldilýär (~300 KB
 }
 async function zkFormOpen(z) {
   try { await zkMeta(); } catch (e) { return toast(e.message); }
-  ZKF = z ? Object.assign({}, z) : {isNew: true, gornus: ZKM.tapgyr[ZKG] ? ZKG : "Maşyn", jg: [ZKM.men]};
+  ZKF = z ? Object.assign({}, z) : zkDrAl() || {isNew: true, gornus: ZKM.tapgyr[ZKG] ? ZKG : "Maşyn", jg: [ZKM.men]};
   ADM = "zkform"; renderAdmin(); window.scrollTo(0, 0);
 }
+/* 27.12 (Erkin: «taze zakaz goşulandaky interfeýsi halamok»): forma täzeden düzüldi.
+   Ilki hökman zatlar (müşderi, näme gerek, kim edýär), galany «Goşmaça» düwmelerinde.
+   Serwere gidýän maglumat öňküsi ýaly (/api/zk/new, /api/zk/edit) — diňe görnüş üýtgedi. */
+Object.assign(RU, {"Görnüşi": "Тип", "Isleýän maşyny": "Какую машину хочет", "Haýsy maşyn üçin": "Для какой машины", "Näme gerek": "Что нужно", "Ady ýa telefony": "Имя или телефон",
+  "Nireden ýazdy": "Откуда обратился", "Kim arkaly?": "Через кого?", "meselem: Merdan": "например: Мердан", "Jogapkär": "Ответственный", "Haçana çenli": "К какому сроку", "Goşmaça": "Дополнительно",
+  "Men": "Я", "Başga adam": "Другой человек", "Ady (logini ýok adam)": "Имя (без логина)", "Ertir": "Завтра", "3 gün": "3 дня", "1 hepde": "1 неделя", "Sene": "Дата", "Býujet": "Бюджет", "Bellik": "Заметка",
+  "Müşderi karty": "Карта клиента", "Maşyn karty": "Карта машины", "Hemmämiz": "Все мы", "Zapçaslar": "Запчасти", "Näme lazym": "Что нужно", "Ýene bir zat": "Ещё позиция", "Täze müşderi": "Новый клиент", "Az": "Меньше", "Köp": "Больше", "Aýyr": "Убрать",
+  "Suratlar": "Фото", "Surat": "Фото", "Nomeri Telefon ýerine geçir": "Перенести номер в «Телефон»", "Dowam edýärsiňiz: ýazan zadyňyz saklanypdy": "Продолжаете: введённое сохранилось", "Täzeden başla": "Начать заново",
+  "Näme gerekdigini ýazyň ýa-da surat goşuň": "Напишите, что нужно, или добавьте фото", "surat ýüklenmedi. Zakazyň içinde gaýtadan goşuň": "фото не загрузилось. Добавьте ещё раз внутри заказа"});
+const ZK_IC = {"Maşyn": "z_car", "Zapças": "z_wr", "Başga": "z_box"};
+const zkGun = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const zkSan = s => String(s || "").replace(/\D/g, "");
+/* Ýazylyp duran täze zakaz telefonda saklanýar: WhatsApp-a geçip gelseň ýa ýalňyş «yza» bassaň ýitmesin (1 gün; suratlar saklanmaýar) */
+const zkDrK = () => "tek-zkd-" + (ZKM ? ZKM.men : "");
+const zkDoly = b => !!(b.musderi || b.telefon || b.isleg || b.bellik || b.vin || b.lot || b.byujet || (b.sl || []).length);
+const zkDrPoz = () => { try { localStorage.removeItem(zkDrK()); } catch (e) {} };
+const zkDrAl = () => { try { const d = JSON.parse(localStorage.getItem(zkDrK()) || "null"); return d && Date.now() - d.w < 864e5 && zkDoly(d.b) && ZKM.tapgyr[d.b.gornus] ? Object.assign(d.b, {dowam: 1}) : null; } catch (e) { return null; } };
+const zkDrSak = () => { try { const b = zkRead(); ["ph", "oz", "dowam"].forEach(k => delete b[k]); zkDoly(b) ? localStorage.setItem(zkDrK(), JSON.stringify({w: Date.now(), b})) : zkDrPoz(); } catch (e) {} };
+/* «2x Bamper» / «Bamper x2» → {a, n} */
+function zkSetir(s) {
+  s = String(s).replace(/^[\s\-•*]+|[\s\-•*]+$/g, "");
+  const m = s.match(/^(\d{1,3})\s*[xх×]\s*(.+)$/i), k = m ? null : s.match(/^(.+?)\s*[xх×]\s*(\d{1,3})$/i);
+  return m ? {a: m[2], n: Math.max(1, +m[1])} : k ? {a: k[1], n: Math.max(1, +k[2])} : {a: s, n: 1};
+}
 function zkForm() {
-  const v = $("#view"), x = ZKF, M = ZKM;
-  const fld = (l, h) => '<div class="fld"><label>' + l + '</label>' + h + '</div>';
-  const inp = (id, val, ph, ex) => '<input class="inp" id="' + id + '" value="' + esc(val || "") + '" placeholder="' + esc(ph || "") + '" ' + (ex || "") + '>';
-  const jg = x.jg || [];
+  const v = $("#view"), x = ZKF, M = ZKM, Y = !!x.isNew, car = x.gornus === "Maşyn";
+  const t = s => esc(zT(s));
+  const fld = (l, id, h) => '<div class="fld"><label for="' + id + '">' + t(l) + '</label>' + h + '</div>';
+  const inp = (id, val, ph, ex) => '<input class="inp" id="' + id + '" value="' + esc(val || "") + '" placeholder="' + esc(ph || "") + '" autocomplete="off" ' + (ex || "") + '>';
+  const jg = new Set(x.jg || []);
   const kan = M.kanallar.map(k => k.ady); if (x.kanal && !kan.includes(x.kanal)) kan.push(x.kanal);
-  v.innerHTML = admBar(x.isNew ? "Täze zakaz" : x.no, true) + '<div class="adm zk">' +
-    (x.isNew ? '<div class="zch">' + Object.keys(M.tapgyr).map(k => '<button class="' + (x.gornus === k ? "on" : "") + '" data-gn="' + k + '">' + (M.ikon[k] || "") + ' ' + esc(zT(k)) + '</button>').join("") + '</div>' : '') +
-    fld(zT("Müşderi") + " *", inp("fMu", x.musderi, zT("Ady ýa telefony — bazada bar bolsa çykar"), 'list="zkMl" autocomplete="off"') +
-      '<datalist id="zkMl">' + M.musderiler.map(m => '<option value="' + esc(m.ady) + '">' + esc(m.tel || "") + '</option>').join("") + '</datalist>') +
-    '<div class="f2">' + fld("Telefon", inp("fTe", x.telefon, "+993 6…", 'inputmode="tel"')) +
-      fld("Kanal", '<select class="inp" id="fKa"><option value="">—</option>' + kan.map(k => '<option' + (k === x.kanal ? " selected" : "") + '>' + esc(k) + '</option>').join("") + '</select>') + '</div>' +
-    '<div id="fArW">' + fld("Kim arkaly?", inp("fAr", x.arkaly, "meselem: Merdan, Aman aga")) + '</div>' +
-    fld(esc(M.isleg_at[x.gornus] || "Isleg"), inp("fIs", x.isleg, x.gornus === "Maşyn" ? "Land Cruiser 300, 2022, ak" : "")) +
-    (x.isNew && x.gornus !== "Maşyn" ? fld("Sanaw (her setirde bir zat)", '<textarea class="inp" id="fSa" placeholder="Öň far&#10;2x Bamper"></textarea>') : '') +
-    '<div class="f2">' + fld("Býujet", inp("fBy", x.byujet, "40 000 $")) + fld("Möhlet", inp("fMo", x.mohlet, "", 'type="date"')) + '</div>' +
-    '<div class="f2">' + fld("Lot", inp("fLo", x.lot, "")) + fld("VIN", inp("fVi", x.vin, "17 belgi", 'autocapitalize="characters"')) + '</div>' +
-    fld(zT("Jogapkär") + " (" + zT("birnäçe saýlap bolýar") + ")", '<div class="zjg">' + [{acar: "hemme", ady: zT("Hemmämiz")}].concat(M.adamlar.filter(a => !/^huse[yý]in/i.test(a.ady))).map(a =>
-      '<label><input type="checkbox" value="' + esc(a.acar) + '"' + (jg.includes(a.acar) ? " checked" : "") + '><span data-ni>' + esc(a.ady) + '</span></label>').join("") + '</div>' +
-      inp("fTa", "", zT("Täze adam (logini ýok)"))) +
-    (M.admin ? '<div class="f2">' + fld("Müşderi karty", inp("fMk", x.musderi_kod, "120.01.0…")) + fld("Maşyn karty", inp("fMs", x.masyn_kod, "153.01.0…")) + '</div>' : '') +
-    fld("Bellik", '<textarea class="inp" id="fBe">' + esc(x.bellik || "") + '</textarea>') +
-    '<div class="arow2"><button class="abtn" id="fSv" style="flex:1">' + ic("check") + 'Ýatda sakla</button></div></div>';
-  $("#aBack").onclick = () => x.isNew ? zkOpen() : zkOneOpen(x.id);
-  const arkCh = () => { const k = M.kanallar.find(k => k.ady === $("#fKa").value); $("#fArW").hidden = !(k && k.arkaly) && !$("#fAr").value; };
-  $("#fKa").onchange = arkCh; arkCh();
-  v.querySelectorAll("[data-gn]").forEach(b => b.onclick = () => { ZKF = Object.assign(zkRead(), {isNew: true, gornus: b.dataset.gn}); zkForm(); });
-  $("#fMu").onchange = () => { const m = M.musderiler.find(m => m.ady.toLowerCase() === $("#fMu").value.trim().toLowerCase()); if (!m) return;
-    if (!$("#fTe").value && m.tel) $("#fTe").value = m.tel; if (!$("#fKa").value && m.kanal) $("#fKa").value = m.kanal; if (!$("#fAr").value && m.arkaly) $("#fAr").value = m.arkaly; arkCh(); };
+  const adam = M.adamlar.filter(a => !/^huse[yý]in/i.test(a.ady) || jg.has(a.acar));
+  const ulg = [...adam.filter(a => a.acar === M.men).map(a => ({acar: a.acar, ady: zT("Men")})), {acar: "hemme", ady: zT("Hemmämiz")}, ...adam.filter(a => a.acar !== M.men)];
+  if (Y && !car && !x.sl) x.sl = [];
+  /* goşmaça meýdanlar: dolusy açyk, boşy düwme */
+  const G = [["fBy", "byujet", "Býujet", "40 000 $"], ["fLo", "lot", "Lot", ""], ["fVi", "vin", "VIN", "17 belgi"], ["fBe", "bellik", "Bellik", ""]]
+    .concat(M.admin ? [["fMk", "musderi_kod", "Müşderi karty", "120.01.0…"], ["fMs", "masyn_kod", "Maşyn karty", "153.01.0…"]] : []).filter(g => !(car && g[0] === "fBy"));
+  const ac = x.ac = x.ac || {}; G.forEach(g => { if (x[g[1]]) ac[g[0]] = 1; });
+  const by = inp("fBy", x.byujet, "40 000 $");
+  if (Y) x.ph = x.ph || [];
+  v.innerHTML = admBar(Y ? "Täze zakaz" : x.no, true) + '<div class="adm zk zf">' +
+    (x.dowam ? '<div class="zdw"><span>' + t("Dowam edýärsiňiz: ýazan zadyňyz saklanypdy") + '</span><button id="zDw">' + t("Täzeden başla") + '</button></div>' : '') +
+    (Y ? '<div class="zgn" role="group" aria-label="' + t("Görnüşi") + '">' + Object.keys(M.tapgyr).map(k => '<button aria-pressed="' + (x.gornus === k) + '" data-gn="' + esc(k) + '">' + ic(ZK_IC[k] || "z_box") + '<span>' + t(k) + '</span></button>').join("") + '</div>' : '') +
+    '<section class="zbx">' +
+      fld("Müşderi", "fMu", inp("fMu", x.musderi, zT("Ady ýa telefony"), 'enterkeyhint="next"') + '<div class="zsg" id="zSg" data-ni hidden></div>') +
+      fld("Telefon", "fTe", inp("fTe", x.telefon, "+993 6…", 'inputmode="tel" type="tel"')) +
+      '<div class="fld"><label>' + t("Nireden ýazdy") + '</label><div class="zcp zrl" id="zKa">' + kan.map(k => '<button aria-pressed="' + (k === x.kanal) + '" data-ka="' + esc(k) + '">' + t(k) + '</button>').join("") + '</div></div>' +
+      '<div id="fArW">' + fld("Kim arkaly?", "fAr", inp("fAr", x.arkaly, zT("meselem: Merdan"))) + '</div></section>' +
+    '<section class="zbx">' +
+      fld(M.isleg_at[x.gornus] || "Isleg", "fIs", inp("fIs", x.isleg, car ? "Land Cruiser 300, 2022, ak" : x.gornus === "Zapças" ? "Camry 2022, 2.5" : "")) +
+      (car ? fld("Býujet", "fBy", by) : '') +
+      (Y && !car ? '<div class="fld"><label>' + t(x.gornus === "Zapças" ? "Zapçaslar" : "Sanaw") + '</label><div class="zls" id="zLs"></div></div>' : '') + '</section>' +
+    '<section class="zbx"><div class="fld"><label>' + t("Jogapkär") + '</label><div class="zcp" id="zJg">' +
+      ulg.map(a => '<button data-ni aria-pressed="' + jg.has(a.acar) + '" data-jg="' + esc(a.acar) + '">' + esc(a.ady) + '</button>').join("") + '<button class="gs" id="zTa" aria-expanded="' + !!x.taze_adam + '">+ ' + t("Başga adam") + '</button></div>' +
+      '<div id="zTaW"' + (x.taze_adam ? '' : ' hidden') + '>' + inp("fTa", x.taze_adam, zT("Ady (logini ýok adam)")) + '</div></div>' +
+      '<div class="fld"><label>' + t("Haçana çenli") + '</label><div class="zcp" id="zMo"></div></div></section>' +
+    '<section class="zbx">' + (Y ? '<div class="fld"><label>' + t("Suratlar") + '</label><div class="zpf" id="zPh"></div></div>' : '') + '<div class="fld"><label>' + t("Goşmaça") + '</label><div class="zcp" id="zGs">' + G.map(g => '<button class="gs" data-gs="' + g[0] + '"' + (ac[g[0]] ? ' hidden' : '') + '>+ ' + t(g[2]) + '</button>').join("") + '</div></div>' +
+      G.map(g => '<div id="w' + g[0] + '"' + (ac[g[0]] ? '' : ' hidden') + '>' + fld(g[2], g[0], g[0] === "fBe" ? '<textarea class="inp" id="fBe">' + esc(x.bellik || "") + '</textarea>'
+        : inp(g[0], x[g[1]], g[3], g[0] === "fVi" ? 'autocapitalize="characters" maxlength="20"' : '') + (g[0] === "fVi" ? '<small class="zvn" id="zVn"></small>' : '')) + '</div>').join("") + '</section>' +
+    '<div class="savebar"><button class="abtn" id="fSv">' + ic("check") + 'Ýatda sakla</button></div></div>';
+
+  $("#aBack").onclick = () => Y ? zkOpen() : zkOneOpen(x.id);
+  v.querySelectorAll("[data-gn]").forEach(b => b.onclick = () => { if (b.dataset.gn === x.gornus) return; ZKF = Object.assign(zkRead(), {isNew: true, gornus: b.dataset.gn}); zkForm(); });
+
+  if ($("#zDw")) $("#zDw").onclick = () => { zkDrPoz(); zkFormOpen(null); };
+  if (Y) {   /* galam her üýtgeşmeden soň saklanýar */
+    let dt; const sak = () => { clearTimeout(dt); dt = setTimeout(() => { if (ADM === "zkform" && ZKF === x && !x.gitdi) zkDrSak(); }, 250); };
+    const f = v.querySelector(".zf"); f.addEventListener("input", sak); f.addEventListener("click", sak); if (zkDoly(x)) sak();
+  }
+
+  /* ---- suratlar: şu ýerde saýlanýar, zakaz açylandan soň ugradylýar ---- */
+  const phGor = () => {
+    $("#zPh").innerHTML = x.ph.map((p, i) => '<div><img src="' + p.u + '" alt=""><button data-pp="' + i + '" aria-label="' + t("Aýyr") + '">' + ic("x") + '</button></div>').join("") +
+      '<label class="zpk' + (x.ph.length ? '' : ' bs') + '">' + ic("cam") + '<span>' + t("Surat goş") + '</span><input type="file" accept="image/*" multiple id="fPh" aria-label="' + t("Surat goş") + '"></label>';
+    v.querySelectorAll("[data-pp]").forEach(b => b.onclick = () => { URL.revokeObjectURL(x.ph.splice(+b.dataset.pp, 1)[0].u); phGor(); });
+    $("#fPh").onchange = async e => { for (const f of [...e.target.files]) { try { const b = await zkKicelt(f); x.ph.push({b, u: URL.createObjectURL(b)}); } catch (er) { toast(zT(er.message)); } } if (ZKF === x && $("#zPh")) phGor(); };
+  };
+  if (Y) phGor();
+
+  /* ---- kanal ---- */
+  const kaGor = () => { v.querySelectorAll("[data-ka]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ka === x.kanal));
+    const k = M.kanallar.find(k => k.ady === x.kanal); $("#fArW").hidden = !(k && k.arkaly) && !$("#fAr").value; };
+  v.querySelectorAll("[data-ka]").forEach(b => b.onclick = () => { x.kanal = x.kanal === b.dataset.ka ? "" : b.dataset.ka; kaGor(); });
+  kaGor();
+  const kaOn = $("#zKa [aria-pressed=true]"); if (kaOn) $("#zKa").scrollLeft = Math.max(0, kaOn.offsetLeft - $("#zKa").offsetLeft - 40);
+
+  /* ---- müşderi: ady ýa telefon boýunça bazadan ---- */
+  const mu = $("#fMu"), sg = $("#zSg");
+  const tap = () => { const q = mu.value.trim().toLowerCase(), s = zkSan(q); if (!q) return [];
+    return M.musderiler.filter(m => m.ady.toLowerCase().includes(q) || (s.length > 2 && zkSan(m.tel).includes(s))).slice(0, 4); };
+  const al = m => {   /* öňki saýlanan müşderiden gelen zat çalyşýar, eliň bilen ýazanyň galýar */
+    const o = x.oz || {}, g = (id, w) => { const e = $(id); if (!e.value || e.value === o[id]) { e.value = w || ""; } };
+    mu.value = m.ady; g("#fTe", m.tel); g("#fAr", m.arkaly);
+    if (!x.kanal || x.kanal === o.ka) x.kanal = m.kanal || "";
+    x.oz = {"#fTe": m.tel, "#fAr": m.arkaly, ka: m.kanal}; sg.hidden = true; kaGor(); };
+  const sgGor = () => { const L = tap(), q = mu.value.trim(); mu.removeAttribute("aria-invalid");
+    if (L.length === 1 && L[0].ady === q) { sg.hidden = true; return; }
+    sg.hidden = !q; if (!q) return;
+    sg.innerHTML = L.length ? L.map((m, i) => '<button data-i="' + i + '"><b>' + esc(m.ady) + '</b><small>' + esc([m.tel, m.kanal && zT(m.kanal)].filter(Boolean).join(" · ")) + '</small></button>').join("") : zkSan(q).length > 6 && !/[a-zа-яäöüýçşňž]/i.test(q) ? '<button data-tl="1"><b>' + t("Nomeri Telefon ýerine geçir") + '</b><small>' + t("Täze müşderi") + '</small></button>' : '<p>' + t("Täze müşderi") + '</p>';
+    sg.querySelectorAll("button").forEach(b => { b.onpointerdown = e => e.preventDefault(); b.onclick = () => { if (!b.dataset.tl) return al(L[+b.dataset.i]); $("#fTe").value = q; mu.value = ""; sg.hidden = true; mu.focus(); }; }); };
+  mu.oninput = sgGor; mu.onfocus = sgGor;
+  mu.onblur = () => setTimeout(() => { sg.hidden = true; }, 150);
+  mu.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#fTe").focus(); } };
+  /* ady doly ýazylan bolsa hem telefony, kanaly gelsin (öňküsi ýaly) */
+  mu.onchange = () => { const m = M.musderiler.find(m => m.ady.toLowerCase() === mu.value.trim().toLowerCase()); if (m) al(m); };
+
+  /* ---- sanaw: her zat aýratyn setir, mukdary −/+ ---- */
+  const ls = $("#zLs");
+  if (ls) {
+    const set = (r, s) => { const n = s.n; r.dataset.n = n; r.querySelector("output").textContent = n; const d = r.querySelector("[data-d='-1']"); d.innerHTML = n > 1 ? "−" : ic("x"); d.setAttribute("aria-label", zT(n > 1 ? "Az" : "Aýyr")); };
+    const bos = () => { const r = ls.lastElementChild; if (!r || r.querySelector("input").value.trim()) add({a: "", n: 1}); gor(); };
+    const gor = () => [...ls.children].forEach((r, i) => { r.classList.toggle("bs", !r.querySelector("input").value.trim());
+      r.querySelector("input").placeholder = i ? zT("Ýene bir zat") : x.gornus === "Zapças" ? "Öň far" : zT("Näme lazym"); });
+    const add = (s, bef) => {
+      const r = document.createElement("div"); r.className = "zit";
+      r.innerHTML = '<input class="inp" maxlength="150" enterkeyhint="next" autocomplete="off" aria-label="' + t("Sanaw") + '"><button data-d="-1"></button><output></output><button data-d="1" aria-label="' + t("Köp") + '">+</button>';
+      const i = r.querySelector("input"); i.value = s.a; set(r, s);
+      i.oninput = bos;
+      i.onkeydown = e => { if (e.key !== "Enter") return; e.preventDefault(); if (i.value.trim() && r.nextElementSibling) r.nextElementSibling.querySelector("input").focus(); };
+      i.onpaste = e => { const L = (e.clipboardData.getData("text") || "").split(/\r?\n/).filter(z => z.trim()); if (L.length < 2) return;
+        e.preventDefault(); L.map(zkSetir).forEach(z => add(z, r)); if (!i.value.trim()) r.remove(); bos(); };
+      r.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { const n = +r.dataset.n + +b.dataset.d; if (n < 1) { r.remove(); bos(); } else set(r, {n: Math.min(999, n)}); });
+      ls.insertBefore(r, bef || null); };
+    x.sl.forEach(s => add(s)); bos();
+  }
+
+  /* ---- kim edýär ---- */
+  const jgGor = () => v.querySelectorAll("[data-jg]").forEach(b => b.setAttribute("aria-pressed", jg.has(b.dataset.jg)));
+  v.querySelectorAll("[data-jg]").forEach(b => b.onclick = () => { const a = b.dataset.jg;
+    if (jg.has(a)) jg.delete(a); else { if (a === "hemme") jg.clear(); else jg.delete("hemme"); jg.add(a); } x.jg = [...jg]; jgGor(); });
+  $("#zTa").onclick = () => { const w = $("#zTaW"); w.hidden = !w.hidden; $("#zTa").setAttribute("aria-expanded", !w.hidden); if (w.hidden) $("#fTa").value = ""; else $("#fTa").focus(); };
+
+  /* ---- möhlet ---- */
+  const moGor = () => {
+    const G3 = [[1, "Ertir"], [3, "3 gün"], [7, "1 hepde"]], on = G3.some(g => zkGun(g[0]) === x.mohlet);
+    $("#zMo").innerHTML = G3.map(g => '<button aria-pressed="' + (zkGun(g[0]) === x.mohlet) + '" data-mo="' + zkGun(g[0]) + '">' + t(g[1]) + '</button>').join("") +
+      '<label class="zdt" data-on="' + !!(x.mohlet && !on) + '">' + ic("cal") + '<span>' + (x.mohlet ? zkD(x.mohlet).slice(0, x.mohlet.slice(0, 4) === zkGun(0).slice(0, 4) ? 5 : 10) : t("Sene")) + '</span><input type="date" id="fMo" aria-label="' + t("Sene") + '" value="' + esc(x.mohlet || "") + '"></label>';
+    v.querySelectorAll("[data-mo]").forEach(b => b.onclick = () => { x.mohlet = x.mohlet === b.dataset.mo ? "" : b.dataset.mo; moGor(); });
+    const f = $("#fMo"); f.onclick = () => { try { f.showPicker(); } catch (e) {} }; f.onchange = () => { x.mohlet = f.value; moGor(); };
+  };
+  moGor();
+
+  /* ---- goşmaça ---- */
+  const vn = () => { const n = $("#fVi").value.replace(/\s/g, "").length; $("#zVn").textContent = n ? n + " / 17" : ""; $("#zVn").classList.toggle("ok", n === 17); }; $("#fVi").oninput = vn; vn();
+  v.querySelectorAll("[data-gs]").forEach(b => b.onclick = () => { const id = b.dataset.gs; ac[id] = 1; b.hidden = true; $("#w" + id).hidden = false; $("#" + id).focus(); if (G.every(g => ac[g[0]])) $("#zGs").hidden = true; });
+  if (G.every(g => ac[g[0]])) $("#zGs").hidden = true;
+
   $("#fSv").onclick = async () => {
-    const b = zkRead(); if (!b.musderi) return toast(zT("Müşderiniň ady hökman"));
-    $("#fSv").disabled = true;
-    try { const j = await api(x.isNew ? "/api/zk/new" : "/api/zk/edit", b); toast("Ýatda saklandy"); ZKM = null; zkOneOpen(j.id); }
-    catch (e) { toast(e.message); $("#fSv").disabled = false; }
+    const b = zkRead(); if (!b.musderi) { mu.setAttribute("aria-invalid", "true"); mu.scrollIntoView({block: "center"}); mu.focus({preventScroll: true}); mu.setAttribute("aria-invalid", "true"); return toast(zT("Müşderiniň ady hökman")); }
+    if (Y && !b.isleg && !b.sl.length && !b.bellik && !b.lot && !b.vin && !x.ph.length) { $("#fIs").scrollIntoView({block: "center"}); $("#fIs").focus({preventScroll: true}); return toast(zT("Näme gerekdigini ýazyň ýa-da surat goşuň")); }
+    ["sl", "ac", "oz", "ph", "dowam", "gitdi"].forEach(k => delete b[k]);
+    const sv = $("#fSv"), ph = x.ph || []; sv.disabled = true; x.gitdi = 1;
+    let j; try { j = await api(Y ? "/api/zk/new" : "/api/zk/edit", b); } catch (e) { x.gitdi = 0; sv.disabled = false; return toast(e.message); }
+    if (Y) zkDrPoz();
+    let yt = 0;   /* zakaz eýýäm açyldy: surat gitmese hem zakaz galýar, näçesi gitmedigi aýdylýar */
+    for (let i = 0; i < ph.length; i++) {
+      sv.textContent = zT("Surat") + " " + (i + 1) + "/" + ph.length;
+      try { const r = await fetch("/api/zk/surat?id=" + j.id, {method: "POST", headers: {"X-Tek-Token": getTok(), "Content-Type": "image/jpeg"}, body: ph[i].b}); if (!r.ok) throw 0; } catch (e) { yt++; }
+      URL.revokeObjectURL(ph[i].u);
+    }
+    toast(yt ? yt + " " + zT("surat ýüklenmedi. Zakazyň içinde gaýtadan goşuň") : "Ýatda saklandy"); ZKM = null; zkOneOpen(j.id);
   };
 }
 function zkRead() {
-  const g = id => ($("#" + id) ? $("#" + id).value.trim() : "");
-  return Object.assign({}, ZKF, {musderi: g("fMu"), telefon: g("fTe"), kanal: g("fKa"), arkaly: g("fAr"), isleg: g("fIs"), sanaw: g("fSa"),
-    byujet: g("fBy"), mohlet: g("fMo"), lot: g("fLo"), vin: g("fVi"), taze_adam: g("fTa"), bellik: g("fBe"),
-    musderi_kod: $("#fMk") ? g("fMk") : (ZKF.musderi_kod || ""), masyn_kod: $("#fMs") ? g("fMs") : (ZKF.masyn_kod || ""),
-    jg: [...document.querySelectorAll(".zjg input:checked")].map(i => i.value)});
+  const x = ZKF, g = (id, k) => ($("#" + id) ? $("#" + id).value.trim() : (x[k] || ""));
+  const sl = $("#zLs") ? [...$("#zLs").children].map(r => ({a: r.querySelector("input").value.trim(), n: +r.dataset.n})).filter(s => s.a) : (x.sl || []);
+  return Object.assign({}, x, {musderi: g("fMu", "musderi"), telefon: g("fTe", "telefon"), arkaly: g("fAr", "arkaly"), isleg: g("fIs", "isleg"),
+    byujet: g("fBy", "byujet"), lot: g("fLo", "lot"), vin: g("fVi", "vin"), taze_adam: g("fTa", "taze_adam"), bellik: g("fBe", "bellik"),
+    musderi_kod: g("fMk", "musderi_kod"), masyn_kod: g("fMs", "masyn_kod"), kanal: x.kanal || "", mohlet: x.mohlet || "", jg: x.jg || [],
+    sl, sanaw: x.isNew && x.gornus !== "Maşyn" ? sl.map(s => s.n > 1 ? s.n + "x " + s.a : s.a).join("\n") : ""});
 }
 function renderMe(loaded) {
   const light = document.documentElement.dataset.theme === "light", me = getTok() ? (getMe() || {name:"Admin", role:"admin"}) : null;
