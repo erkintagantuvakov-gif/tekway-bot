@@ -1,0 +1,111 @@
+[
+  {
+    "pdf": "GULF CARS AUCTION TUESDAY 29-12-2026 GCA.pdf",
+    "auction": "Gulf Cars Auction",
+    "pages": 123,
+    "kept": 119,
+    "rejected": 4,
+    "tanalmadyk": [
+      "p1: 29 DECEMBER 2026 5:30 PM TUESDAY AUCTION",
+      "p2: 120",
+      "p3: @gulfcarsauction CONTACT US CONTACT US +971 568 900 900 +971 568 900 900 +971 558 800 800 +971 558 800 800 800 900 900 800 900 900 TOLL FREE TOLL FREE HOTLINE /",
+      "p9: STARTING BID 51,500 2025 LEAPMOTOR C16 PHEV S C A N M E"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4
+    },
+    "time": "00:47"
+  },
+  {
+    "pdf": "AL QARYAH TUESDAY SAJAA AUCTION 29-12-2026.pdf",
+    "auction": "Al Qaryah Auctions",
+    "pages": 264,
+    "kept": 251,
+    "rejected": 13,
+    "tanalmadyk": [
+      "p1: 06 DEC 2026 250+ 29 DEC 2026 Starts at PM TUESDAY SAJAA AUCTION"
+    ],
+    "ocr_halas": 12,
+    "sebapler": {
+      "reklama: AVAILABLE FOR (bashga gun)": 11,
+      "tanalmady (marka/yyl tapylmady)": 1,
+      "marka bos (reklama sahypasy)": 1
+    },
+    "time": "00:49"
+  },
+  {
+    "pdf": "29-DEC-2026 KHAT AL JAZEERA CARS AUCTION.pdf",
+    "auction": "KHAT AL JAZEERA CARS AUCTION",
+    "pages": 164,
+    "kept": 137,
+    "rejected": 27,
+    "tanalmadyk": [],
+    "ocr_halas": 6,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 27
+    },
+    "time": "00:58"
+  },
+  {
+    "pdf": "WEST CARS AUCTION 29-DEC-2026.pdf",
+    "auction": "West Cars Auctions",
+    "pages": 146,
+    "kept": 143,
+    "rejected": 3,
+    "tanalmadyk": [
+      "p1: 29 DEC 26 06:00 PM TUESDAY AUCTION 143 CARS MORE THEN LIVE STREAMING 06-5267750 INDUSTRIAL AREA 2, SHARJAH-UAE WWW.WESTCARSAUCTIONS.COM GREEN LIGHT MAJORITY OF",
+      "p2: AUCTION DAYS & TIME THREE DAYS AUCTION IN A WEEK SATURDAYﻳﻮم اﻟﺴﺒﺖ TUESDAYﻳﻮم اﻟﺜﻼﺛﺎء THURSDAY 06:00 PM ﻳﻮم اﻟﺨﻤﻴﺲ",
+      "p3: CONTACT US 06-5267750 WHATSAPP 052-8231236 | 055-8558496 @WESTCARSAUCTIONS WESTCARSAUCTIONS@YAHOO.COM WWW.WESTCARSAUCTIONS.COM"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 3
+    },
+    "time": "00:58"
+  },
+  {
+    "pdf": "AL BASHAYERA TUESDAY AUCTION CARS LIST 29-12-2026.pdf",
+    "auction": "Al Bashayera Auction",
+    "pages": 125,
+    "kept": 121,
+    "rejected": 4,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4
+    },
+    "time": "01:13"
+  },
+  {
+    "pdf": "AL BURAQ CARS AUCTION 29-12-2026 TUESDAY AUCTION.pdf",
+    "auction": "Al Buraq Cars Auction",
+    "pages": 53,
+    "kept": 47,
+    "rejected": 6,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 6
+    },
+    "time": "01:16"
+  },
+  {
+    "pdf": "Fadak Cars Auction 29-12-2026 SAJAA BRANCH.pdf",
+    "auction": "Fadak Cars Auction",
+    "pages": 141,
+    "kept": 137,
+    "rejected": 4,
+    "tanalmadyk": [
+      "p1: FIND US NOW YOU ARE ONE STEP AWAY FROM YOUR DREAM CAR AUCTION ON EVERY SUNDAY, TUESDAY& FRIDAY.",
+      "p2: 3 Auction Days / اﻟﻤﺰاد أﻳﺎم SUNDAY / اﻷﺣﺪ Sajja Branch اﻟﺼﺠﻌﺔ ﻓﺮع https://maps.app.goo.gl/tC QjjJbPoN7Cod416 FRIDAY/ ﺟﻤﻌﺔ TUESDAY/ اﻟﺜﻼﺛﺎء",
+      "p3: @FadakCarsAuction @FadakCarsAuction @FadakCarsAuction www.FadakAuctions.com NOW NOW FOLLOW US",
+      "p4: 29/DECEMBER/2026 TUESDAY AUCTION 06:00PM Sajja Branch"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4
+    },
+    "time": "01:16"
+  }
+]
