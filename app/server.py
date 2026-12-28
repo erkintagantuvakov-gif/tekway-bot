@@ -587,6 +587,7 @@ def muh_sso(ady, yol, panel):
 # ===== 18.12: ZAKAZLAR (muhasebe-den göçürildi, Erkin: «pul bilen baglanyşyksyz zatlar TEK Auto-da») =====
 import zakaz_tek as ZK
 import hyzmat as HZ                           # 24.12: Hyzmatlar
+import kontent as KP                          # 28.12: Kontent plany (diňe işgär/admin)
 import agza as AG                             # 25.12: özbaşdak hasaplar (nomer / e-poçta), users.json-dan aýry
 ZK_FAYL = re.compile(r"^z\d+_[0-9a-f]{16}\.(jpg|png|webp)$")
 
@@ -1496,6 +1497,16 @@ class H(http.server.SimpleHTTPRequestHandler):
                 print("[zakaz] %s %s" % (path, e), flush=True)
                 return self._json(500, {"err": "ýalňyşlyk"})
             return self._json(200, r) if r is not None else self._json(404, {"err": "tapylmady"})
+        if path.startswith("/api/kp/"):            # 28.12: kontent plany (işgär/admin)
+            a = tok_mkt(self.headers.get("X-Tek-Token"))
+            if not a:
+                return self._json(401, {"err": "giriş gerek"})
+            try:
+                r = KP.get(path, a.get("role") == "admin", [x["name"] for x in zk_isgarler()])
+            except Exception as e:
+                print("[kontent] %s %s" % (path, e), flush=True)
+                return self._json(500, {"err": "ýalňyşlyk"})
+            return self._json(200, r) if r is not None else self._json(404, {"err": "tapylmady"})
         if path in ("/api/admin/panel", "/api/admin/sso"):
             # 18.12: işgär paneli (bugalteriýadan sanlar) we Kassa/Zakaz-a awtomat giriş
             a = tok_mkt(self.headers.get("X-Tek-Token"))
@@ -1984,6 +1995,20 @@ class H(http.server.SimpleHTTPRequestHandler):
             except Exception as e:
                 print("[zakaz] %s %s" % (path, e), flush=True)
                 return self._json(500, {"err": "ýalňyşlyk: %s" % e})
+            return self._json(200, dict(r, ok=1)) if r is not None else self._json(404, {"err": "ýok"})
+        if path.startswith("/api/kp/"):            # 28.12: kontent plany (belgi - işgär, düzetmek - admin)
+            a = tok_mkt(self.headers.get("X-Tek-Token"))
+            if not a:
+                return self._json(401, {"err": "giriş gerek"})
+            try:
+                r = KP.post(path, json.loads(raw or b"{}"), a.get("role") == "admin", zk_u(a)["doly"])
+            except PermissionError as e:
+                return self._json(403, {"err": str(e)})
+            except ValueError as e:
+                return self._json(400, {"err": str(e)})
+            except Exception as e:
+                print("[kontent] %s %s" % (path, e), flush=True)
+                return self._json(500, {"err": "ýalňyşlyk"})
             return self._json(200, dict(r, ok=1)) if r is not None else self._json(404, {"err": "ýok"})
         if not path.startswith("/api/admin/"):
             return self._json(404, {"err": "ýok"})
