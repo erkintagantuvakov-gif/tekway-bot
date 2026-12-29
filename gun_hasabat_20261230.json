@@ -1,0 +1,68 @@
+[
+  {
+    "pdf": "AL QARYAH WEDNESDAY AUCTION IND 2 30-12-2026.pdf",
+    "auction": "Al Qaryah Auctions",
+    "pages": 128,
+    "kept": 123,
+    "rejected": 5,
+    "tanalmadyk": [
+      "p1: 120 + JOIN OUR PM WEDNESDAY AUCTION INDUSTRIAL AREA 2 30-DEC-2026",
+      "p2: اﻧﻀﻤﻮا إﻟﻰ ﺑﺜﻨﺎ اﻟﻤﺒﺎﺷﺮ 2 اﻟﻤﻨﻄﻘﺔ اﻟﺼﻨﺎﻋﻴﺔ 30دﻳﺴﻤﺒﺮ2026 +120 ﻣﺰاد ﻳﻮم ا\u0004رﺑﻌﺎء PM",
+      "p3: INDUSTRIAL AREA 2 SHARJAH",
+      "p93: 1972 TRIUMPH SPITFIRE - INDUSTRIAL AREA 2 SHARJAH INDUSTRIAL AREA 2 SHARJAH INDUSTRIAL AREA 2 SHARJAH STARTING BID STARTING BID 23,500 WED-30 DEC 5:30"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 5
+    },
+    "time": "00:51"
+  },
+  {
+    "pdf": "AL NUKHBAH CARS AUCTION WEDNESDAY 30-12-2026.pdf",
+    "auction": "Al Nukhbah Cars Auction",
+    "pages": 189,
+    "kept": 181,
+    "rejected": 8,
+    "tanalmadyk": [
+      "p1: 23 / NOVEMBER / 2024 السبت",
+      "p2: 23 / NOVEMBER / 2024 السبت",
+      "p3: 23 / NOVEMBER / 2024 السبت",
+      "p4: 23 / NOVEMBER / 2024 السبت",
+      "p5: 23 / NOVEMBER / 2024 السبت"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 5,
+      "marka bos (reklama sahypasy)": 3
+    },
+    "time": "00:53"
+  },
+  {
+    "pdf": "Marhaba Auctions Wednesday 30-12-2026 Ind Area 12 Auction List.pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 77,
+    "kept": 76,
+    "rejected": 1,
+    "tanalmadyk": [
+      "p76: 500"
+    ],
+    "ocr_halas": 3,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 1
+    },
+    "time": "00:53"
+  },
+  {
+    "pdf": "Marhaba Souq Al Haraj Wednesday Auction 30-12-2026 Presentation.pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 145,
+    "kept": 131,
+    "rejected": 14,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 14
+    },
+    "time": "00:54"
+  }
+]
