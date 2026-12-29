@@ -107,5 +107,18 @@
       "tanalmady (marka/yyl tapylmady)": 4
     },
     "time": "01:16"
+  },
+  {
+    "pdf": "Marhaba Auction Tuesday 29-12-2026 Main Branch Industrial Area 2 Auction List.pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 216,
+    "kept": 208,
+    "rejected": 8,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 8
+    },
+    "time": "11:10"
   }
 ]
