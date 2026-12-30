@@ -1,0 +1,32 @@
+[
+  {
+    "pdf": "Marhaba Auction Thursday 31-12-2026 Main Branch Industrial Area 2 Auction List.pdf",
+    "auction": "Marhaba Auctions",
+    "pages": 153,
+    "kept": 145,
+    "rejected": 8,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 8
+    },
+    "time": "00:47"
+  },
+  {
+    "pdf": "WEST CARS AUCTION 31-DEC-2026.pdf",
+    "auction": "West Cars Auctions",
+    "pages": 146,
+    "kept": 143,
+    "rejected": 3,
+    "tanalmadyk": [
+      "p1: 31 DEC 26 06:00 PM THURSDAY AUCTION 143 CARS MORE THEN LIVE STREAMING 06-5267750 INDUSTRIAL AREA 2, SHARJAH-UAE WWW.WESTCARSAUCTIONS.COM GREEN LIGHT MAJORITY OF",
+      "p2: AUCTION DAYS & TIME THREE DAYS AUCTION IN A WEEK SATURDAYﻳﻮم اﻟﺴﺒﺖ TUESDAYﻳﻮم اﻟﺜﻼﺛﺎء THURSDAY 06:00 PM ﻳﻮم اﻟﺨﻤﻴﺲ",
+      "p3: CONTACT US 06-5267750 WHATSAPP 052-8231236 | 055-8558496 @WESTCARSAUCTIONS WESTCARSAUCTIONS@YAHOO.COM WWW.WESTCARSAUCTIONS.COM"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 3
+    },
+    "time": "00:48"
+  }
+]
