@@ -1,0 +1,131 @@
+[
+  {
+    "pdf": "AL BASHAYERA FRIDAY AUCTION CARS LIST 01-01-2027.pdf",
+    "auction": "Al Bashayera Auction",
+    "pages": 135,
+    "kept": 131,
+    "rejected": 4,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4
+    },
+    "time": "01:03"
+  },
+  {
+    "pdf": "01-JAN 2027 KHAT AL JAZEERA CARS AUCTION.pdf",
+    "auction": "KHAT AL JAZEERA CARS AUCTION",
+    "pages": 253,
+    "kept": 225,
+    "rejected": 28,
+    "tanalmadyk": [],
+    "ocr_halas": 9,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 28
+    },
+    "time": "01:18"
+  },
+  {
+    "pdf": "AL BURAQ CARS AUCTION 01-01-2027 FRIDAY AUCTION.pdf",
+    "auction": "Al Buraq Cars Auction",
+    "pages": 59,
+    "kept": 53,
+    "rejected": 6,
+    "tanalmadyk": [],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 6
+    },
+    "time": "01:22"
+  },
+  {
+    "pdf": "AL NUKHBAH CARS AUCTION FRIDAY 01-01-2027.pdf",
+    "auction": "Al Nukhbah Cars Auction",
+    "pages": 205,
+    "kept": 197,
+    "rejected": 8,
+    "tanalmadyk": [
+      "p1: 23 / NOVEMBER / 2024 السبت",
+      "p2: 23 / NOVEMBER / 2024 السبت",
+      "p3: 23 / NOVEMBER / 2024 السبت",
+      "p4: 23 / NOVEMBER / 2024 السبت",
+      "p5: 23 / NOVEMBER / 2024 السبت"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 5,
+      "marka bos (reklama sahypasy)": 3
+    },
+    "time": "01:23"
+  },
+  {
+    "pdf": "AL QARYAH FRIDAY SPECIAL AUCTION 01-01-2027.pdf",
+    "auction": "Al Qaryah Auctions",
+    "pages": 317,
+    "kept": 312,
+    "rejected": 5,
+    "tanalmadyk": [
+      "p2: Starts at PM EMIRATES IND. CITY SAJAA 01 JAN 2027 310",
+      "p4: EMIRATES IND. CITY SAJAA"
+    ],
+    "ocr_halas": 16,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4,
+      "marka bos (reklama sahypasy)": 1
+    },
+    "time": "01:25"
+  },
+  {
+    "pdf": "Fadak Cars Auction 01-01-2027 SAJAA BRANCH.pdf",
+    "auction": "Fadak Cars Auction",
+    "pages": 143,
+    "kept": 139,
+    "rejected": 4,
+    "tanalmadyk": [
+      "p1: FIND US NOW YOU ARE ONE STEP AWAY FROM YOUR DREAM CAR AUCTION ON EVERY SUNDAY, TUESDAY& FRIDAY.",
+      "p2: 3 Auction Days / اﻟﻤﺰاد أﻳﺎم SUNDAY / اﻷﺣﺪ Sajja Branch اﻟﺼﺠﻌﺔ ﻓﺮع https://maps.app.goo.gl/tC QjjJbPoN7Cod416 FRIDAY/ ﺟﻤﻌﺔ TUESDAY/ اﻟﺜﻼﺛﺎء",
+      "p3: @FadakCarsAuction @FadakCarsAuction @FadakCarsAuction www.FadakAuctions.com NOW NOW FOLLOW US",
+      "p4: Sajja Branch 1/JANUARY/2027 FRIDAY AUCTION 06:00PM"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4
+    },
+    "time": "01:25"
+  },
+  {
+    "pdf": "GULF CARS AUCTION FRIDAY 01-01-2027 GCA.pdf",
+    "auction": "Gulf Cars Auction",
+    "pages": 156,
+    "kept": 152,
+    "rejected": 4,
+    "tanalmadyk": [
+      "p1: 01 JANUARY 2027 5:30 PM FRIDAY AUCTION",
+      "p2: 153",
+      "p3: @gulfcarsauction CONTACT US CONTACT US +971 568 900 900 +971 568 900 900 +971 558 800 800 +971 558 800 800 800 900 900 800 900 900 TOLL FREE TOLL FREE HOTLINE /",
+      "p15: STARTING BID 51,500 2025 LEAPMOTOR C16 PHEV S C A N M E"
+    ],
+    "ocr_halas": 0,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 4
+    },
+    "time": "01:26"
+  },
+  {
+    "pdf": "Marhaba Auctions Friday 01-01-2027 Presentation Al Sajaa Branch 4.pdf",
+    "auction": "Marhaba Auctions (Sajaa)",
+    "pages": 152,
+    "kept": 149,
+    "rejected": 3,
+    "tanalmadyk": [
+      "p1: STARTING BID : AED 0 15,500 2021 KIA SPORTAGE",
+      "p2: STARTING BID : AED 0 15,500 2021 KIA SPORTAGE",
+      "p152: STARTING BID : AED 0 15,500 2021 KIA SPORTAGE"
+    ],
+    "ocr_halas": 8,
+    "sebapler": {
+      "tanalmady (marka/yyl tapylmady)": 3
+    },
+    "time": "01:36"
+  }
+]
