@@ -3118,6 +3118,8 @@ function myMap(c, tp) {
     '<rect x="60" y="60" width="700" height="190" fill="#0E1A24"/>' +
     '<path d="' + MY_LAND + '" fill="#1E2530" stroke="#2A3340" stroke-width="1" stroke-linejoin="round"/>' +
     '<polyline points="' + R.map((x, i) => pt(i)).join(" ") + '" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="7 6" stroke-linecap="round" opacity=".9"/>' +
+    /* 02.01 (Erkin): geçilen ýol başga reňkde (ýaşyl, doly çyzyk) */
+    (D => D.length > 1 ? '<polyline points="' + D.map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" ") + '" fill="none" stroke="#3DD68C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' : '')(myDone(p.map(Number), tp, R)) +
     [...new Set([0, MY_POTI, R.length - 1])].map(i => '<circle cx="' + R[i][0] + '" cy="' + R[i][1] + '" r="4" fill="#0E1A24" stroke="var(--accent)" stroke-width="2"/>').join("") +
     '<g class="my-lbl"><text x="66" y="' + (R[0][1] + 26) + '">ABŞ porty</text>' +
     '<text x="' + R[MY_POTI][0] + '" y="' + (R[MY_POTI][1] - 14) + '" text-anchor="middle">Gruziýa</text>' +
@@ -3126,15 +3128,24 @@ function myMap(c, tp) {
     (tp === 5 ? myShip(p) : '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="var(--accent)" stroke="#fff" stroke-width="2.5"/>') + '</svg>';
 }
 /* 29.12 (Erkin, 2-nji görnüş): deňizde maşyn tegelek däl-de ýokardan görünýän konteýner gämisi bolýar, ýoluň ugruna öwrülýär */
-function myShip(p) {
+function mySeg(p) {
   const R = MY_RT; let k = 0, bd = 1e9;
   for (let i = 0; i < MY_POTI; i++) {
     const a = R[i], b = R[i + 1], dx = b[0] - a[0], dy = b[1] - a[1];
     const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)));
     const d = Math.hypot(a[0] + dx * t - p[0], a[1] + dy * t - p[1]); if (d < bd) { bd = d; k = i; }
   }
+  return k;
+}
+function myDone(p, tp, R) {
+  if (tp <= 4) return [];
+  if (tp === 5) return MY_RT.slice(0, mySeg(p) + 1).concat([p]);
+  return tp === 6 ? MY_RT.slice(0, MY_POTI + 1) : R.slice();
+}
+function myShip(p) {
+  const R = MY_RT, k = mySeg(p);
   const ang = Math.atan2(R[k + 1][1] - R[k][1], R[k + 1][0] - R[k][0]) * 180 / Math.PI;
-  return '<g transform="translate(' + p[0] + ',' + p[1] + ') rotate(' + ang.toFixed(1) + ') scale(1.1)">' +
+  return '<g transform="translate(' + p[0] + ',' + p[1] + ') rotate(' + ang.toFixed(1) + ') scale(1.1)"><animate attributeName="opacity" values="1;.25;1" dur="1.6s" repeatCount="indefinite"/>' +
     '<path d="M-34 -6 L-13 -2.2 M-34 6 L-13 2.2" stroke="#9FE0FF" stroke-width="1" stroke-linecap="round" opacity=".45"/>' +
     '<path d="M-13 -3.6 H7 Q13 -3.6 16 0 Q13 3.6 7 3.6 H-13 Z" fill="#E8EEF4" stroke="#0E1A24" stroke-width=".8"/>' +
     '<g stroke="#0E1A24" stroke-width=".3"><rect x="-8" y="-2.6" width="3.2" height="5.2" fill="#5B7083"/><rect x="-4.3" y="-2.6" width="3.2" height="5.2" fill="#8A6A4F"/><rect x="-.6" y="-2.6" width="3.2" height="5.2" fill="#4E6B5A"/><rect x="3.1" y="-2.6" width="3.2" height="5.2" fill="#5B7083"/></g>' +
